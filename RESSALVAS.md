@@ -54,6 +54,10 @@ M0 a M10 têm código e testes automatizados. Isto é o que **não** está garan
 - Exportação para o OpenFastTrace com cadeia órfã em vários níveis e com extensão incomum. O OFT conta tag comentada como cobertura.
 - O ganho de tokens do `SPECS.md` é estimativa.
 
+## Conformidade incompleta
+
+- `mutant_survived`, `mcp` e `ui` só têm testes em Go, sem caso em `conformance/`. Outra implementação não consegue conferi-los.
+
 ## Do seu ambiente
 
 - Instalei o Go 1.27.5 (winget).
