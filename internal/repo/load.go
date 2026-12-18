@@ -63,6 +63,26 @@ type Levels struct {
 	} `json:"areas"`
 }
 
+// Semantic configura a verificação por IA (fase 5), desligada por padrão.
+type Semantic struct {
+	Enabled    bool     `json:"enabled"`
+	Adapter    []string `json:"adapter"`
+	Connection struct {
+		Method   string `json:"method"`
+		Client   string `json:"client"`
+		Variable string `json:"variable"`
+	} `json:"connection"`
+	Scope struct {
+		Criticality []string `json:"criticality"`
+		Exclude     []string `json:"exclude"`
+	} `json:"scope"`
+	Budget struct {
+		PerRun   *float64 `json:"per_run"`
+		PerMonth *float64 `json:"per_month"`
+		Currency string   `json:"currency"`
+	} `json:"budget"`
+}
+
 // Config é a parte do blueprint que a build usa.
 type Config struct {
 	Agents []struct {
@@ -76,8 +96,9 @@ type Config struct {
 		WindowSeconds         int `json:"window_seconds"`
 		WindowIntervalSeconds int `json:"window_interval_seconds"`
 	} `json:"trail"`
-	Levels Levels `json:"levels"`
-	Limits struct {
+	Levels   Levels   `json:"levels"`
+	Semantic Semantic `json:"semantic"`
+	Limits   struct {
 		RulesPerNode   int `json:"rules_per_node"`
 		NodesPerDomain int `json:"nodes_per_domain"`
 		FanIn          int `json:"fan_in"`

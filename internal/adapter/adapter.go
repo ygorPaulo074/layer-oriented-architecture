@@ -31,9 +31,28 @@ const (
 // Request é a linha JSON enviada ao adaptador. Ele roda na pasta da engine.
 type Request struct {
 	Protocol int       `json:"protocol"`
-	Action   string    `json:"action"` // test | mutate
+	Action   string    `json:"action"` // test | mutate | judge
 	Unit     string    `json:"unit"`
 	Rules    []RuleRef `json:"rules,omitempty"`
+	Judge    *Judge    `json:"judge,omitempty"`
+	Client   string    `json:"client,omitempty"`
+	Method   string    `json:"method,omitempty"`
+	Variable string    `json:"variable,omitempty"` // só o nome, nunca o valor
+}
+
+// Source é um arquivo enviado para julgamento.
+type Source struct {
+	Path    string `json:"path"`
+	Content string `json:"content"`
+}
+
+// Judge é o que a IA recebe sobre uma regra.
+type Judge struct {
+	Rule   string   `json:"rule"`
+	Text   string   `json:"text"`
+	Reason string   `json:"reason"`
+	Code   []Source `json:"code"`
+	Tests  []Source `json:"tests"`
 }
 
 // Location é onde a tag de uma regra aparece, relativo à pasta da engine.
@@ -70,6 +89,12 @@ type Response struct {
 	Skipped  string   `json:"skipped,omitempty"`
 	Tests    []Case   `json:"tests"`
 	Mutants  []Mutant `json:"mutants,omitempty"`
+
+	// Resposta de "judge": consistent, inconsistent ou unclear.
+	Verdict       string   `json:"verdict,omitempty"`
+	Justification string   `json:"justification,omitempty"`
+	Model         string   `json:"model,omitempty"`
+	Cost          *float64 `json:"cost,omitempty"`
 }
 
 // Run pede os testes ao adaptador em dir.

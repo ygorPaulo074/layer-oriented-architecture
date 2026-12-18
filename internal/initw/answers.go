@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -23,6 +24,9 @@ type Answers struct {
 	AgentAreas   []string
 	RuleSyntax   string // modelo legível, com <id> e <rev>
 	Example      bool
+	Semantic     string // método de conexão; vazio = sem IA
+	// SemanticVariable é o nome da variável no método "env".
+	SemanticVariable string
 }
 
 // Defaults devolve os padrões da seção 15.4 para a pasta dada.
@@ -131,5 +135,45 @@ func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 		}
 		return true
 	})
+
+	ai := false
+	question("ask_semantic", messages.Format("no"), func(s string) bool {
+		switch strings.ToLower(s) {
+		case "s", "sim", "y", "yes":
+			ai = true
+		case "n", "não", "nao", "no":
+		default:
+			return false
+		}
+		return true
+	})
+	if !ai {
+		return a
+	}
+	// Com um cliente detectado, ele vem marcado; sem, a chave em variável.
+	methods := []string{"client", "env", "keychain", "local"}
+	a.Semantic = "client"
+	if _, err := exec.LookPath("claude"); err != nil {
+		methods, a.Semantic = methods[1:], "env"
+	}
+	question("ask_connection", a.Semantic, func(s string) bool {
+		if !slices.Contains(methods, s) {
+			return false
+		}
+		a.Semantic = s
+		return true
+	})
+	if a.Semantic == "env" {
+		a.SemanticVariable = "ARCH_LOD_AI_KEY"
+		question("ask_variable", a.SemanticVariable, func(s string) bool {
+			if !variableName.MatchString(s) {
+				return false
+			}
+			a.SemanticVariable = s
+			return true
+		})
+	}
 	return a
 }
+
+var variableName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)

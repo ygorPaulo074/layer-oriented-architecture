@@ -59,6 +59,7 @@ type blueprintFile struct {
 	Levels        object   `json:"levels"`
 	Approver      string   `json:"approver"`
 	Bonus         object   `json:"bonus"`
+	Semantic      object   `json:"semantic,omitempty"`
 }
 
 func blueprint(a Answers) ([]byte, error) {
@@ -73,6 +74,25 @@ func blueprint(a Answers) ([]byte, error) {
 			profile = "production"
 		}
 		environments = append(environments, object{"id": id, "profile": profile})
+	}
+	var semantic object
+	if a.Semantic != "" {
+		connection := object{"method": a.Semantic}
+		switch a.Semantic {
+		case "client":
+			connection["client"] = "auto"
+		case "env":
+			connection["variable"] = a.SemanticVariable
+			if a.SemanticVariable == "" {
+				connection["variable"] = "ARCH_LOD_AI_KEY"
+			}
+		}
+		semantic = object{"enabled": true, "connection": connection,
+			"scope":  object{"criticality": []string{"invariant"}},
+			"budget": object{"per_run": 20, "per_month": 200, "currency": "USD"}}
+		if a.Semantic == "client" {
+			semantic["adapter"] = []string{"node", "build/semantic/client.mjs"}
+		}
 	}
 	layer := func(id, governance string) object { return object{"id": id, "governance": governance} }
 	return encode(blueprintFile{
@@ -89,6 +109,7 @@ func blueprint(a Answers) ([]byte, error) {
 		Environments: environments,
 		Trail:        object{"destinations": []object{{"type": "folder", "path": a.TrailPath}}},
 		Levels:       object{"default": "record"},
+		Semantic:     semantic,
 		Approver:     "master_ai",
 		Bonus:        object{"mcp": true, "ui": true, "audit_report": true},
 	}), nil
@@ -137,6 +158,13 @@ func files(a Answers) (map[string][]byte, error) {
 	maps.Copy(out, wrapper)
 	// Os scripts precisam do fim de linha certo em qualquer sistema.
 	out[".gitattributes"] = []byte(meta.CommandName + " text eol=lf\n" + meta.CommandName + ".cmd text eol=crlf\n")
+	if a.Semantic == "client" {
+		data, err := fs.ReadFile(templates.FS, "semantic/client.mjs")
+		if err != nil {
+			return nil, err
+		}
+		out["build/semantic/client.mjs"] = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
+	}
 	if !a.Example {
 		out["core/domain/.gitkeep"] = []byte{}
 		return out, nil

@@ -1,11 +1,11 @@
 # GUIA PARA O CLAUDE CODE — construir a ferramenta `arch-lod`
 
-Este arquivo orienta o Claude Code a desenvolver **o projeto que gera a arquitetura**: a CLI de referência (`arch-lod`) que inicializa, verifica e audita repositórios na arquitetura descrita em `ARQUITETURA.md`.
+Este arquivo orienta o Claude Code a desenvolver **o projeto que gera a arquitetura**: a CLI de referência (`arch-lod`) que inicializa, verifica e audita repositórios na arquitetura descrita em `ARCHITECTURE.md`.
 Coloque os dois arquivos na raiz do novo projeto. Se for usar como memória do Claude Code, copie este arquivo para `CLAUDE.md`.
 
 ## 1. Fonte de verdade
 
-- `ARQUITETURA.md` é a especificação. Em caso de dúvida, ela manda. Não invente comportamento que ela não descreve.
+- `ARCHITECTURE.md` é a especificação. Em caso de dúvida, ela manda. Não invente comportamento que ela não descreve.
 - Itens marcados **[NÃO VALIDADO]** são hipóteses. Implemente-os como experimentais, atrás de uma opção, e registre o que descobrir em `docs/validacao.md`.
 - Se a especificação for ambígua ou contraditória, **não pare**: escolha a opção mais simples, registre a decisão em `docs/decisoes.md` (com a alternativa descartada) e siga.
 - A arquitetura se chama **Layer Oriented Development**. O nome do comando é `arch-lod`. Mantenha-o em **uma única constante** de configuração.
@@ -20,15 +20,15 @@ Coloque os dois arquivos na raiz do novo projeto. Se for usar como memória do C
 - **Identificadores em inglês** (pastas, chaves JSON, tags, comandos). Mensagens para o usuário em português por padrão, com as mensagens isoladas em um arquivo de textos para permitir outros idiomas.
 - **Schemas:** JSON Schema para `blueprint.json`, `manifest.json`, `state.json`, `lock.json`, `policies.json` e registros da trail. Os schemas ficam em `schemas/` e são versionados com a arquitetura.
 - **Adaptadores** (verificação por linguagem ou por tipo de infraestrutura) são **processos externos que falam JSON** por entrada e saída padrão. O núcleo não importa nenhuma linguagem específica.
-- **Sem IA na ferramenta.** Todo comando deve ser determinístico e gastar zero tokens. A verificação semântica por IA é fase 5, opcional e fora do escopo inicial.
-- **Detecção automática** (`arch-lod detect`) de linguagens das engines e da ferramenta de infraestrutura como código, por arquivos-marca. Ver `ARQUITETURA.md`, seção 15.3. Não pergunte ao usuário o que pode ser detectado.
+- **Sem IA na ferramenta.** Todo comando deve ser determinístico e gastar zero tokens. A verificação semântica por IA é a fase 5, opcional: a ferramenta só chama um adaptador (seção 7.5).
+- **Detecção automática** (`arch-lod detect`) de linguagens das engines e da ferramenta de infraestrutura como código, por arquivos-marca. Ver `ARCHITECTURE.md`, seção 15.3. Não pergunte ao usuário o que pode ser detectado.
 
 ## 4. Estrutura sugerida do projeto
 
 ```
 arch-lod/
   CLAUDE.md                 (cópia deste guia)
-  ARQUITETURA.md
+  ARCHITECTURE.md
   cmd/arch-lod/                 casca de linha de comando
   internal/
     blueprint/  manifest/  state/  lock/
@@ -55,7 +55,7 @@ Cada marco só está **pronto** quando passa na suíte de conformidade e tem tes
 Schemas de todos os arquivos. Leitura e validação de `blueprint.json` e manifestos. Montagem do grafo (DAG) derivado. Pronto quando: um repositório de exemplo válido e um inválido (com erros conhecidos) produzem os resultados esperados.
 
 **M1 — `arch-lod init` com exemplo.**
-Assistente com **padrão para toda pergunta** (tabela na seção 15.4 de `ARQUITETURA.md`). Modo `--yes`. Reexecutar nunca sobrescreve `blueprint.json`. Grava a versão concreta mais recente da ferramenta no `blueprint.json`. Cria o repositório git e o `.gitignore`. Gera o exemplo (seção 6). Pronto quando: `arch-lod init --yes` em pasta vazia gera um projeto cuja `arch-lod build` passa, com "nada aprovado" como aviso e não como erro.
+Assistente com **padrão para toda pergunta** (tabela na seção 15.4 de `ARCHITECTURE.md`). Modo `--yes`. Reexecutar nunca sobrescreve `blueprint.json`. Grava a versão concreta mais recente da ferramenta no `blueprint.json`. Cria o repositório git e o `.gitignore`. Gera o exemplo (seção 6). Pronto quando: `arch-lod init --yes` em pasta vazia gera um projeto cuja `arch-lod build` passa, com "nada aprovado" como aviso e não como erro.
 
 **M2 — Varredor de tags e fase estrutural.**
 Varredor com regex configurável (grupos nomeados `id` e `rev`). Saída no formato specobject do OFT. Checagem de catálogo de eventos (pares estado × evento, estados inalcançáveis, becos sem saída). Fronteiras (núcleo não depende de satélite). Pronto quando: casos de teste cobrem tag válida, tag órfã, tag em comentário morto (ligação marcada "fraca") e dependência proibida.
@@ -76,7 +76,7 @@ Varredor com regex configurável (grupos nomeados `id` e `rev`). Saída no forma
 
 **M10 — Bônus.** `arch-lod ui` (configuração local; grava `blueprint.json` validado por schema) e `arch-lod mcp` (camada fina sobre os comandos). Só depois de M0–M9 estáveis.
 
-Fora do escopo inicial: `arch-lod adopt` (projetos existentes), verificação semântica por IA, satélites de IA.
+Fora do escopo inicial: `arch-lod adopt` (projetos existentes), satélites de IA. A verificação semântica (fase 5) entrou no escopo em 18/12/2026: experimental, desligada por padrão, sempre por adaptador.
 
 ## 6. O exemplo de inicialização (`templates/example-ts/`)
 

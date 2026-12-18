@@ -12,6 +12,7 @@ import (
 
 	"arch-lod/internal/gov"
 	"arch-lod/internal/logline"
+	"arch-lod/internal/semantic"
 )
 
 // Digest resume a trail ao lado dos dados. É porta de entrada, não prova.
@@ -34,7 +35,13 @@ func Digest(dir string) (Report, error) {
 	types, sources, failures := map[string]int{}, map[string]int{}, map[string]int{}
 	slowest := map[string]float64{}
 	summaries := 0
+	calls, spent := 0, 0.0
 	invalid, err := logline.Read(root, func(r logline.Record) {
+		if r.Data["kind"] == semantic.Kind {
+			calls++
+			cost, _ := r.Data["cost"].(float64)
+			spent += cost
+		}
 		types[r.Type]++
 		sources[oneLine(r.Source)]++
 		if r.Type == "error" {
@@ -60,6 +67,8 @@ func Digest(dir string) (Report, error) {
 	for _, d := range unseen {
 		fmt.Fprintf(&b, "- %s %s: `%s`\n", d.ID, d.Decision, oneLine(d.Reason))
 	}
+	b.WriteString("\n## Verificação semântica\n\n")
+	fmt.Fprintf(&b, "- %d chamada(s); custo informado: %.4f\n", calls, spent)
 	b.WriteString("\n## Versões\n\n")
 	for _, u := range result.Units {
 		if u.Version != "" {

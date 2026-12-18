@@ -256,7 +256,7 @@ func runCheck(c command) int {
 }
 
 func runBuild(c command) int {
-	report := build.Run(c.dir)
+	report := build.RunSemantic(c.dir, c.recordVerdict)
 	c.recordBuild(report)
 	c.emit(report, func() {
 		for _, p := range report.Phases {

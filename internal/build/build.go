@@ -17,6 +17,7 @@ import (
 	"arch-lod/internal/gov"
 	"arch-lod/internal/lock"
 	"arch-lod/internal/repo"
+	"arch-lod/internal/semantic"
 )
 
 // Fases, na ordem de execução.
@@ -26,6 +27,7 @@ const (
 	Weight     = "weight"
 	Executable = "executable"
 	Mutation   = "mutation"
+	Semantic   = "semantic"
 )
 
 // Situação de uma fase.
@@ -68,8 +70,7 @@ type Unit struct {
 }
 
 // Report é o relatório da build.
-// A verificação semântica (fase 5) está fora do escopo; o relatório é o
-// comando report.
+// A fase 6 (relatório) é o comando report.
 type Report struct {
 	Passed      bool      `json:"passed"`
 	Phases      []Phase   `json:"phases"`
@@ -151,9 +152,13 @@ func (b *builder) add(phase string, found diag.List) (status string) {
 	return status
 }
 
-// Run verifica a instância em dir. Não grava nada; a única execução é a dos
-// adaptadores que as engines declaram.
-func Run(dir string) Report {
+// Run verifica a instância em dir. Não grava nada e nunca chama IA: a fase
+// semântica só reaproveita vereditos já registrados.
+func Run(dir string) Report { return RunSemantic(dir, nil) }
+
+// RunSemantic é Run podendo chamar a IA; record grava cada veredito na hora,
+// para que nenhum custo fique sem registro.
+func RunSemantic(dir string, record semantic.Recorder) Report {
 	result := repo.Load(os.DirFS(dir))
 	b := &builder{config: result.Config, report: Report{
 		Passed: true, Diagnostics: diag.List{}, Warnings: result.Warnings, Tests: []Test{}, Units: []Unit{},
@@ -184,18 +189,24 @@ func Run(dir string) Report {
 	}
 	b.report.Warnings = append(unseen, b.report.Warnings...)
 
-	for _, id := range []string{State, Structural, Weight, Executable, Mutation} {
+	ids := []string{State, Structural, Weight, Executable, Mutation}
+	if b.config.Semantic.Enabled {
+		ids = append(ids, Semantic)
+	}
+	for _, id := range ids {
 		var status string
 		switch {
 		case slices.Contains(b.config.Build.DisabledPhases, id) && !slices.ContainsFunc(byPhase[id], unreadable):
 			status = Disabled
 		// Estado e estrutura já foram lidos juntos: esconder um deles não ajudaria.
-		case failFast && !b.report.Passed && (id == Weight || id == Executable || id == Mutation):
+		case failFast && !b.report.Passed && (id == Weight || id == Executable || id == Mutation || id == Semantic):
 			status = Skipped
 		case id == Executable:
 			status = b.execute(dir, result)
 		case id == Mutation:
 			status = b.mutate(dir, result)
+		case id == Semantic:
+			status = b.semantic(dir, result, record)
 		default:
 			status = b.add(id, byPhase[id])
 		}
@@ -285,6 +296,28 @@ func (b *builder) mutate(dir string, result repo.Result) string {
 	}
 	status := b.add(Mutation, found)
 	if status == Passed && !ran {
+		return Skipped
+	}
+	return status
+}
+
+func (b *builder) semantic(dir string, result repo.Result, record semantic.Recorder) string {
+	excluded := func(file string) bool {
+		return slices.ContainsFunc(b.config.Semantic.Scope.Exclude, func(p string) bool { return glob(p).MatchString(file) })
+	}
+	out := semantic.Run(dir, result, b.timeout(), excluded, record)
+	b.report.Warnings = append(b.report.Warnings, out.Warnings...)
+	// Sem a variável pedida a build falha, qualquer que seja o nível.
+	for _, d := range out.Blocking {
+		d.Phase, d.Level = Semantic, Block
+		b.report.Diagnostics = append(b.report.Diagnostics, d)
+		b.report.Passed = false
+	}
+	if len(out.Blocking) > 0 {
+		return Failed
+	}
+	status := b.add(Semantic, out.Findings)
+	if status == Passed && out.Checked == 0 {
 		return Skipped
 	}
 	return status

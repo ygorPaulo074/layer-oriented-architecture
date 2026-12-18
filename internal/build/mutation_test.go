@@ -12,6 +12,9 @@ import (
 
 // O binário de teste faz o papel de adaptador e confere o pedido recebido.
 func TestMain(m *testing.M) {
+	if judged := os.Getenv("FAKE_JUDGE"); judged != "" {
+		fakeJudge(judged)
+	}
 	verdict := os.Getenv("FAKE_MUTATION")
 	if verdict == "" {
 		os.Exit(m.Run())
@@ -77,4 +80,33 @@ func TestMutation(t *testing.T) {
 			t.Errorf("%s: %v %s", verdict, codes(r), phases(r))
 		}
 	}
+}
+
+// fakeJudge responde como adaptador; com outra ação, faz os testes passarem.
+func fakeJudge(verdict string) {
+	var req struct {
+		Action string
+		Judge  struct {
+			Rule, Text, Reason string
+			Code, Tests        []struct{ Path, Content string }
+		}
+	}
+	line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+	if json.Unmarshal([]byte(line), &req) != nil {
+		os.Exit(3)
+	}
+	if req.Action != "judge" {
+		fmt.Print(`{"protocol":1,"tests":[{"id":"a","status":"passed"}]}`)
+		os.Exit(0)
+	}
+	j := req.Judge
+	if j.Text == "" || j.Reason != "motivo" || len(j.Code) != 1 || !strings.Contains(j.Code[0].Content, "codigo") {
+		os.Exit(4)
+	}
+	justification := "porque sim"
+	if verdict == "leak" {
+		verdict, justification = "consistent", "a chave é "+os.Getenv("ARCH_LOD_SEM_CHAVE")
+	}
+	fmt.Printf(`{"protocol":1,"verdict":%q,"justification":%q,"model":"falso"}`, verdict, justification)
+	os.Exit(0)
 }

@@ -367,7 +367,8 @@
               "structural",
               "weight",
               "executable",
-              "mutation"
+              "mutation",
+              "semantic"
             ]
           }
         },
@@ -376,6 +377,90 @@
           "minimum": 1
         }
       }
+    },
+    "semantic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "adapter": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "connection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "enum": [
+                "client",
+                "env",
+                "keychain",
+                "local"
+              ]
+            },
+            "client": {
+              "type": "string",
+              "minLength": 1
+            },
+            "variable": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            }
+          }
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "criticality": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "invariant",
+                  "business_rule",
+                  "preference"
+                ]
+              },
+              "minItems": 1
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "per_run": {
+              "type": "number",
+              "minimum": 0
+            },
+            "per_month": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "required": [
+        "enabled"
+      ]
     }
   },
   "additionalProperties": false,

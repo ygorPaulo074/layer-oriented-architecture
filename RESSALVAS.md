@@ -35,6 +35,11 @@ M0 a M10 têm código e testes automatizados. Isto é o que **não** está garan
 - A verificação por diff da seção 9.3 (áreas do agente, testes enfraquecidos) e o teto de tentativas não existem.
 - Reverter uma decisão registra a reversão, mas não restaura arquivos.
 
+## Fase semântica (experimental)
+
+- O adaptador real nunca foi executado contra a IA.
+- Sem adaptador para `env`, `keychain` e `local`.
+
 ## Partes da especificação que ficaram de fora
 
 - `init` não pergunta o modelo de repositório (só repositório único); não detecta o tipo de banco.
@@ -42,7 +47,7 @@ M0 a M10 têm código e testes automatizados. Isto é o que **não** está garan
 - DIGEST sem "mudanças desde o período anterior".
 - `upgrade` não tem migrações (só existe `schema_version` 1).
 - O exemplo usa Redis sem unidade `external`.
-- `adopt`, verificação semântica por IA e satélites de IA (fora do escopo).
+- `adopt` e satélites de IA (fora do escopo).
 
 ## Nunca executado
 

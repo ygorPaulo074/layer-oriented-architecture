@@ -14,6 +14,7 @@ import (
 	"arch-lod/internal/messages"
 	"arch-lod/internal/meta"
 	"arch-lod/internal/repo"
+	"arch-lod/internal/semantic"
 )
 
 // agentVariable deixa um orquestrador informar a identidade sem passar opção.
@@ -116,4 +117,20 @@ func (c command) recordBuild(report build.Report) {
 	if err != nil {
 		fmt.Fprintln(c.errOut, messages.Format("log_failed", err))
 	}
+}
+
+// recordVerdict grava o veredito, com modelo, hash da entrada e justificativa.
+func (c command) recordVerdict(v semantic.Verdict) error {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	data := map[string]any{"kind": semantic.Kind}
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return err
+	}
+	_, err = c.write(repo.Load(os.DirFS(c.dir)).Config, logline.Record{
+		Type: "event", Source: meta.CommandName, Env: cmp.Or(c.values["--env"], "local"), Agent: c.agent(), Data: data,
+	})
+	return err
 }

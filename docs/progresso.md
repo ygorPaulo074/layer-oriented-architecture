@@ -183,3 +183,14 @@
 | Windows x86-64 e arm64 | passou | ignorado (sem Redis) |
 
 Defeito achado e corrigido: no Windows arm64 o wrapper `sh` pedia o binário x86-64.
+
+## Fase 5, semântica (experimental) (2026-12-18)
+
+**O que ficou pronto:** fase `semantic` (desligada por padrão), escopo, exclusões, orçamento, cache, chave nunca gravada, pergunta no `init`, total no DIGEST, adaptador para o cliente Claude Code.
+
+**Verificado:** testes com adaptador falso, no Windows.
+
+**Não verificado / não feito**
+- O adaptador real nunca chamou a IA: formato da resposta, custo e qualidade dos vereditos são desconhecidos.
+- Não há adaptador para `env`, `keychain` nem `local`; o `init` não guarda chave no cofre do sistema.
+- Só o cliente `claude` é detectado.

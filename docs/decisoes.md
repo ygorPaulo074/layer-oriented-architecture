@@ -167,3 +167,15 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D68. `ui`** é o `blueprint.json` num campo de texto, com validação por schema; sem formulário por opção. Só `127.0.0.1`, com token na URL. Salvar grava um registro `event` na trail.
 
 **D69. `mcp`** oferece uma ferramenta por comando, com `args` livres, numa pasta fixada ao iniciar. Ficam de fora `init`, `approve`, `lock`, `vendor`, `upgrade` e `ui`. `--out` é recusado.
+
+## 2026-12-18 — Fase semântica
+
+**D70. Especificação nova é a fonte:** `ARCHITECTURE.md`. A §7.4 passou a dizer que teste que não passa é relatado como `failed`; o comportamento não mudou.
+
+**D71. Só o `build` chama a IA.** `report`, `ui` e a build sem gravador reaproveitam vereditos da trail. Cada veredito é gravado na hora (registro `event`, `kind: semantic_verdict`).
+
+**D72. Orçamento em dinheiro** (há `currency` na §7.5): soma o custo informado pelo adaptador; chamada sem custo conta 1.
+
+**D73. `semantic.adapter`** é o comando do adaptador (a especificação não nomeia o campo). O `init` só entrega o adaptador `client` (Claude Code).
+
+**D74. Sem veredito válido, a fase é `skipped`,** nunca `passed`.
