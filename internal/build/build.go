@@ -14,6 +14,7 @@ import (
 	"arch-lod/internal/adapter"
 	"arch-lod/internal/diag"
 	"arch-lod/internal/gen"
+	"arch-lod/internal/lock"
 	"arch-lod/internal/repo"
 )
 
@@ -161,6 +162,14 @@ func Run(dir string) Report {
 		byPhase[p] = append(byPhase[p], d)
 	}
 	byPhase[Weight] = weigh(result)
+	// A janela de compatibilidade é o único ponto que olha o relógio, e só avisa.
+	for _, d := range lock.Check(os.DirFS(dir), result.Units, time.Now()) {
+		if d.Code == "compat_expired" {
+			b.report.Warnings = append(b.report.Warnings, d)
+		} else {
+			byPhase[State] = append(byPhase[State], d)
+		}
+	}
 	byPhase[Structural] = append(byPhase[Structural], gen.Check(os.DirFS(dir), result.Units)...)
 
 	for _, id := range []string{State, Structural, Weight, Executable} {
@@ -289,7 +298,8 @@ func health(result repo.Result, report Report) []Unit {
 	for _, d := range report.Diagnostics {
 		switch {
 		case d.Phase == Weight:
-		case d.Code == "tag_rev_mismatch" || d.Code == "state_version_mismatch" || d.Code == "lock_outdated" || d.Code == "scenarios_outdated":
+		case d.Code == "tag_rev_mismatch" || d.Code == "state_version_mismatch" || d.Code == "lock_outdated" || d.Code == "scenarios_outdated" ||
+			d.Code == "rule_rev_stale" || d.Code == "version_bump_insufficient":
 			outdated[d.Unit] = true
 		default:
 			broken[d.Unit] = true

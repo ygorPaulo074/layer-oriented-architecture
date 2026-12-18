@@ -1,0 +1,16 @@
+{
+  "description": "Regra pública mudou depois da integração sem subir rev nem versão.",
+  "setup": [
+    [
+      "lock"
+    ]
+  ],
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0,
+  "files": [
+    "lock.json"
+  ]
+}

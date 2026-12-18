@@ -30,6 +30,20 @@
           "revision": {
             "type": "string",
             "minLength": 1
+          },
+          "previous_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "suggestion": {
+            "enum": [
+              "patch",
+              "minor",
+              "major"
+            ]
+          },
+          "surface": {
+            "type": "object"
           }
         },
         "additionalProperties": false,

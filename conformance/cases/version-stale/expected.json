@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "diagnostics": [
+    {
+      "code": "rule_rev_stale",
+      "path": "core/domain/shop/node/cart/manifest.json",
+      "unit": "node.cart",
+      "phase": "state",
+      "level": "record"
+    },
+    {
+      "code": "version_bump_insufficient",
+      "path": "core/domain/shop/node/cart/manifest.json",
+      "unit": "node.cart",
+      "phase": "state",
+      "level": "record"
+    }
+  ]
+}

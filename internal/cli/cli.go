@@ -33,6 +33,8 @@ type command struct {
 	json, yes   bool
 	oft         bool
 	values      map[string]string
+	rule        string
+	editorial   bool
 	in          io.Reader
 	out, errOut io.Writer
 }
@@ -63,7 +65,15 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		args = args[1:]
 	}
+	rule := ""
+	if name == "rule" {
+		if len(args) < 3 || args[1] != "revise" || strings.HasPrefix(args[2], "-") {
+			return usage()
+		}
+		rule, args = args[2], args[2:]
+	}
 	run, found := map[string]func(command) int{
+		"classify": runClassify, "lock": runLock, "rule": runRevise,
 		"log": runLog, "trail": runSummarize,
 		"specs": runGen(gen.Specs), "digest": runGen(gen.Digest), "test": runGen(gen.Scenarios),
 		"init": runInit, "check": runCheck, "build": runBuild, "detect": runDetect, "trace": runTrace,
@@ -72,10 +82,11 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return usage()
 	}
 
-	c := command{in: stdin, out: stdout, errOut: stderr, values: map[string]string{}}
+	c := command{in: stdin, out: stdout, errOut: stderr, values: map[string]string{}, rule: rule}
 	accepted := map[string][]string{
 		"log":   {"--type", "--source", "--env", "--agent", "--class", "--corrects", "--data"},
 		"build": {"--env", "--agent"},
+		"rule":  {"--reason", "--by"},
 	}[name]
 	for i := 1; i < len(args); i++ {
 		a := args[i]
@@ -88,6 +99,8 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			c.values[a] = args[i]
 		case a == "--oft" && name == "trace":
 			c.oft = true
+		case a == "--editorial" && name == "rule":
+			c.editorial = true
 		case a == "--json":
 			c.json = true
 		case a == "--yes" && name == "init":

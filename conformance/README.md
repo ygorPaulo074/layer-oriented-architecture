@@ -76,6 +76,16 @@ O comando está em `adapter` no manifesto da engine e roda na pasta dela. Recebe
 
 `log` devolve o registro gravado. `volatile: true` em `case.json` dispensa a comparação entre duas execuções (há identificador e horário).
 
+## Versionamento (M6)
+
+| Código | Quando |
+|---|---|
+| `rule_rev_stale` | o texto da regra mudou desde o lock e a `rev` não subiu (nem há correção editorial) |
+| `version_bump_insufficient` | a versão está abaixo da sugerida (minor ou major) |
+| `compat_expired` | aviso: janela de compatibilidade vencida |
+
+`overlay/`, se existir, sobrescreve arquivos depois do `setup`, simulando uma mudança.
+
 ## Campos de `case.json` (a partir do M1)
 
 `setup` lista comandos que preparam a pasta antes do comando avaliado. `files` lista arquivos que precisam existir depois. `repo/` é opcional (ausente = pasta vazia), e todo caso roda numa cópia.

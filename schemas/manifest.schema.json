@@ -252,6 +252,35 @@
         "minLength": 1
       },
       "minItems": 1
+    },
+    "compat": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "until"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "until": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "tolerates_new_states": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(intent|domain|flow|node|engine|external|satellite)\\.[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+      }
     }
   },
   "additionalProperties": false,
@@ -480,6 +509,24 @@
         "properties": {
           "kind": {
             "const": "engine"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "compat"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "node",
+              "flow",
+              "external"
+            ]
           }
         }
       }

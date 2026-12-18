@@ -57,7 +57,16 @@ var pt = map[string]string{
 	"log_skipped":    "destino ainda não implementado: %s",
 	"log_summarized": "%d resumo(s) gravado(s).",
 
-	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s specs|digest [pasta] [--json]\n     %[1]s test generate [pasta] [--json]\n     %[1]s log [pasta] --type t --source s [--env e] [--agent a] [--class c] [--corrects id] [--data json]\n     %[1]s trail summarize [pasta] [--json]\n     %[1]s version",
+	"rule_rev_stale":            "o texto de %q mudou e a rev continua %d",
+	"version_bump_insufficient": "a mudança sugere %s (%s), mas a versão é %s",
+	"compat_expired":            "a janela de compatibilidade de %s venceu em %s",
+	"lock_written":              "lock.json gravado.",
+	"lock_change":               "%s: %s -> %s (sugestão: %s)",
+	"lock_none":                 "nenhuma mudança desde a última integração.",
+	"lock_failed":               "Não foi possível: %v",
+	"rule_revised":              "%s está na rev %d",
+
+	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s specs|digest [pasta] [--json]\n     %[1]s test generate [pasta] [--json]\n     %[1]s log [pasta] --type t --source s [--env e] [--agent a] [--class c] [--corrects id] [--data json]\n     %[1]s trail summarize [pasta] [--json]\n     %[1]s classify|lock [pasta] [--json]\n     %[1]s rule revise <id> [pasta] [--editorial --reason m --by quem]\n     %[1]s version",
 	"nothing_approved": "nada aprovado ainda",
 
 	"ask_name":         "Nome do projeto",

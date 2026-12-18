@@ -115,3 +115,17 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D47. Só o destino `folder`.** `database` e `collector` geram aviso; se forem os únicos, `log` falha.
 
 **D48. Sem detecção de alteração na trail.** Proposta uma verificação contra o git (`trail_rewritten`); o dev preferiu seguir as instruções atuais. A limitação fica: a ferramenta só acrescenta, mas não percebe se outro programa alterar os arquivos.
+
+## 2026-12-18 — M6
+
+**D49. A base de comparação é o `lock.json`,** que passa a guardar o retrato de cada unidade. Lock sem retrato não gera sugestão.
+
+**D50. Comandos** `arch-lod classify` (sugestão), `arch-lod lock` (integração; único que grava o lock) e `arch-lod rule revise <id>`, que soma 1 à `rev` mudando só esses bytes do manifesto.
+
+**D51. A `rev` é subida por comando,** não sozinha: a build acusa `rule_rev_stale` quando o texto muda e a `rev` não.
+
+**D52. Classificação.** Só `minor` e `major` cobram versão (`version_bump_insufficient`); `patch` é informado. Propósito e dependências: patch. Limite novo: minor. Mudança no `data/schema.json`: major. Estado, evento ou transição nova: major, ou minor se todos os consumidores declararem `tolerates_new_states`.
+
+**D53. Correção editorial** exige `--reason` e `--by`, fica em `governance/decisions/editorial.jsonl` e vale para aquele texto exato.
+
+**D54. Janela de compatibilidade** é `compat: [{version, until}]` no manifesto. Vencida, gera aviso. É o único ponto da build que olha o relógio.

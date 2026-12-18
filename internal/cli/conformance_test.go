@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"maps"
 	"os"
 	"os/exec"
@@ -78,6 +79,26 @@ func prepare(t *testing.T, dir string, c caseFile) string {
 	for _, args := range c.Setup {
 		if out, code := execute(t, work, args); code != 0 {
 			t.Fatalf("preparação %v saiu com %d\n%s", args, code, out)
+		}
+	}
+	// "overlay" substitui arquivos depois da preparação: simula uma mudança.
+	if overlay := filepath.Join(dir, "overlay"); exists(overlay) {
+		err := filepath.WalkDir(overlay, func(file string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			relative, err := filepath.Rel(overlay, file)
+			if err != nil {
+				return err
+			}
+			data, err := os.ReadFile(file)
+			if err != nil {
+				return err
+			}
+			return os.WriteFile(filepath.Join(work, relative), data, 0o644)
+		})
+		if err != nil {
+			t.Fatal(err)
 		}
 	}
 	return work

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "node.cart",
+  "kind": "node",
+  "purpose": "Carrinho.",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "r.add",
+      "text": "Adicionar soma um item.",
+      "criticality": "business_rule",
+      "visibility": "public",
+      "reason": "m",
+      "events": [],
+      "verification": [
+        "scenarios"
+      ]
+    }
+  ]
+}

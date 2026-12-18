@@ -113,3 +113,18 @@
 - Expiração dos registros de desempenho.
 - "Agentes não escrevem na trail" não é imposto: é a política; o sistema de arquivos permite.
 - Módulo de registro da trail para o software em execução (seção 12).
+
+## M6 — Versionamento e lock: pronto, com ressalvas (2026-12-18)
+
+**O que ficou pronto**
+- `classify`, `lock`, `rule revise` (com `--editorial`); achados de rev e versão; aviso de janela vencida.
+- Conformidade: `version-stale`.
+
+**Verificado:** testes no Windows e no Linux; ciclo lock → mudança de regra → classify → revise no Windows.
+
+**Não verificado / não feito**
+- Plano de migração executável para mudança pública de dados (seção 8) não é checado.
+- A janela de compatibilidade só avisa; o adaptador da superfície antiga é trabalho do dev.
+- Versões de release como tags do git não são criadas pela ferramenta.
+- Aprovação em `state.json` (só muda por comando de aprovação) fica para o M7.
+- Conformidade sem casos para correção editorial e janela vencida (há testes em Go).

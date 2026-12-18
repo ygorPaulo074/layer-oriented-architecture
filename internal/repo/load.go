@@ -29,6 +29,11 @@ type Unit struct {
 	Catalog *catalog.Catalog `json:"catalog"`
 	Version string           `json:"version"`
 	Adapter []string         `json:"adapter"`
+	Compat  []struct {
+		Version string `json:"version"`
+		Until   string `json:"until"`
+	} `json:"compat"`
+	ToleratesNewStates []string `json:"tolerates_new_states"`
 
 	Dir             string `json:"-"`
 	Lifecycle       string `json:"-"`
