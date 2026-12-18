@@ -12,7 +12,7 @@ import (
 // parte da conformidade; Message é apenas para leitura humana.
 type Diagnostic struct {
 	Code    string `json:"code"`
-	Path    string `json:"path"`
+	Path    string `json:"path,omitempty"`
 	Unit    string `json:"unit,omitempty"`
 	Message string `json:"message"`
 }

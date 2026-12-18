@@ -1,0 +1,16 @@
+{
+  "valid": false,
+  "diagnostics": [
+    {
+      "code": "boundary_violation",
+      "path": "core/domain/shop/node/cart/manifest.json",
+      "unit": "node.cart"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "satellite_undeclared",
+      "path": "periphery/satellites/loose"
+    }
+  ]
+}

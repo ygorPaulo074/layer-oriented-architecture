@@ -20,7 +20,17 @@ var pt = map[string]string{
 	"dependency_cycle":       "ciclo de dependências: %s",
 	"state_id_mismatch":      "state.json declara %q, mas o manifesto é %q",
 
-	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s version",
+	"tag_orphan":                "linha %d: a regra %q não existe",
+	"tag_rev_mismatch":          "linha %d: a tag de %q aponta a rev %d, mas a regra está na rev %d",
+	"header_mismatch":           "linha %d: o cabeçalho cita %q, mas o arquivo é de %q",
+	"boundary_violation":        "o núcleo não pode depender do satélite %q",
+	"satellite_undeclared":      "satélite sem manifest.json: não auditável",
+	"catalog_no_initial":        "catálogo sem estado inicial%.0s",
+	"catalog_pair_undeclared":   "par estado × evento não declarado: %s",
+	"catalog_state_unreachable": "estado inalcançável: %s",
+	"catalog_dead_end":          "beco sem saída no estado %s",
+
+	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s version",
 	"nothing_approved": "nada aprovado ainda",
 
 	"ask_name":         "Nome do projeto",
@@ -45,6 +55,9 @@ var pt = map[string]string{
 	"build_failed": "Build reprovada.",
 	"build_phase":  "fase %s: %s",
 	"build_warn":   "aviso: %s",
+
+	"trace_tag":  "%s:%d %s@%d (ligação %s)",
+	"trace_rule": "regra %s@%d: %s",
 
 	"cli_version": "%s %s",
 	"cli_valid":   "Repositório válido: %d unidades, %d ligações.",

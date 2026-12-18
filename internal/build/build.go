@@ -7,7 +7,6 @@ import (
 	"path"
 
 	"arch-lod/internal/diag"
-	"arch-lod/internal/messages"
 	"arch-lod/internal/repo"
 )
 
@@ -24,18 +23,12 @@ type Phase struct {
 	Status string `json:"status"`
 }
 
-// Warning é um aviso que não reprova a build.
-type Warning struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
-}
-
 // Report é o relatório da build.
 type Report struct {
 	Passed      bool      `json:"passed"`
 	Phases      []Phase   `json:"phases"`
 	Diagnostics diag.List `json:"diagnostics"`
-	Warnings    []Warning `json:"warnings"`
+	Warnings    diag.List `json:"warnings"`
 }
 
 // Run verifica a instância na raiz de fsys. Não grava nada nem usa rede.
@@ -52,14 +45,14 @@ func Run(fsys fs.FS) Report {
 	report := Report{
 		Passed:      result.Valid,
 		Diagnostics: result.Diagnostics,
-		Warnings:    []Warning{},
+		Warnings:    result.Warnings,
 		Phases: []Phase{
 			{"state", state}, {"structural", structural},
 			{"weight", NotImplemented}, {"executable", NotImplemented},
 		},
 	}
 	if result.Approved == 0 {
-		report.Warnings = append(report.Warnings, Warning{"nothing_approved", messages.Format("nothing_approved")})
+		report.Warnings.Add("nothing_approved", "", "")
 	}
 	return report
 }

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "node.cart",
+  "kind": "node",
+  "purpose": "Carrinho.",
+  "version": "0.1.0",
+  "rules": [
+    {
+      "id": "r.add",
+      "text": "Regra r.add.",
+      "criticality": "business_rule",
+      "visibility": "public",
+      "reason": "Teste.",
+      "events": [],
+      "verification": [
+        "scenarios"
+      ]
+    },
+    {
+      "id": "r.remove",
+      "text": "Regra r.remove.",
+      "criticality": "business_rule",
+      "visibility": "public",
+      "reason": "Teste.",
+      "events": [],
+      "verification": [
+        "scenarios"
+      ],
+      "rev": 2
+    },
+    {
+      "id": "r.unused",
+      "text": "Regra r.unused.",
+      "criticality": "business_rule",
+      "visibility": "public",
+      "reason": "Teste.",
+      "events": [],
+      "verification": [
+        "scenarios"
+      ]
+    }
+  ]
+}

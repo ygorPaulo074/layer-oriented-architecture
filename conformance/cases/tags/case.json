@@ -1,0 +1,8 @@
+{
+  "description": "Tag válida e tag em comentário morto (ligação fraca: sem evidência de cobertura); regra sem tag.",
+  "args": [
+    "trace",
+    "--json"
+  ],
+  "exit_code": 0
+}

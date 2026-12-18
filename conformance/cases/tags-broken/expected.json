@@ -1,0 +1,25 @@
+{
+  "valid": false,
+  "diagnostics": [
+    {
+      "code": "header_mismatch",
+      "path": "core/domain/shop/node/cart/engine/ts/src/cart.ts",
+      "unit": "engine.cart.ts"
+    },
+    {
+      "code": "tag_orphan",
+      "path": "core/domain/shop/node/cart/engine/ts/src/cart.ts",
+      "unit": "engine.cart.ts"
+    },
+    {
+      "code": "tag_rev_mismatch",
+      "path": "core/domain/shop/node/cart/engine/ts/src/cart.ts",
+      "unit": "engine.cart.ts"
+    },
+    {
+      "code": "tag_rev_mismatch",
+      "path": "core/domain/shop/node/cart/engine/ts/src/cart.ts",
+      "unit": "engine.cart.ts"
+    }
+  ]
+}

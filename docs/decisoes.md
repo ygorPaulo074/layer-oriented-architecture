@@ -51,3 +51,17 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 ## 2026-12-18 — Decisão do dev sobre `rev` (resolve a pendência anterior)
 
 **D20. `rev` é um número sequencial,** começando em 1, dado pela ferramenta. O hash do texto serve só para detectar que a regra mudou. Correção `editorial` não sobe o número. Descartado: usar o hash como `rev`. Substitui a D07 no que toca ao número: o M2 acrescenta o campo à regra do manifesto.
+
+## 2026-12-18 — M2
+
+**D21. Regra sem `rev` está na 1.** A tag precisa citar exatamente a `rev` atual; maior ou menor gera `tag_rev_mismatch`.
+
+**D22. Toda ligação é `weak`.** A força `strong` exige evidência de cobertura, que depende de um adaptador de linguagem ainda inexistente. Descartado: inventar agora o protocolo do adaptador.
+
+**D23. Onde o varredor procura:** `core/` e `periphery/externals/`, fora manifestos, estados, `SPECS.md`, binários e dependências. A regex vale em qualquer linha, sem saber o que é comentário.
+
+**D24. Catálogo.** "Inalcançável" considera só transições permitidas. "Beco sem saída" é estado não final sem nenhuma transição permitida (um laço em si mesmo conta como saída).
+
+**D25. Comando `arch-lod trace [pasta] [--json | --oft]`.** `--oft` exporta specobject e é experimental.
+
+**D26. Fronteira pelo contrato.** A violação é detectada em `uses`. Importações no código não são analisadas.

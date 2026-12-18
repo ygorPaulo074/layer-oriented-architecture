@@ -1,0 +1,8 @@
+{
+  "description": "Catálogo com par estado × evento ausente, estado inalcançável e beco sem saída.",
+  "args": [
+    "check",
+    "--json"
+  ],
+  "exit_code": 1
+}

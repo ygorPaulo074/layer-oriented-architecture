@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "engine.cart.ts",
+  "kind": "engine",
+  "purpose": "Carrinho.",
+  "language": "typescript"
+}

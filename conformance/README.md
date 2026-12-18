@@ -33,6 +33,20 @@ Contra outra implementação: defina `ARCH_LOD_BIN` com o caminho do binário.
 | `dependency_cycle` | ciclo de dependências (apontado no menor id do ciclo) |
 | `state_id_mismatch` | `state.json` de outra unidade |
 
+## Códigos acrescentados no M2
+
+| Código | Quando |
+|---|---|
+| `tag_orphan` | a tag cita uma regra que não existe |
+| `tag_rev_mismatch` | a `rev` da tag difere da `rev` da regra (um por tag) |
+| `header_mismatch` | o cabeçalho cita uma engine diferente da pasta |
+| `boundary_violation` | núcleo depende de satélite |
+| `satellite_undeclared` | aviso: satélite sem manifesto |
+| `catalog_no_initial` | catálogo com estados e sem inicial |
+| `catalog_pair_undeclared` | par estado × evento sem transição declarada |
+| `catalog_state_unreachable` | estado que nenhuma transição permitida alcança |
+| `catalog_dead_end` | estado não final sem transição permitida |
+
 ## Campos de `case.json` (a partir do M1)
 
 `setup` lista comandos que preparam a pasta antes do comando avaliado. `files` lista arquivos que precisam existir depois. `repo/` é opcional (ausente = pasta vazia), e todo caso roda numa cópia.

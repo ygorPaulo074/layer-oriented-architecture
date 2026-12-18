@@ -1,0 +1,8 @@
+{
+  "description": "Núcleo não pode depender de satélite; satélite sem manifesto é sinalizado.",
+  "args": [
+    "check",
+    "--json"
+  ],
+  "exit_code": 1
+}

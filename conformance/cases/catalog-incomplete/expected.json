@@ -1,0 +1,20 @@
+{
+  "valid": false,
+  "diagnostics": [
+    {
+      "code": "catalog_dead_end",
+      "path": "core/domain/shop/node/cart/manifest.json",
+      "unit": "node.cart"
+    },
+    {
+      "code": "catalog_pair_undeclared",
+      "path": "core/domain/shop/node/cart/manifest.json",
+      "unit": "node.cart"
+    },
+    {
+      "code": "catalog_state_unreachable",
+      "path": "core/domain/shop/node/cart/manifest.json",
+      "unit": "node.cart"
+    }
+  ]
+}

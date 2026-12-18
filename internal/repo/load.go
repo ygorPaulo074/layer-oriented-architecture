@@ -10,44 +10,31 @@ import (
 	"slices"
 	"strings"
 
+	"arch-lod/internal/catalog"
 	"arch-lod/internal/diag"
 	"arch-lod/internal/graph"
 	"arch-lod/internal/schema"
+	"arch-lod/internal/trace"
 )
 
 // Unit é uma unidade declarada por um manifesto.
 type Unit struct {
-	ID      string   `json:"id"`
-	Kind    string   `json:"kind"`
-	Uses    []string `json:"uses"`
-	Members []string `json:"members"`
-	Rules   []Rule   `json:"rules"`
-	Catalog *Catalog `json:"catalog"`
+	ID      string           `json:"id"`
+	Kind    string           `json:"kind"`
+	Uses    []string         `json:"uses"`
+	Members []string         `json:"members"`
+	Rules   []Rule           `json:"rules"`
+	Catalog *catalog.Catalog `json:"catalog"`
 
 	Dir string `json:"-"`
 }
 
-// Rule é a parte de uma regra usada nas checagens de referência.
+// Rule é a parte de uma regra usada nas checagens.
 type Rule struct {
 	ID     string   `json:"id"`
+	Rev    int      `json:"rev"`
+	Text   string   `json:"text"`
 	Events []string `json:"events"`
-}
-
-// Catalog é o catálogo de eventos de uma unidade.
-type Catalog struct {
-	States      []string `json:"states"`
-	Initial     string   `json:"initial"`
-	Final       []string `json:"final"`
-	Events      []string `json:"events"`
-	Transitions []struct {
-		ID    string `json:"id"`
-		From  string `json:"from"`
-		Event string `json:"event"`
-		To    string `json:"to"`
-	} `json:"transitions"`
-	Limits []struct {
-		ID string `json:"id"`
-	} `json:"limits"`
 }
 
 type blueprint struct {
@@ -66,20 +53,24 @@ type blueprint struct {
 type Result struct {
 	Valid       bool        `json:"valid"`
 	Diagnostics diag.List   `json:"diagnostics"`
+	Warnings    diag.List   `json:"warnings"`
 	Graph       graph.Graph `json:"graph"`
 	Approved    int         `json:"-"` // unidades com ciclo de vida "approved"
+	Trace       Trace       `json:"-"`
 }
 
 type loader struct {
 	fsys     fs.FS
 	diags    diag.List
+	warnings diag.List
 	units    map[string]*Unit
 	approved int
 }
 
 // Load lê a instância na raiz de fsys. Nada é gravado.
 func Load(fsys fs.FS) Result {
-	l := &loader{fsys: fsys, diags: diag.List{}, units: map[string]*Unit{}}
+	l := &loader{fsys: fsys, diags: diag.List{}, warnings: diag.List{}, units: map[string]*Unit{}}
+	links := Trace{Tags: []trace.Tag{}, Rules: []RuleCoverage{}}
 	var edges []graph.Edge
 	var bp blueprint
 	switch l.readJSON("blueprint.json", "blueprint", "", &bp) {
@@ -90,15 +81,19 @@ func Load(fsys fs.FS) Result {
 		l.discover("periphery")
 		l.checkBlueprint(bp)
 		edges = l.checkUnits()
+		links = l.checkTags(bp)
+		l.checkSatellites()
 		l.readJSON("lock.json", "lock", "", nil)
 		l.readJSON("governance/rulebook/policies.json", "policies", "", nil)
 	}
 	l.diags.Sort()
+	l.warnings.Sort()
 	ids := make([]string, 0, len(l.units))
 	for id := range l.units {
 		ids = append(ids, id)
 	}
-	return Result{Valid: len(l.diags) == 0, Diagnostics: l.diags, Graph: graph.New(ids, edges), Approved: l.approved}
+	return Result{Valid: len(l.diags) == 0, Diagnostics: l.diags, Graph: graph.New(ids, edges), Approved: l.approved,
+		Warnings: l.warnings, Trace: links}
 }
 
 type readStatus int
@@ -316,6 +311,8 @@ func (l *loader) checkUnits() []graph.Edge {
 			switch t := l.units[target]; {
 			case t == nil:
 				l.diags.Add("reference_unknown", file, id, target)
+			case t.Kind == "satellite" && u.Kind != "satellite":
+				l.diags.Add("boundary_violation", file, id, target)
 			case t.Kind != "node" && t.Kind != "flow" && t.Kind != "external":
 				l.diags.Add("reference_kind_invalid", file, id, target)
 			default:
@@ -359,8 +356,7 @@ func (l *loader) checkUnits() []graph.Edge {
 	return edges
 }
 
-// checkCatalog confere só as referências internas. As checagens algorítmicas
-// (pares estado × evento, inalcançáveis, becos sem saída) são do marco M2.
+// checkCatalog confere as referências do catálogo e as checagens algorítmicas.
 func (l *loader) checkCatalog(u *Unit, file string) map[string]bool {
 	ids := map[string]bool{}
 	c := u.Catalog
@@ -390,6 +386,9 @@ func (l *loader) checkCatalog(u *Unit, file string) map[string]bool {
 	}
 	for _, limit := range c.Limits {
 		declare(limit.ID)
+	}
+	for _, f := range catalog.Check(*c) {
+		l.diags.Add(f.Code, file, u.ID, f.Subject)
 	}
 	return ids
 }

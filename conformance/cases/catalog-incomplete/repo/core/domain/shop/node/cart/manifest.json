@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "id": "node.cart",
+  "kind": "node",
+  "purpose": "Carrinho.",
+  "version": "0.1.0",
+  "rules": [
+    {
+      "id": "r.add",
+      "text": "Regra r.add.",
+      "criticality": "business_rule",
+      "visibility": "public",
+      "reason": "Teste.",
+      "events": [],
+      "verification": [
+        "scenarios"
+      ]
+    },
+    {
+      "id": "r.remove",
+      "text": "Regra r.remove.",
+      "criticality": "business_rule",
+      "visibility": "public",
+      "reason": "Teste.",
+      "events": [],
+      "verification": [
+        "scenarios"
+      ],
+      "rev": 2
+    },
+    {
+      "id": "r.unused",
+      "text": "Regra r.unused.",
+      "criticality": "business_rule",
+      "visibility": "public",
+      "reason": "Teste.",
+      "events": [],
+      "verification": [
+        "scenarios"
+      ]
+    }
+  ],
+  "catalog": {
+    "states": [
+      "open",
+      "paid",
+      "ghost"
+    ],
+    "initial": "open",
+    "events": [
+      "pay",
+      "cancel"
+    ],
+    "transitions": [
+      {
+        "id": "t1",
+        "from": "open",
+        "event": "pay",
+        "to": "paid",
+        "allowed": true
+      },
+      {
+        "id": "t3",
+        "from": "paid",
+        "event": "pay",
+        "to": "paid",
+        "allowed": false
+      },
+      {
+        "id": "t4",
+        "from": "paid",
+        "event": "cancel",
+        "to": "paid",
+        "allowed": false
+      },
+      {
+        "id": "t5",
+        "from": "ghost",
+        "event": "pay",
+        "to": "open",
+        "allowed": true
+      },
+      {
+        "id": "t6",
+        "from": "ghost",
+        "event": "cancel",
+        "to": "open",
+        "allowed": true
+      }
+    ]
+  }
+}

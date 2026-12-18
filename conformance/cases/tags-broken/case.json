@@ -1,0 +1,8 @@
+{
+  "description": "Tag órfã, tag desatualizada, tag adiante da regra e cabeçalho de outra engine.",
+  "args": [
+    "check",
+    "--json"
+  ],
+  "exit_code": 1
+}

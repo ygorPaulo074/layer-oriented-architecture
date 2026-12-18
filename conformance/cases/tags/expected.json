@@ -1,0 +1,41 @@
+{
+  "diagnostics": [],
+  "tags": [
+    {
+      "rule": "r.add",
+      "rev": 1,
+      "file": "core/domain/shop/node/cart/engine/ts/src/cart.ts",
+      "line": 2,
+      "unit": "engine.cart.ts",
+      "strength": "weak"
+    },
+    {
+      "rule": "r.remove",
+      "rev": 2,
+      "file": "core/domain/shop/node/cart/engine/ts/src/cart.ts",
+      "line": 6,
+      "unit": "engine.cart.ts",
+      "strength": "weak"
+    }
+  ],
+  "rules": [
+    {
+      "id": "r.add",
+      "rev": 1,
+      "unit": "node.cart",
+      "coverage": "weak"
+    },
+    {
+      "id": "r.remove",
+      "rev": 2,
+      "unit": "node.cart",
+      "coverage": "weak"
+    },
+    {
+      "id": "r.unused",
+      "rev": 1,
+      "unit": "node.cart",
+      "coverage": "none"
+    }
+  ]
+}

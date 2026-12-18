@@ -15,6 +15,7 @@ import (
 	"arch-lod/internal/messages"
 	"arch-lod/internal/meta"
 	"arch-lod/internal/repo"
+	"arch-lod/internal/trace"
 )
 
 // Códigos de saída.
@@ -27,6 +28,7 @@ const (
 type command struct {
 	dir         string
 	json, yes   bool
+	oft         bool
 	in          io.Reader
 	out, errOut io.Writer
 }
@@ -46,7 +48,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return ExitOK
 	}
 	run, found := map[string]func(command) int{
-		"init": runInit, "check": runCheck, "build": runBuild, "detect": runDetect,
+		"init": runInit, "check": runCheck, "build": runBuild, "detect": runDetect, "trace": runTrace,
 	}[name]
 	if !found {
 		return usage()
@@ -55,6 +57,8 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	c := command{in: stdin, out: stdout, errOut: stderr}
 	for _, a := range args[1:] {
 		switch {
+		case a == "--oft" && name == "trace":
+			c.oft = true
 		case a == "--json":
 			c.json = true
 		case a == "--yes" && name == "init":
@@ -64,6 +68,9 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		default:
 			return usage()
 		}
+	}
+	if c.json && c.oft {
+		return usage()
 	}
 	if c.dir == "" {
 		c.dir = "."
@@ -100,6 +107,46 @@ func (c command) diagnostics(list diag.List) {
 	}
 }
 
+func (c command) warnings(list diag.List) {
+	for _, w := range list {
+		text := w.Message
+		if w.Path != "" {
+			text = w.Path + ": " + text
+		}
+		c.say("build_warn", text)
+	}
+}
+
+func runTrace(c command) int {
+	result := repo.Load(os.DirFS(c.dir))
+	links := result.Trace
+	if c.oft {
+		// A saída é só o XML; os problemas vão para a saída de erro.
+		for _, d := range result.Diagnostics {
+			fmt.Fprintf(c.errOut, "%s: %s %s\n", d.Path, d.Code, d.Message)
+		}
+		if err := trace.WriteSpecObjects(c.out, links.Exported, links.Tags); err != nil {
+			fmt.Fprintln(c.errOut, err)
+			return ExitInvalid
+		}
+		return exitFor(result.Valid)
+	}
+	output := struct {
+		Diagnostics diag.List `json:"diagnostics"`
+		repo.Trace
+	}{result.Diagnostics, links}
+	c.emit(output, func() {
+		for _, t := range links.Tags {
+			c.say("trace_tag", t.File, t.Line, t.Rule, t.Rev, t.Strength)
+		}
+		for _, r := range links.Rules {
+			c.say("trace_rule", r.ID, r.Rev, r.Coverage)
+		}
+		c.diagnostics(result.Diagnostics)
+	})
+	return exitFor(result.Valid)
+}
+
 func exitFor(ok bool) int {
 	if ok {
 		return ExitOK
@@ -111,6 +158,7 @@ func runCheck(c command) int {
 	result := repo.Load(os.DirFS(c.dir))
 	c.emit(result, func() {
 		c.diagnostics(result.Diagnostics)
+		c.warnings(result.Warnings)
 		if result.Valid {
 			c.say("cli_valid", len(result.Graph.Units), len(result.Graph.Edges))
 		} else {
@@ -127,9 +175,7 @@ func runBuild(c command) int {
 			c.say("build_phase", p.ID, p.Status)
 		}
 		c.diagnostics(report.Diagnostics)
-		for _, w := range report.Warnings {
-			c.say("build_warn", w.Message)
-		}
+		c.warnings(report.Warnings)
 		if report.Passed {
 			c.say("build_passed")
 		} else {
