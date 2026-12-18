@@ -81,7 +81,7 @@ func (w Writer) Stamp(r Record) (Record, error) {
 	if r.Data == nil {
 		r.Data = map[string]any{}
 	}
-	if !safeName.MatchString(r.Env) || !safeName.MatchString(r.Source) {
+	if !safeName.MatchString(r.Env) || !safeName.MatchString(r.Source) || r.Env == "agents" {
 		return r, fmt.Errorf("env e source precisam ser nomes simples: %q, %q", r.Env, r.Source)
 	}
 	return r, nil

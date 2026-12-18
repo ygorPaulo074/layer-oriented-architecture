@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "diagnostics": [
+    {
+      "code": "decision_missing",
+      "path": "governance/proposals/p1.json",
+      "phase": "state",
+      "level": "record"
+    }
+  ]
+}

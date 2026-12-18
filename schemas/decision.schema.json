@@ -22,7 +22,8 @@
       "enum": [
         "approved",
         "rejected",
-        "reverted"
+        "reverted",
+        "baseline"
       ]
     },
     "reason": {
@@ -43,16 +44,36 @@
     "corrects": {
       "type": "string",
       "minLength": 1
+    },
+    "target": {
+      "type": "string"
     }
   },
   "additionalProperties": false,
   "required": [
     "schema_version",
     "id",
-    "proposal",
     "decision",
     "reason",
     "decided_by",
     "communicated_to_dev"
-  ]
+  ],
+  "if": {
+    "properties": {
+      "decision": {
+        "enum": [
+          "approved",
+          "rejected"
+        ]
+      }
+    },
+    "required": [
+      "decision"
+    ]
+  },
+  "then": {
+    "required": [
+      "proposal"
+    ]
+  }
 }

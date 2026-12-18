@@ -30,13 +30,52 @@ const (
 
 type command struct {
 	dir         string
-	json, yes   bool
-	oft         bool
+	id          string // argumento obrigatório: regra, proposta, decisão ou unidade
 	values      map[string]string
-	rule        string
-	editorial   bool
+	bools       map[string]bool
+	json        bool
 	in          io.Reader
 	out, errOut io.Writer
+}
+
+// entry descreve um comando aceito.
+type entry struct {
+	run     func(command) int
+	id      bool
+	flags   []string // com valor
+	bools   []string // sem valor
+	creates bool     // pode criar a pasta
+}
+
+func table() map[string]entry {
+	decide := []string{"--by", "--reason"}
+	return map[string]entry{
+		"init":                  {run: runInit, bools: []string{"--yes"}, creates: true},
+		"check":                 {run: runCheck},
+		"build":                 {run: runBuild, flags: []string{"--env", "--agent"}},
+		"detect":                {run: runDetect},
+		"trace":                 {run: runTrace, bools: []string{"--oft"}},
+		"specs":                 {run: runGen(gen.Specs)},
+		"digest":                {run: runGen(gen.Digest)},
+		"test generate":         {run: runGen(gen.Scenarios)},
+		"log":                   {run: runLog, flags: []string{"--type", "--source", "--env", "--agent", "--class", "--corrects", "--data"}},
+		"trail summarize":       {run: runSummarize},
+		"classify":              {run: runClassify},
+		"lock":                  {run: runLock},
+		"rule new":              {run: runRuleNew, id: true, flags: []string{"--text", "--criticality", "--visibility", "--reason"}},
+		"rule revise":           {run: runRevise, id: true, flags: decide, bools: []string{"--editorial"}},
+		"proposal new":          {run: runProposalNew, flags: []string{"--data"}},
+		"proposal list":         {run: runProposalList},
+		"proposal apply":        {run: runDecide("approved"), id: true, flags: decide},
+		"proposal reject":       {run: runDecide("rejected"), id: true, flags: decide},
+		"decision list":         {run: runDecisionList},
+		"decision ack":          {run: runAcknowledge("acknowledged"), id: true},
+		"decision communicated": {run: runAcknowledge("communicated"), id: true},
+		"decision revert":       {run: runRevert, id: true, flags: decide},
+		"approve":               {run: runApprove, id: true, flags: decide},
+		"changelog add":         {run: runChangelog, flags: []string{"--agent", "--data"}},
+		"diary add":             {run: runDiary, flags: []string{"--agent", "--text"}},
+	}
 }
 
 // Run executa um comando e devolve o código de saída.
@@ -48,81 +87,58 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		return usage()
 	}
-	name := args[0]
-	if name == "version" && len(args) == 1 {
+	if args[0] == "version" && len(args) == 1 {
 		fmt.Fprintln(stdout, messages.Format("cli_version", meta.CommandName, meta.Version))
 		return ExitOK
 	}
-	if name == "test" {
-		if len(args) < 2 || args[1] != "generate" {
-			return usage()
+	commands := table()
+	name, rest := args[0], args[1:]
+	spec, found := commands[name]
+	if len(rest) > 0 {
+		if two, ok := commands[name+" "+rest[0]]; ok {
+			spec, found, rest = two, true, rest[1:]
 		}
-		args = args[1:]
 	}
-	if name == "trail" {
-		if len(args) < 2 || args[1] != "summarize" {
-			return usage()
-		}
-		args = args[1:]
-	}
-	rule := ""
-	if name == "rule" {
-		if len(args) < 3 || args[1] != "revise" || strings.HasPrefix(args[2], "-") {
-			return usage()
-		}
-		rule, args = args[2], args[2:]
-	}
-	run, found := map[string]func(command) int{
-		"classify": runClassify, "lock": runLock, "rule": runRevise,
-		"log": runLog, "trail": runSummarize,
-		"specs": runGen(gen.Specs), "digest": runGen(gen.Digest), "test": runGen(gen.Scenarios),
-		"init": runInit, "check": runCheck, "build": runBuild, "detect": runDetect, "trace": runTrace,
-	}[name]
 	if !found {
 		return usage()
 	}
-
-	c := command{in: stdin, out: stdout, errOut: stderr, values: map[string]string{}, rule: rule}
-	accepted := map[string][]string{
-		"log":   {"--type", "--source", "--env", "--agent", "--class", "--corrects", "--data"},
-		"build": {"--env", "--agent"},
-		"rule":  {"--reason", "--by"},
-	}[name]
-	for i := 1; i < len(args); i++ {
-		a := args[i]
+	c := command{in: stdin, out: stdout, errOut: stderr, values: map[string]string{}, bools: map[string]bool{}}
+	if spec.id {
+		if len(rest) == 0 || strings.HasPrefix(rest[0], "-") {
+			return usage()
+		}
+		c.id, rest = rest[0], rest[1:]
+	}
+	for i := 0; i < len(rest); i++ {
+		a := rest[i]
 		switch {
-		case slices.Contains(accepted, a):
-			if i+1 == len(args) {
+		case slices.Contains(spec.flags, a):
+			if i+1 == len(rest) {
 				return usage()
 			}
 			i++
-			c.values[a] = args[i]
-		case a == "--oft" && name == "trace":
-			c.oft = true
-		case a == "--editorial" && name == "rule":
-			c.editorial = true
+			c.values[a] = rest[i]
+		case slices.Contains(spec.bools, a):
+			c.bools[a] = true
 		case a == "--json":
 			c.json = true
-		case a == "--yes" && name == "init":
-			c.yes = true
 		case c.dir == "" && a != "" && a[0] != '-':
 			c.dir = a
 		default:
 			return usage()
 		}
 	}
-	if c.json && c.oft {
+	if c.json && c.bools["--oft"] {
 		return usage()
 	}
 	if c.dir == "" {
 		c.dir = "."
 	}
-	// Só o init pode criar a pasta.
 	info, err := os.Stat(c.dir)
-	if (err == nil && !info.IsDir()) || (err != nil && name != "init") {
+	if (err == nil && !info.IsDir()) || (err != nil && !spec.creates) {
 		return usage()
 	}
-	return run(c)
+	return spec.run(c)
 }
 
 // emit escreve o resultado em JSON ou chama a versão em texto.
@@ -162,7 +178,7 @@ func (c command) warnings(list diag.List) {
 func runTrace(c command) int {
 	result := repo.Load(os.DirFS(c.dir))
 	links := result.Trace
-	if c.oft {
+	if c.bools["--oft"] {
 		// A saída é só o XML; os problemas vão para a saída de erro.
 		for _, d := range result.Diagnostics {
 			fmt.Fprintf(c.errOut, "%s: %s %s\n", d.Path, d.Code, d.Message)
@@ -275,7 +291,7 @@ func runDetect(c command) int {
 func runInit(c command) int {
 	answers := initw.Defaults(c.dir)
 	_, err := os.Lstat(filepath.Join(c.dir, "blueprint.json"))
-	if exists := err == nil; !c.yes && !exists {
+	if exists := err == nil; !c.bools["--yes"] && !exists {
 		prompts := c.out
 		if c.json {
 			prompts = c.errOut

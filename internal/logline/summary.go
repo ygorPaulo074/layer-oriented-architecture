@@ -32,6 +32,10 @@ func Read(root string, visit func(Record)) (invalid int, err error) {
 			}
 			return err
 		}
+		// Changelog e diário dos agentes têm outro formato.
+		if d.IsDir() && file == "agents" {
+			return fs.SkipDir
+		}
 		if d.IsDir() || !strings.HasSuffix(file, ".jsonl") || !d.Type().IsRegular() {
 			return nil
 		}

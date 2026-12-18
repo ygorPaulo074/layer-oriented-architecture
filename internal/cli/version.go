@@ -43,13 +43,13 @@ func runLock(c command) int {
 
 func runRevise(c command) int {
 	var editorial *lock.Editorial
-	if c.editorial {
+	if c.bools["--editorial"] {
 		editorial = &lock.Editorial{Reason: c.values["--reason"], ApprovedBy: c.values["--by"]}
 	}
-	rev, err := lock.Revise(c.dir, c.rule, editorial)
+	rev, err := lock.Revise(c.dir, c.id, editorial)
 	if err != nil {
 		return c.lockFailed(err)
 	}
-	c.emit(map[string]any{"rule": c.rule, "rev": rev}, func() { c.say("rule_revised", c.rule, rev) })
+	c.emit(map[string]any{"rule": c.id, "rev": rev}, func() { c.say("rule_revised", c.id, rev) })
 	return ExitOK
 }

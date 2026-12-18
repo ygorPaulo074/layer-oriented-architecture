@@ -14,6 +14,7 @@ import (
 	"arch-lod/internal/adapter"
 	"arch-lod/internal/diag"
 	"arch-lod/internal/gen"
+	"arch-lod/internal/gov"
 	"arch-lod/internal/lock"
 	"arch-lod/internal/repo"
 )
@@ -79,7 +80,7 @@ var stateCodes = []string{"state_id_mismatch", "state_version_mismatch", "lock_o
 
 func phaseOf(d diag.Diagnostic) string {
 	switch base := path.Base(d.Path); {
-	case slices.Contains(stateCodes, d.Code) || base == "state.json" || base == "lock.json":
+	case d.Code == "decision_missing" || strings.HasPrefix(d.Path, "governance/proposals/") || slices.Contains(stateCodes, d.Code) || base == "state.json" || base == "lock.json":
 		return State
 	case strings.HasPrefix(d.Code, "weight_"):
 		return Weight
@@ -171,6 +172,14 @@ func Run(dir string) Report {
 		}
 	}
 	byPhase[Structural] = append(byPhase[Structural], gen.Check(os.DirFS(dir), result.Units)...)
+
+	byPhase[State] = append(byPhase[State], gov.Check(os.DirFS(dir))...)
+	// Decisões da IA mestre que o dev ainda não viu vêm no topo dos avisos.
+	unseen := diag.List{}
+	for _, d := range gov.Pending(os.DirFS(dir)) {
+		unseen.Add("decision_uncommunicated", "", "", d.ID, d.Decision, d.Reason)
+	}
+	b.report.Warnings = append(unseen, b.report.Warnings...)
 
 	for _, id := range []string{State, Structural, Weight, Executable} {
 		var status string

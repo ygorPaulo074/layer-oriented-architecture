@@ -128,3 +128,16 @@
 - Versões de release como tags do git não são criadas pela ferramenta.
 - Aprovação em `state.json` (só muda por comando de aprovação) fica para o M7.
 - Conformidade sem casos para correção editorial e janela vencida (há testes em Go).
+
+## M7 — Governança: pronto (2026-12-18)
+
+**O que ficou pronto:** os comandos da D55; aviso de decisão da IA mestre não comunicada na build e no DIGEST; conformidade `decision-missing`.
+
+**Verificado:** testes no Windows.
+
+**Não verificado / não feito**
+- Que a IA mestre avise no chat é orientação.
+- Reverter não restaura arquivos.
+- A verificação por diff da seção 9.3 (áreas do agente, testes enfraquecidos, leitura da versão-base em `block`) não existe: os marcos não a citam.
+- Teto de tentativas e contador (seção 9.2): só há a assinatura de falha.
+- M7 não testado no Linux até a verificação final.

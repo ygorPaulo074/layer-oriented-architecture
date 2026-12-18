@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -122,4 +123,56 @@ func Revise(dir, id string, editorial *Editorial) (int, error) {
 		}
 	}
 	return 0, fmt.Errorf("regra %q não existe", id)
+}
+
+// InsertRule acrescenta a regra ao manifesto sem reescrever o restante.
+func InsertRule(data, rule []byte) ([]byte, error) {
+	body := bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
+	offset := len(data) - len(body)
+	top, err := members(body)
+	if err != nil {
+		return nil, err
+	}
+	if len(top) == 0 {
+		return nil, errors.New("manifesto não é um objeto")
+	}
+	join := func(at int, text string) []byte {
+		return bytes.Join([][]byte{data[:at], []byte(text), data[at:]}, nil)
+	}
+	if rules, found := find(top, "rules"); found {
+		inner := body[rules.start+1 : rules.end-1]
+		at := offset + rules.start + 1 + len(bytes.TrimRight(inner, " \t\r\n"))
+		separator := "\n    "
+		if len(bytes.TrimSpace(inner)) > 0 {
+			separator = ",\n    "
+		}
+		return join(at, separator+string(rule)), nil
+	}
+	return join(offset+top[len(top)-1].end, ",\n  \"rules\": [\n    "+string(rule)+"\n  ]"), nil
+}
+
+// RuleIDs devolve os ids já vistos pelo lock, que não podem ser reusados.
+func RuleIDs(fsys fs.FS) map[string]bool {
+	ids := map[string]bool{}
+	locked, err := readLock(fsys)
+	if err != nil {
+		return ids
+	}
+	for _, entry := range locked.Units {
+		for id := range entry.Surface.Rules {
+			ids[id] = true
+		}
+	}
+	return ids
+}
+
+// Revision é o hash do contrato atual de uma unidade.
+func Revision(dir, unit string) (string, error) {
+	fsys := os.DirFS(dir)
+	for _, u := range repo.Load(fsys).Units {
+		if u.ID == unit {
+			return hash(surfaceOf(fsys, u)), nil
+		}
+	}
+	return "", fmt.Errorf("unidade %q não existe", unit)
 }

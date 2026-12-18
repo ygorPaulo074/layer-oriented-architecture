@@ -129,3 +129,17 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D53. Correção editorial** exige `--reason` e `--by`, fica em `governance/decisions/editorial.jsonl` e vale para aquele texto exato.
 
 **D54. Janela de compatibilidade** é `compat: [{version, until}]` no manifesto. Vencida, gera aviso. É o único ponto da build que olha o relógio.
+
+## 2026-12-18 — M7
+
+**D55. Comandos** `rule new`, `proposal new|list|apply|reject`, `decision list|ack|communicated|revert`, `approve`, `changelog add`, `diary add`. Ids: `r.<unidade>.<n>`, `p<n>`, `d<n>`, `c<n>`.
+
+**D56. Proposta** traz os arquivos completos (`files`). Não pode escrever em trail, decisões, propostas, `.git` nem fora do projeto. A linha de decisão é gravada antes de aplicar.
+
+**D57. `approve`** é o comando de aprovação da seção 4.3. Gera decisão `baseline`, sem proposta; `proposal` só é obrigatório em aprovação e rejeição.
+
+**D58. `--by` é texto livre.** A ferramenta não confirma a identidade de quem decide; o campo `approver` do blueprint é orientação.
+
+**D59. Reverter** cria decisão nova; não desfaz arquivos.
+
+**D60. Changelog e diário** ficam em `trail/agents/<agente>/`, fora do formato dos registros da trail.

@@ -86,6 +86,13 @@ O comando está em `adapter` no manifesto da engine e roda na pasta dela. Recebe
 
 `overlay/`, se existir, sobrescreve arquivos depois do `setup`, simulando uma mudança.
 
+## Governança (M7)
+
+| Código | Quando |
+|---|---|
+| `decision_missing` | proposta aprovada ou rejeitada sem linha em `governance/decisions/decisions.jsonl` |
+| `decision_uncommunicated` | aviso: decisão da IA mestre ainda não comunicada |
+
 ## Campos de `case.json` (a partir do M1)
 
 `setup` lista comandos que preparam a pasta antes do comando avaliado. `files` lista arquivos que precisam existir depois. `repo/` é opcional (ausente = pasta vazia), e todo caso roda numa cópia.

@@ -1,0 +1,181 @@
+package gov
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"arch-lod/internal/repo"
+)
+
+const node = "core/domain/d/node/pay/manifest.json"
+
+func write(t *testing.T, dir, name, content string) {
+	t.Helper()
+	full := filepath.Join(dir, filepath.FromSlash(name))
+	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func read(t *testing.T, dir, name string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(name)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func project(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	write(t, dir, "blueprint.json", `{"schema_version":1,"name":"x","tool_version":"0.1.0","layers":[{"id":"intent","governance":"human"},{"id":"domain","governance":"human"},{"id":"node","governance":"reinforced"},{"id":"engine","governance":"agents"}],"markers":{"rule":"@rule (?<id>[\\w.-]+)@(?<rev>\\d+)"},"agents":[{"id":"bot","areas":["core/**"]}]}`)
+	write(t, dir, "core/domain/d/manifest.json", `{"schema_version":1,"id":"domain.d","kind":"domain","purpose":"d","members":["node.pay"]}`)
+	write(t, dir, node, `{"schema_version":1,"id":"node.pay","kind":"node","purpose":"p","version":"1.0.0"}`+"\n")
+	return dir
+}
+
+func TestNewRuleAllocatesIds(t *testing.T) {
+	dir := project(t)
+	spec := RuleSpec{Text: "Um \"texto\".", Criticality: "invariant", Visibility: "public", Reason: "m"}
+	for _, want := range []string{"r.pay.1", "r.pay.2"} {
+		id, err := NewRule(dir, "node.pay", spec)
+		if err != nil || id != want {
+			t.Fatalf("%q %v", id, err)
+		}
+	}
+	if result := repo.Load(os.DirFS(dir)); !result.Valid {
+		t.Fatalf("%v\n%s", result.Diagnostics, read(t, dir, node))
+	}
+	if _, err := NewRule(dir, "node.pay", RuleSpec{Text: "x"}); err == nil {
+		t.Error("aceitou regra sem motivo")
+	}
+	if _, err := NewRule(dir, "node.nada", spec); err == nil {
+		t.Error("aceitou unidade inexistente")
+	}
+}
+
+func open(t *testing.T, dir string, files ...File) string {
+	t.Helper()
+	p, err := Propose(dir, Proposal{Author: "bot", Summary: "mudar", Reason: "porque", Files: files})
+	if err != nil || p.Status != "open" {
+		t.Fatal(p, err)
+	}
+	return p.ID
+}
+
+func TestApplyRecordsDecision(t *testing.T) {
+	dir := project(t)
+	id := open(t, dir, File{Path: "core/domain/d/nota.txt", Content: "oi\n"})
+	if len(Open(dir)) != 1 {
+		t.Fatal("proposta não listada")
+	}
+	if _, err := Decide(dir, id, "approved", "", "ok"); err == nil {
+		t.Fatal("decisão sem autor")
+	}
+	d, err := Decide(dir, id, "approved", "master_ai", "faz sentido")
+	if err != nil || d.Communicated != "pending" {
+		t.Fatal(d, err)
+	}
+	if read(t, dir, "core/domain/d/nota.txt") != "oi\n" || len(Open(dir)) != 0 {
+		t.Error("não aplicou")
+	}
+	if _, err := Decide(dir, id, "rejected", "dev", "tarde"); err == nil {
+		t.Error("decidiu duas vezes")
+	}
+	if got := Uncommunicated(dir); len(got) != 1 || got[0].ID != d.ID {
+		t.Fatalf("%+v", got)
+	}
+	before := read(t, dir, "governance/decisions/decisions.jsonl")
+	if _, err := Acknowledge(dir, d.ID, "acknowledged"); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(read(t, dir, "governance/decisions/decisions.jsonl"), before) || len(Uncommunicated(dir)) != 0 {
+		t.Error("histórico reescrito ou ainda pendente")
+	}
+	r, err := Revert(dir, d.ID, "dev", "não era isso")
+	if err != nil || r.Corrects != d.ID || r.Decision != "reverted" {
+		t.Fatal(r, err)
+	}
+}
+
+func TestRejectChangesNothingAndUnsafePathsFail(t *testing.T) {
+	dir := project(t)
+	id := open(t, dir, File{Path: "core/a.txt", Content: "x"})
+	if _, err := Decide(dir, id, "rejected", "dev", "não"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "core/a.txt")); err == nil {
+		t.Error("rejeitada foi aplicada")
+	}
+	for _, path := range []string{"../fora", "trail/x", "governance/decisions/decisions.jsonl", ".git/config", "Trail/x", "governance/./decisions/x"} {
+		if _, err := Propose(dir, Proposal{Author: "bot", Summary: "s", Reason: "r", Files: []File{{Path: path}}}); err == nil {
+			t.Errorf("aceitou caminho %q", path)
+		}
+	}
+}
+
+func TestDecisionMissing(t *testing.T) {
+	dir := project(t)
+	write(t, dir, "governance/proposals/p1.json", `{"schema_version":1,"id":"p1","status":"approved","author":"bot","summary":"s","reason":"r"}`)
+	found := Check(os.DirFS(dir))
+	if len(found) != 1 || found[0].Code != "decision_missing" {
+		t.Fatalf("%v", found)
+	}
+}
+
+func TestApproveWritesStateAndDecision(t *testing.T) {
+	dir := project(t)
+	d, err := Approve(dir, "node.pay", "dev", "pronto")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var s struct {
+		Lifecycle string `json:"lifecycle"`
+		Approved  struct{ Version, Revision, Decision string }
+	}
+	if err := json.Unmarshal([]byte(read(t, dir, "core/domain/d/node/pay/state.json")), &s); err != nil {
+		t.Fatal(err)
+	}
+	if s.Lifecycle != "approved" || s.Approved.Version != "1.0.0" || s.Approved.Decision != d.ID || s.Approved.Revision == "" {
+		t.Errorf("%+v", s)
+	}
+	if result := repo.Load(os.DirFS(dir)); !result.Valid || result.Approved != 1 {
+		t.Errorf("%v", result.Diagnostics)
+	}
+}
+
+func TestChangelogAndDiaryOnlyAppend(t *testing.T) {
+	dir := project(t)
+	e, err := Changelog(dir, Entry{Agent: "bot", Changes: []string{"a"}})
+	if err != nil || e.TaskOrigin != "self_declared" || e.LockHashEnd == "" {
+		t.Fatal(e, err)
+	}
+	if err := Diary(dir, "bot", "primeiro"); err != nil {
+		t.Fatal(err)
+	}
+	log := read(t, dir, "trail/agents/bot/changelog.jsonl")
+	diary := read(t, dir, "trail/agents/bot/diary.md")
+	if _, err := Changelog(dir, Entry{Agent: "bot", Changes: []string{"b"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := Diary(dir, "bot", "segundo"); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, dir, "trail/agents/bot/changelog.jsonl"); !strings.HasPrefix(got, log) || strings.Count(got, "\n") != 2 {
+		t.Error("changelog reescrito")
+	}
+	if got := read(t, dir, "trail/agents/bot/diary.md"); !strings.HasPrefix(got, diary) || !slices.Contains(strings.Split(got, "\n"), "segundo") {
+		t.Error("diário reescrito")
+	}
+	if _, err := Changelog(dir, Entry{Agent: "../x"}); err == nil {
+		t.Error("agente com nome inseguro")
+	}
+}

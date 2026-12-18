@@ -1,0 +1,8 @@
+{
+  "description": "Proposta aprovada sem registro de decisão.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0
+}
