@@ -149,3 +149,15 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D61. Mutação é a fase `mutation`,** depois da execução. Só roda nas engines cujos testes passaram. O núcleo manda as tags de `src/` das regras invariantes; o adaptador altera uma cópia. Os casos de conformidade ganharam a fase.
 
 **D62. Comando `arch-lod report`,** em `dist/report.html`. Executa a build para montar a página e sai com 0 mesmo com a build bloqueada.
+
+## 2026-12-18 — M9
+
+**D63. Wrapper em três arquivos** (`arch-lod`, `arch-lod.cmd`, `arch-lod.ps1`), criados pelo `init` e pelo `upgrade`, sem sobrescrever.
+
+**D64. Download** das releases do GitHub do projeto, com `SHA256SUMS` conferido; cache em `ARCH_LOD_HOME`, `~/.cache/arch-lod` ou `%LOCALAPPDATA%\arch-lod`. A base pode ser trocada por `ARCH_LOD_DOWNLOAD_BASE`.
+
+**D65. "Última por padrão"** é resolvida no `init` e no `upgrade` (a versão da ferramenta em uso); o wrapper só baixa a versão fixada.
+
+**D66. `vendor`** copia o binário em execução para `.arch-lod/bin/`, só para o sistema atual.
+
+**D67. `upgrade` sem migrações:** ainda só existe `schema_version` 1.

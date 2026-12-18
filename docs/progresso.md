@@ -152,3 +152,13 @@
 - O adaptador de exemplo faz só quatro trocas simples; um invariante sem uma delas sai como `mutation_missing`.
 - Aparência do relatório não foi conferida num navegador.
 - Fase 5 (semântica por IA) fora do escopo.
+
+## M9 — Distribuição: pronto no código; download real não verificado (2026-12-18)
+
+**O que ficou pronto:** wrapper, `vendor`, `upgrade`, `scripts/release.sh`.
+
+**Verificado:** download de um servidor local, soma errada recusada e uso do cache (`sh` e `cmd` no Windows); no Linux, o wrapper com o cache já preenchido.
+
+**Não verificado / não feito**
+- Nenhuma release foi publicada: o download do GitHub nunca foi executado.
+- Download pelo wrapper no Linux (curl/wget) e tudo no macOS.

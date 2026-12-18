@@ -3,5 +3,5 @@ package templates
 
 import "embed"
 
-//go:embed all:example-ts
+//go:embed all:example-ts wrapper
 var FS embed.FS

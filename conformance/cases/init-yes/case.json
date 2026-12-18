@@ -18,6 +18,10 @@
     "governance/rulebook/RULEBOOK.md",
     "core/intent/manifest.json",
     "core/domain/demo/node/hit-counter/manifest.json",
-    "core/domain/demo/node/hit-counter/engine/ts/src/hit-counter.ts"
+    "core/domain/demo/node/hit-counter/engine/ts/src/hit-counter.ts",
+    "arch-lod",
+    "arch-lod.cmd",
+    "arch-lod.ps1",
+    ".gitattributes"
   ]
 }

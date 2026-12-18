@@ -13,6 +13,7 @@ import (
 	"arch-lod/internal/build"
 	"arch-lod/internal/detect"
 	"arch-lod/internal/diag"
+	"arch-lod/internal/dist"
 	"arch-lod/internal/gen"
 	"arch-lod/internal/initw"
 	"arch-lod/internal/messages"
@@ -51,6 +52,8 @@ type entry struct {
 func table() map[string]entry {
 	decide := []string{"--by", "--reason"}
 	return map[string]entry{
+		"vendor":                {run: runVendor},
+		"upgrade":               {run: runUpgrade, flags: []string{"--to"}},
 		"report":                {run: runReport, flags: []string{"--out"}},
 		"init":                  {run: runInit, bools: []string{"--yes"}, creates: true},
 		"check":                 {run: runCheck},
@@ -337,5 +340,23 @@ func runReport(c command) int {
 		return c.govFailed(err)
 	}
 	c.emit(map[string]any{"report": filepath.ToSlash(name)}, func() { c.say("report_written", name) })
+	return ExitOK
+}
+
+func runVendor(c command) int {
+	name, err := dist.Vendor(c.dir)
+	if err != nil {
+		return c.govFailed(err)
+	}
+	c.emit(map[string]any{"file": name}, func() { c.say("vendored", name) })
+	return ExitOK
+}
+
+func runUpgrade(c command) int {
+	change, err := dist.Upgrade(c.dir, c.values["--to"])
+	if err != nil {
+		return c.govFailed(err)
+	}
+	c.emit(change, func() { c.say("upgraded", change.From, change.To) })
 	return ExitOK
 }

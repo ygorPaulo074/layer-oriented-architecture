@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path"
@@ -14,6 +15,7 @@ import (
 	"strings"
 
 	"arch-lod/internal/detect"
+	"arch-lod/internal/dist"
 	"arch-lod/internal/gen"
 	"arch-lod/internal/meta"
 	"arch-lod/templates"
@@ -128,12 +130,19 @@ func files(a Answers) (map[string][]byte, error) {
 	} {
 		out[path.Join(dir, ".gitkeep")] = []byte{}
 	}
+	wrapper, err := dist.WrapperFiles()
+	if err != nil {
+		return nil, err
+	}
+	maps.Copy(out, wrapper)
+	// Os scripts precisam do fim de linha certo em qualquer sistema.
+	out[".gitattributes"] = []byte(meta.CommandName + " text eol=lf\n" + meta.CommandName + ".cmd text eol=crlf\n")
 	if !a.Example {
 		out["core/domain/.gitkeep"] = []byte{}
 		return out, nil
 	}
 	const root = "example-ts"
-	err := fs.WalkDir(templates.FS, root, func(file string, d fs.DirEntry, err error) error {
+	err = fs.WalkDir(templates.FS, root, func(file string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
@@ -151,7 +160,11 @@ func (r *Report) create(dir, name string, data []byte) error {
 	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(full, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	mode := os.FileMode(0o644)
+	if name == meta.CommandName {
+		mode = 0o755 // o wrapper é executável
+	}
+	f, err := os.OpenFile(full, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if errors.Is(err, fs.ErrExist) {
 		r.Kept = append(r.Kept, name)
 		return nil
