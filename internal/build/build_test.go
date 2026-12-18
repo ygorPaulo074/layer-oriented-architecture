@@ -94,7 +94,7 @@ func TestNothingApprovedIsOnlyAWarning(t *testing.T) {
 	if !r.Passed || len(r.Warnings) != 1 || r.Warnings[0].Code != "nothing_approved" {
 		t.Fatalf("%+v", r)
 	}
-	if got := phases(r); got != "state=passed structural=passed weight=passed executable=skipped" {
+	if got := phases(r); got != "state=passed structural=passed weight=passed executable=skipped mutation=skipped" {
 		t.Errorf("fases %s", got)
 	}
 }
@@ -112,7 +112,7 @@ func TestRecordIsTheDefaultAndNeverBlocks(t *testing.T) {
 func TestBlockStopsLaterPhases(t *testing.T) {
 	levels := obj{"levels": obj{"areas": []obj{{"check": "structural", "level": "block"}}}}
 	r := Run(project(t, levels, broken()))
-	if r.Passed || phases(r) != "state=passed structural=failed weight=skipped executable=skipped" {
+	if r.Passed || phases(r) != "state=passed structural=failed weight=skipped executable=skipped mutation=skipped" {
 		t.Fatalf("passed=%v %s", r.Passed, phases(r))
 	}
 	levels["build"] = obj{"fail_fast": false}

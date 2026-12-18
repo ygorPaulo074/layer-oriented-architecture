@@ -16,6 +16,10 @@
     {
       "id": "executable",
       "status": "skipped"
+    },
+    {
+      "id": "mutation",
+      "status": "skipped"
     }
   ],
   "diagnostics": [

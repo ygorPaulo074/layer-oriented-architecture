@@ -25,6 +25,7 @@ const (
 	Structural = "structural"
 	Weight     = "weight"
 	Executable = "executable"
+	Mutation   = "mutation"
 )
 
 // Situação de uma fase.
@@ -67,6 +68,8 @@ type Unit struct {
 }
 
 // Report é o relatório da build.
+// A verificação semântica (fase 5) está fora do escopo; o relatório é o
+// comando report.
 type Report struct {
 	Passed      bool      `json:"passed"`
 	Phases      []Phase   `json:"phases"`
@@ -181,16 +184,18 @@ func Run(dir string) Report {
 	}
 	b.report.Warnings = append(unseen, b.report.Warnings...)
 
-	for _, id := range []string{State, Structural, Weight, Executable} {
+	for _, id := range []string{State, Structural, Weight, Executable, Mutation} {
 		var status string
 		switch {
 		case slices.Contains(b.config.Build.DisabledPhases, id) && !slices.ContainsFunc(byPhase[id], unreadable):
 			status = Disabled
 		// Estado e estrutura já foram lidos juntos: esconder um deles não ajudaria.
-		case failFast && !b.report.Passed && (id == Weight || id == Executable):
+		case failFast && !b.report.Passed && (id == Weight || id == Executable || id == Mutation):
 			status = Skipped
 		case id == Executable:
 			status = b.execute(dir, result)
+		case id == Mutation:
+			status = b.mutate(dir, result)
 		default:
 			status = b.add(id, byPhase[id])
 		}
@@ -205,11 +210,88 @@ func Run(dir string) Report {
 	return b.report
 }
 
-func (b *builder) execute(dir string, result repo.Result) string {
-	timeout := defaultTimeout
+func (b *builder) timeout() time.Duration {
 	if s := b.config.Build.TestTimeoutSeconds; s > 0 {
-		timeout = time.Duration(s) * time.Second
+		return time.Duration(s) * time.Second
 	}
+	return defaultTimeout
+}
+
+// invariants devolve as regras invariantes do node da engine, com as tags que
+// estão no código dela (src/), não nos testes.
+func invariants(result repo.Result, engine *repo.Unit) []adapter.RuleRef {
+	var refs []adapter.RuleRef
+	for _, u := range result.Units {
+		if u.Kind != "node" || !strings.HasPrefix(engine.Dir, u.Dir+"/") {
+			continue
+		}
+		for _, r := range u.Rules {
+			if r.Criticality != "invariant" {
+				continue
+			}
+			ref := adapter.RuleRef{ID: r.ID, Locations: []adapter.Location{}}
+			for _, t := range result.Trace.Tags {
+				file, inside := strings.CutPrefix(t.File, engine.Dir+"/")
+				if inside && t.Rule == r.ID && strings.HasPrefix(file, "src/") {
+					ref.Locations = append(ref.Locations, adapter.Location{File: file, Line: t.Line})
+				}
+			}
+			refs = append(refs, ref)
+		}
+	}
+	return refs
+}
+
+// mutate confere se os testes percebem quando o código de um invariante muda.
+// Só roda onde os testes passaram: sem isso o resultado não diria nada.
+func (b *builder) mutate(dir string, result repo.Result) string {
+	var found diag.List
+	ran := false
+	for _, u := range result.Units {
+		passed := slices.ContainsFunc(b.report.Tests, func(t Test) bool { return t.Unit == u.ID && t.Status == Passed })
+		if u.Kind != "engine" || !passed {
+			continue
+		}
+		rules := invariants(result, u)
+		if len(rules) == 0 {
+			continue
+		}
+		ran = true
+		file := path.Join(u.Dir, "manifest.json")
+		request := adapter.Request{Action: "mutate", Unit: u.ID, Rules: rules}
+		response, err := adapter.Call(filepath.Join(dir, filepath.FromSlash(u.Dir)), u.Adapter, request, b.timeout())
+		if err != nil {
+			found.Add("adapter_error", file, u.ID, err)
+			continue
+		}
+		for _, rule := range rules {
+			checked := false
+			for _, m := range response.Mutants {
+				if m.Rule != rule.ID {
+					continue
+				}
+				switch m.Status {
+				case "survived":
+					checked = true
+					found.Add("mutant_survived", file, u.ID, rule.ID, m.ID)
+				case "killed":
+					checked = true
+				}
+			}
+			if !checked {
+				found.Add("mutation_missing", file, u.ID, rule.ID)
+			}
+		}
+	}
+	status := b.add(Mutation, found)
+	if status == Passed && !ran {
+		return Skipped
+	}
+	return status
+}
+
+func (b *builder) execute(dir string, result repo.Result) string {
+	timeout := b.timeout()
 	var found diag.List
 	ran := false
 	for _, u := range result.Units {

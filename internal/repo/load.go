@@ -33,7 +33,8 @@ type Unit struct {
 		Version string `json:"version"`
 		Until   string `json:"until"`
 	} `json:"compat"`
-	ToleratesNewStates []string `json:"tolerates_new_states"`
+	ToleratesNewStates  []string `json:"tolerates_new_states"`
+	VerifiedAgainstReal string   `json:"verified_against_real"`
 
 	Dir             string `json:"-"`
 	Lifecycle       string `json:"-"`

@@ -127,7 +127,8 @@ func TestConformance(t *testing.T) {
 			work := prepare(t, dir, c)
 			out, code := execute(t, work, c.Args)
 			var got map[string]any
-			if err := json.Unmarshal(out, &got); err != nil {
+			// Sem chaves esperadas, só importam a saída e os arquivos.
+			if err := json.Unmarshal(out, &got); err != nil && len(want) > 0 {
 				t.Fatalf("saída não é JSON: %v\n%s", err, out)
 			}
 			// Mensagens são livres; só o que está em expected.json é comparado.

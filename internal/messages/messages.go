@@ -73,7 +73,11 @@ var pt = map[string]string{
 	"proposal_count":          "%d proposta(s) pendente(s).",
 	"rule_created":            "regra criada: %s",
 
-	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s specs|digest [pasta] [--json]\n     %[1]s test generate [pasta] [--json]\n     %[1]s log [pasta] --type t --source s [--env e] [--agent a] [--class c] [--corrects id] [--data json]\n     %[1]s trail summarize [pasta] [--json]\n     %[1]s classify|lock [pasta] [--json]\n     %[1]s rule revise <id> [pasta] [--editorial --reason m --by quem]\n     %[1]s rule new <unidade> --text t --criticality c --visibility v --reason m\n     %[1]s proposal new --data json | proposal list | proposal apply|reject <id> --by quem --reason m\n     %[1]s decision list | decision ack|communicated <id> | decision revert <id> --by quem --reason m\n     %[1]s approve <unidade> --by quem --reason m\n     %[1]s changelog add --agent a --data json | diary add --agent a --text t\n     %[1]s version",
+	"mutant_survived":  "a regra invariante %q sobreviveu à mutação %s: nenhum teste percebeu",
+	"mutation_missing": "a regra invariante %q não foi submetida a nenhuma mutação",
+	"report_written":   "relatório gravado em %s",
+
+	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s specs|digest [pasta] [--json]\n     %[1]s test generate [pasta] [--json]\n     %[1]s log [pasta] --type t --source s [--env e] [--agent a] [--class c] [--corrects id] [--data json]\n     %[1]s trail summarize [pasta] [--json]\n     %[1]s classify|lock [pasta] [--json]\n     %[1]s rule revise <id> [pasta] [--editorial --reason m --by quem]\n     %[1]s rule new <unidade> --text t --criticality c --visibility v --reason m\n     %[1]s proposal new --data json | proposal list | proposal apply|reject <id> --by quem --reason m\n     %[1]s decision list | decision ack|communicated <id> | decision revert <id> --by quem --reason m\n     %[1]s approve <unidade> --by quem --reason m\n     %[1]s changelog add --agent a --data json | diary add --agent a --text t\n     %[1]s report [pasta] [--out arquivo]\n     %[1]s version",
 	"nothing_approved": "nada aprovado ainda",
 
 	"ask_name":         "Nome do projeto",

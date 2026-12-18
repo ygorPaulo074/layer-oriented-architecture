@@ -366,7 +366,8 @@
               "state",
               "structural",
               "weight",
-              "executable"
+              "executable",
+              "mutation"
             ]
           }
         },

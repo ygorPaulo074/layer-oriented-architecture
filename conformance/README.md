@@ -93,6 +93,15 @@ O comando está em `adapter` no manifesto da engine e roda na pasta dela. Recebe
 | `decision_missing` | proposta aprovada ou rejeitada sem linha em `governance/decisions/decisions.jsonl` |
 | `decision_uncommunicated` | aviso: decisão da IA mestre ainda não comunicada |
 
+## Mutação e relatório (M8)
+
+| Código | Quando |
+|---|---|
+| `mutant_survived` | alterar o código de um invariante não fez nenhum teste falhar |
+| `mutation_missing` | testes passam, mas o invariante não recebeu mutação |
+
+Pedido `mutate`: `{"protocol":1,"action":"mutate","unit":"engine.x","rules":[{"id":"r","locations":[{"file":"src/a","line":3}]}]}`. Resposta: `{"protocol":1,"mutants":[{"rule":"r","id":"...","status":"killed|survived|skipped"}]}`.
+
 ## Campos de `case.json` (a partir do M1)
 
 `setup` lista comandos que preparam a pasta antes do comando avaliado. `files` lista arquivos que precisam existir depois. `repo/` é opcional (ausente = pasta vazia), e todo caso roda numa cópia.

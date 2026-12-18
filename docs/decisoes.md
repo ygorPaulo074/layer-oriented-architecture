@@ -143,3 +143,9 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D59. Reverter** cria decisão nova; não desfaz arquivos.
 
 **D60. Changelog e diário** ficam em `trail/agents/<agente>/`, fora do formato dos registros da trail.
+
+## 2026-12-18 — M8
+
+**D61. Mutação é a fase `mutation`,** depois da execução. Só roda nas engines cujos testes passaram. O núcleo manda as tags de `src/` das regras invariantes; o adaptador altera uma cópia. Os casos de conformidade ganharam a fase.
+
+**D62. Comando `arch-lod report`,** em `dist/report.html`. Executa a build para montar a página e sai com 0 mesmo com a build bloqueada.

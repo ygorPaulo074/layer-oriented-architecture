@@ -30,9 +30,31 @@ const (
 
 // Request é a linha JSON enviada ao adaptador. Ele roda na pasta da engine.
 type Request struct {
-	Protocol int    `json:"protocol"`
-	Action   string `json:"action"`
-	Unit     string `json:"unit"`
+	Protocol int       `json:"protocol"`
+	Action   string    `json:"action"` // test | mutate
+	Unit     string    `json:"unit"`
+	Rules    []RuleRef `json:"rules,omitempty"`
+}
+
+// Location é onde a tag de uma regra aparece, relativo à pasta da engine.
+type Location struct {
+	File string `json:"file"`
+	Line int    `json:"line"`
+}
+
+// RuleRef é uma regra invariante a submeter à mutação.
+type RuleRef struct {
+	ID        string     `json:"id"`
+	Locations []Location `json:"locations"`
+}
+
+// Mutant é o resultado de uma alteração no código: killed (um teste percebeu),
+// survived (nenhum percebeu) ou skipped.
+type Mutant struct {
+	Rule   string `json:"rule"`
+	ID     string `json:"id"`
+	Status string `json:"status"`
+	Reason string `json:"reason,omitempty"`
 }
 
 // Case é o resultado de um teste.
@@ -44,13 +66,19 @@ type Case struct {
 
 // Response é o que o adaptador devolve. Skipped diz por que nada foi executado.
 type Response struct {
-	Protocol int    `json:"protocol"`
-	Skipped  string `json:"skipped,omitempty"`
-	Tests    []Case `json:"tests"`
+	Protocol int      `json:"protocol"`
+	Skipped  string   `json:"skipped,omitempty"`
+	Tests    []Case   `json:"tests"`
+	Mutants  []Mutant `json:"mutants,omitempty"`
 }
 
-// Run executa o adaptador em dir. Programa ausente não é erro: vira Skipped.
+// Run pede os testes ao adaptador em dir.
 func Run(dir string, command []string, unit string, timeout time.Duration) (Response, error) {
+	return Call(dir, command, Request{Action: "test", Unit: unit}, timeout)
+}
+
+// Call executa o adaptador em dir. Programa ausente não é erro: vira Skipped.
+func Call(dir string, command []string, req Request, timeout time.Duration) (Response, error) {
 	program := command[0]
 	if strings.ContainsAny(program, `/\`) && !filepath.IsAbs(program) {
 		program = filepath.Join(dir, program)
@@ -62,7 +90,8 @@ func Run(dir string, command []string, unit string, timeout time.Duration) (Resp
 	if found, err = filepath.Abs(found); err != nil {
 		return Response{}, err
 	}
-	request, err := json.Marshal(Request{Protocol, "test", unit})
+	req.Protocol = Protocol
+	request, err := json.Marshal(req)
 	if err != nil {
 		return Response{}, err
 	}

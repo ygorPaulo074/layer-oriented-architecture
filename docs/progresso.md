@@ -141,3 +141,14 @@
 - A verificação por diff da seção 9.3 (áreas do agente, testes enfraquecidos, leitura da versão-base em `block`) não existe: os marcos não a citam.
 - Teto de tentativas e contador (seção 9.2): só há a assinatura de falha.
 - M7 não testado no Linux até a verificação final.
+
+## M8 — Mutação e relatório: pronto (2026-12-18)
+
+**O que ficou pronto:** fase de mutação, adaptador de exemplo com mutação, `report` HTML.
+
+**Verificado:** no exemplo, contra Redis real, o mutante é morto; enfraquecendo o teste, aparece `mutant_survived`.
+
+**Não verificado / não feito**
+- O adaptador de exemplo faz só quatro trocas simples; um invariante sem uma delas sai como `mutation_missing`.
+- Aparência do relatório não foi conferida num navegador.
+- Fase 5 (semântica por IA) fora do escopo.

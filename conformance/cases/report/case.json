@@ -1,0 +1,19 @@
+{
+  "description": "`report` grava a página de auditoria e não bloqueia.",
+  "setup": [
+    [
+      "init",
+      "--yes"
+    ]
+  ],
+  "args": [
+    "report",
+    "--out",
+    "dist/audit.html"
+  ],
+  "exit_code": 0,
+  "files": [
+    "dist/audit.html"
+  ],
+  "volatile": true
+}

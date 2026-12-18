@@ -18,6 +18,7 @@ import (
 	"arch-lod/internal/messages"
 	"arch-lod/internal/meta"
 	"arch-lod/internal/repo"
+	"arch-lod/internal/report"
 	"arch-lod/internal/trace"
 )
 
@@ -50,6 +51,7 @@ type entry struct {
 func table() map[string]entry {
 	decide := []string{"--by", "--reason"}
 	return map[string]entry{
+		"report":                {run: runReport, flags: []string{"--out"}},
 		"init":                  {run: runInit, bools: []string{"--yes"}, creates: true},
 		"check":                 {run: runCheck},
 		"build":                 {run: runBuild, flags: []string{"--env", "--agent"}},
@@ -315,5 +317,25 @@ func runInit(c command) int {
 		c.say("init_detected", report.Detected.Languages, report.Detected.IaC)
 		c.say("init_next", meta.CommandName)
 	})
+	return ExitOK
+}
+
+// runReport grava o relatório. Ele nunca bloqueia: sai com 0 se foi gravado.
+func runReport(c command) int {
+	page, err := report.HTML(c.dir)
+	name := c.values["--out"]
+	if name == "" {
+		name = filepath.Join(c.dir, "dist", "report.html")
+	}
+	if err == nil {
+		err = os.MkdirAll(filepath.Dir(name), 0o755)
+	}
+	if err == nil {
+		err = os.WriteFile(name, page, 0o644)
+	}
+	if err != nil {
+		return c.govFailed(err)
+	}
+	c.emit(map[string]any{"report": filepath.ToSlash(name)}, func() { c.say("report_written", name) })
 	return ExitOK
 }
