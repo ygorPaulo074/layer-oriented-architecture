@@ -1,0 +1,23 @@
+{
+  "description": "init --yes em pasta vazia gera um projeto cuja build passa, com \"nada aprovado\" só como aviso.",
+  "setup": [
+    [
+      "init",
+      "--yes"
+    ]
+  ],
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0,
+  "files": [
+    "blueprint.json",
+    ".gitignore",
+    "governance/rulebook/policies.json",
+    "governance/rulebook/RULEBOOK.md",
+    "core/intent/manifest.json",
+    "core/domain/demo/node/hit-counter/manifest.json",
+    "core/domain/demo/node/hit-counter/engine/ts/src/hit-counter.ts"
+  ]
+}

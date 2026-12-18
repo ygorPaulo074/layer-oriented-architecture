@@ -67,12 +67,14 @@ type Result struct {
 	Valid       bool        `json:"valid"`
 	Diagnostics diag.List   `json:"diagnostics"`
 	Graph       graph.Graph `json:"graph"`
+	Approved    int         `json:"-"` // unidades com ciclo de vida "approved"
 }
 
 type loader struct {
-	fsys  fs.FS
-	diags diag.List
-	units map[string]*Unit
+	fsys     fs.FS
+	diags    diag.List
+	units    map[string]*Unit
+	approved int
 }
 
 // Load lê a instância na raiz de fsys. Nada é gravado.
@@ -96,7 +98,7 @@ func Load(fsys fs.FS) Result {
 	for id := range l.units {
 		ids = append(ids, id)
 	}
-	return Result{Valid: len(l.diags) == 0, Diagnostics: l.diags, Graph: graph.New(ids, edges)}
+	return Result{Valid: len(l.diags) == 0, Diagnostics: l.diags, Graph: graph.New(ids, edges), Approved: l.approved}
 }
 
 type readStatus int
@@ -217,11 +219,15 @@ func (l *loader) visit(dir string) {
 	l.units[unit.ID] = unit
 
 	var state struct {
-		ID string `json:"id"`
+		ID        string `json:"id"`
+		Lifecycle string `json:"lifecycle"`
 	}
 	stateFile := path.Join(dir, "state.json")
 	if l.readJSON(stateFile, "state", unit.ID, &state) == ok && state.ID != "" && state.ID != unit.ID {
 		l.diags.Add("state_id_mismatch", stateFile, unit.ID, state.ID, unit.ID)
+	}
+	if state.Lifecycle == "approved" {
+		l.approved++
 	}
 }
 

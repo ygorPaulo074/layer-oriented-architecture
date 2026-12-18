@@ -10,14 +10,22 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"arch-lod/internal/cli"
 )
 
 type caseFile struct {
-	Args     []string `json:"args"`
-	ExitCode int      `json:"exit_code"`
+	Setup    [][]string `json:"setup"` // comandos que preparam a pasta
+	Args     []string   `json:"args"`
+	ExitCode int        `json:"exit_code"`
+	Files    []string   `json:"files"` // arquivos que precisam existir depois
+}
+
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }
 
 func readJSON(t *testing.T, file string, into any) {
@@ -49,7 +57,7 @@ func execute(t *testing.T, repo string, args []string) ([]byte, int) {
 	}
 	t.Chdir(repo)
 	var stdout, stderr bytes.Buffer
-	code := cli.Run(args, &stdout, &stderr)
+	code := cli.Run(args, strings.NewReader(""), &stdout, &stderr)
 	return stdout.Bytes(), code
 }
 
@@ -73,14 +81,33 @@ func TestConformance(t *testing.T) {
 			var want map[string]any
 			readJSON(t, filepath.Join(dir, "expected.json"), &want)
 
-			out, code := execute(t, filepath.Join(dir, "repo"), c.Args)
+			// O caso roda numa cópia, para nunca alterar a suíte. "repo" é opcional.
+			work := filepath.Join(t.TempDir(), "repo")
+			if err := os.MkdirAll(work, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if source := filepath.Join(dir, "repo"); exists(source) {
+				if err := os.CopyFS(work, os.DirFS(source)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, args := range c.Setup {
+				if out, code := execute(t, work, args); code != 0 {
+					t.Fatalf("preparação %v saiu com %d\n%s", args, code, out)
+				}
+			}
+
+			out, code := execute(t, work, c.Args)
 			var got map[string]any
 			if err := json.Unmarshal(out, &got); err != nil {
 				t.Fatalf("saída não é JSON: %v\n%s", err, out)
 			}
 			// Mensagens são livres; só o que está em expected.json é comparado.
-			for _, d := range got["diagnostics"].([]any) {
-				delete(d.(map[string]any), "message")
+			for _, list := range []string{"diagnostics", "warnings"} {
+				items, _ := got[list].([]any)
+				for _, item := range items {
+					delete(item.(map[string]any), "message")
+				}
 			}
 			for _, key := range slices.Sorted(maps.Keys(want)) {
 				if !reflect.DeepEqual(got[key], want[key]) {
@@ -91,6 +118,12 @@ func TestConformance(t *testing.T) {
 			}
 			if code != c.ExitCode {
 				t.Errorf("saída %d, esperada %d", code, c.ExitCode)
+			}
+
+			for _, f := range c.Files {
+				if !exists(filepath.Join(work, f)) {
+					t.Errorf("faltou o arquivo %s", f)
+				}
 			}
 
 			again, _ := execute(t, ".", c.Args)

@@ -122,7 +122,7 @@ Arquivos gerados que **não** são versionados: `SPECS.md`, `DIGEST.md`, `dist/`
 # PARTE 4 — CONTRATOS: REGRAS, EVENTOS E ESTADO
 
 ## 4.1 Regra
-Campos: `id`, `text`, `criticality` (`invariant` | `business_rule` | `preference`), `visibility` (`public` | `internal`), `reason` (obrigatório), `events`, forma executável, `revision` (hash calculado pela build).
+Campos: `id`, `text`, `criticality` (`invariant` | `business_rule` | `preference`), `visibility` (`public` | `internal`), `reason` (obrigatório), `events`, forma executável, `rev` (número sequencial a partir de 1, dado pela ferramenta; um hash do texto, calculado pela build, detecta a mudança).
 
 Formas executáveis de uma regra: `property`, `scenarios`, `visual` (captura comparada com baseline) e `human_review` (explicitamente não automatizável).
 

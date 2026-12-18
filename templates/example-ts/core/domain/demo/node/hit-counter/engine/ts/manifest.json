@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "engine.hit-counter.ts",
+  "kind": "engine",
+  "purpose": "Contador de acessos em TypeScript sobre Redis.",
+  "language": "typescript",
+  "shipped": false
+}

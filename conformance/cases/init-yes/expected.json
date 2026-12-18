@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "diagnostics": [],
+  "warnings": [
+    {
+      "code": "nothing_approved"
+    }
+  ]
+}

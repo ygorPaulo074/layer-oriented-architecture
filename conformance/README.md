@@ -32,3 +32,7 @@ Contra outra implementação: defina `ARCH_LOD_BIN` com o caminho do binário.
 | `member_outside` | membro de um domínio fora da pasta dele |
 | `dependency_cycle` | ciclo de dependências (apontado no menor id do ciclo) |
 | `state_id_mismatch` | `state.json` de outra unidade |
+
+## Campos de `case.json` (a partir do M1)
+
+`setup` lista comandos que preparam a pasta antes do comando avaliado. `files` lista arquivos que precisam existir depois. `repo/` é opcional (ausente = pasta vazia), e todo caso roda numa cópia.

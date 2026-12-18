@@ -27,3 +27,27 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 ## Pendente de decisão antes do M2
 
 **Formato de `rev` na tag.** A seção 4.1 diz que a revisão é um hash calculado pela build; o exemplo da seção 7 usa `(?<rev>\d+)`, só dígitos. As duas coisas não combinam. O M0 não depende disso (a regex é configurável). Opções: `rev` ser um número sequencial dado pela ferramenta, com o hash só para detectar mudança; ou `rev` ser o hash curto.
+
+## 2026-12-18 — M1
+
+**D11. Build mínima.** O pronto do M1 exige `arch-lod build`, mas a build é do M3. Há só as fases de estado e estrutural; peso e executável saem como `not_implemented`. Contrato quebrado sai com código 1. Rever junto com os níveis no M3.
+
+**D12. "Última versão" é a do binário em uso.** O `init` não usa rede; buscar a mais recente fica para o wrapper (M9).
+
+**D13. Reexecutar o `init` com `blueprint.json` presente não muda nada.** Arquivos que já existiam nunca são sobrescritos; a exceção é o `.gitignore`, que só recebe ao final as linhas que faltam.
+
+**D14. `git init` só quando a pasta não está dentro de um repositório.** O `init` não faz commit.
+
+**D15. Modelo de repositório não é perguntado.** Só existe o único; monorepo e multi-repo ficam para depois.
+
+**D16. `subjects` adicionado ao schema do blueprint,** para guardar a resposta "assuntos".
+
+**D17. Políticas nascem como orientação,** porque a build ainda não verifica nenhuma.
+
+**D18. Cenários do exemplo são escritos à mão** (`origin: manual`). A geração é do M4, que também traz o `SPECS.md`.
+
+**D19. Redis do exemplo sem unidade própria.** É um `docker-compose.yml` dentro da engine, não um externo com contrato e fake. O endereço vem de `REDIS_URL`; sem ela, porta 6379 local. O exemplo usa um cliente próprio, sem dependências, e exige Node 22.18 ou mais novo.
+
+## 2026-12-18 — Decisão do dev sobre `rev` (resolve a pendência anterior)
+
+**D20. `rev` é um número sequencial,** começando em 1, dado pela ferramenta. O hash do texto serve só para detectar que a regra mudou. Correção `editorial` não sobe o número. Descartado: usar o hash como `rev`. Substitui a D07 no que toca ao número: o M2 acrescenta o campo à regra do manifesto.

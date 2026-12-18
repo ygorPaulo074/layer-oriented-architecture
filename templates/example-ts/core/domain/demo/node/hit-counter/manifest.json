@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "node.hit-counter",
+  "kind": "node",
+  "purpose": "Contar acessos por chave.",
+  "version": "0.1.0",
+  "catalog": {
+    "states": [
+      "active"
+    ],
+    "initial": "active",
+    "events": [
+      "increment",
+      "reset"
+    ],
+    "transitions": [
+      {
+        "id": "t.increment",
+        "from": "active",
+        "event": "increment",
+        "to": "active",
+        "allowed": true
+      },
+      {
+        "id": "t.reset",
+        "from": "active",
+        "event": "reset",
+        "to": "active",
+        "allowed": true
+      }
+    ],
+    "limits": [
+      {
+        "id": "l.empty-key",
+        "input": "key = \"\"",
+        "error": "INVALID_KEY"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "r.hit-counter.non-negative",
+      "text": "O contador nunca é negativo.",
+      "criticality": "invariant",
+      "visibility": "public",
+      "reason": "Uma contagem de acessos não admite valor negativo.",
+      "events": [
+        "t.increment",
+        "t.reset"
+      ],
+      "verification": [
+        "property"
+      ]
+    },
+    {
+      "id": "r.hit-counter.increment-by-one",
+      "text": "Incrementar soma 1.",
+      "criticality": "business_rule",
+      "visibility": "public",
+      "reason": "Cada acesso conta uma vez.",
+      "events": [
+        "t.increment"
+      ],
+      "verification": [
+        "scenarios"
+      ]
+    }
+  ]
+}

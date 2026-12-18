@@ -1,0 +1,65 @@
+{
+  "origin": "manual",
+  "node": "node.hit-counter",
+  "scenarios": [
+    {
+      "id": "s.increment",
+      "covers": [
+        "t.increment"
+      ],
+      "steps": [
+        {
+          "event": "increment",
+          "key": "a",
+          "expect": 1
+        },
+        {
+          "event": "increment",
+          "key": "a",
+          "expect": 2
+        }
+      ]
+    },
+    {
+      "id": "s.reset",
+      "covers": [
+        "t.reset"
+      ],
+      "steps": [
+        {
+          "event": "increment",
+          "key": "a",
+          "expect": 1
+        },
+        {
+          "event": "reset",
+          "key": "a",
+          "expect": 0
+        },
+        {
+          "event": "increment",
+          "key": "a",
+          "expect": 1
+        }
+      ]
+    },
+    {
+      "id": "s.empty-key",
+      "covers": [
+        "l.empty-key"
+      ],
+      "steps": [
+        {
+          "event": "increment",
+          "key": "",
+          "error": "INVALID_KEY"
+        },
+        {
+          "event": "reset",
+          "key": "",
+          "error": "INVALID_KEY"
+        }
+      ]
+    }
+  ]
+}
