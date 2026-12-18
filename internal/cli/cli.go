@@ -2,26 +2,17 @@
 package cli
 
 import (
-	"cmp"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
-	"arch-lod/internal/build"
-	"arch-lod/internal/detect"
 	"arch-lod/internal/diag"
-	"arch-lod/internal/dist"
 	"arch-lod/internal/gen"
-	"arch-lod/internal/initw"
 	"arch-lod/internal/messages"
 	"arch-lod/internal/meta"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/report"
-	"arch-lod/internal/trace"
 )
 
 // Exit codes.
@@ -183,192 +174,9 @@ func (c command) warnings(list diag.List) {
 	}
 }
 
-func runTrace(c command) int {
-	result := repo.Load(os.DirFS(c.dir))
-	links := result.Trace
-	if c.bools["--oft"] {
-		// The output is only the XML; problems go to standard error.
-		for _, d := range result.Diagnostics {
-			fmt.Fprintf(c.errOut, "%s: %s %s\n", d.Path, d.Code, d.Message)
-		}
-		if err := trace.WriteSpecObjects(c.out, links.Exported, links.Tags); err != nil {
-			fmt.Fprintln(c.errOut, err)
-			return ExitInvalid
-		}
-		return exitFor(result.Valid)
-	}
-	output := struct {
-		Diagnostics diag.List `json:"diagnostics"`
-		repo.Trace
-	}{result.Diagnostics, links}
-	c.emit(output, func() {
-		for _, t := range links.Tags {
-			c.say("trace_tag", t.File, t.Line, t.Rule, t.Rev, t.Strength)
-		}
-		for _, r := range links.Rules {
-			c.say("trace_rule", r.ID, r.Rev, r.Coverage)
-		}
-		c.diagnostics(result.Diagnostics)
-	})
-	return exitFor(result.Valid)
-}
-
-func runGen(generate func(string) (gen.Report, error)) func(command) int {
-	return func(c command) int {
-		report, err := generate(c.dir)
-		if err != nil {
-			c.diagnostics(report.Diagnostics)
-			fmt.Fprintln(c.errOut, messages.Format("gen_failed", err))
-			return ExitInvalid
-		}
-		c.emit(report, func() {
-			for _, f := range report.Written {
-				c.say("gen_written", f)
-			}
-			for _, f := range report.Kept {
-				c.say("gen_kept", f)
-			}
-			c.diagnostics(report.Diagnostics)
-			c.say("gen_done", len(report.Written))
-		})
-		return ExitOK
-	}
-}
-
 func exitFor(ok bool) int {
 	if ok {
 		return ExitOK
 	}
 	return ExitInvalid
-}
-
-func runCheck(c command) int {
-	result := repo.Load(os.DirFS(c.dir))
-	c.emit(result, func() {
-		c.diagnostics(result.Diagnostics)
-		c.warnings(result.Warnings)
-		if result.Valid {
-			c.say("cli_valid", len(result.Graph.Units), len(result.Graph.Edges))
-		} else {
-			c.say("cli_invalid", len(result.Diagnostics))
-		}
-	})
-	return exitFor(result.Valid)
-}
-
-func runBuild(c command) int {
-	report := build.RunSemantic(c.dir, c.recordVerdict)
-	c.recordBuild(report)
-	c.generate(&report)
-	c.emit(report, func() {
-		for _, p := range report.Phases {
-			c.say("build_phase", p.ID, p.Status)
-		}
-		recorded := 0
-		for _, d := range report.Diagnostics {
-			c.say("build_finding", d.Level, d.Path, d.Code, d.Unit, strings.Join(strings.Fields(d.Message), " "))
-			if d.Level != build.Block {
-				recorded++
-			}
-		}
-		for _, t := range report.Tests {
-			status := t.Status
-			if t.Reason != "" {
-				status += " (" + t.Reason + ")"
-			}
-			c.say("build_test", t.Unit, status)
-		}
-		c.warnings(report.Warnings)
-		switch {
-		case !report.Passed:
-			c.say("build_failed")
-		case recorded > 0:
-			c.say("build_recorded", recorded)
-		default:
-			c.say("build_passed")
-		}
-	})
-	return exitFor(report.Passed)
-}
-
-func runDetect(c command) int {
-	found := detect.Run(os.DirFS(c.dir))
-	c.emit(found, func() { c.say("init_detected", found.Languages, found.IaC) })
-	return ExitOK
-}
-
-func runInit(c command) int {
-	answers := initw.Defaults(c.dir)
-	_, err := os.Lstat(filepath.Join(c.dir, "blueprint.json"))
-	if exists := err == nil; !exists {
-		answers.Versions, _ = dist.Published(cmp.Or(os.Getenv("ARCH_LOD_RELEASES_URL"), dist.ReleasesURL))
-		switch {
-		case !c.bools["--yes"]:
-			prompts := c.out
-			if c.json {
-				prompts = c.errOut
-			}
-			answers = initw.Ask(c.in, prompts, answers)
-		case len(answers.Versions) > 0:
-			answers.ToolVersion = answers.Versions[0]
-		default:
-			fmt.Fprintln(c.errOut, messages.Format("init_no_versions", answers.ToolVersion))
-		}
-	}
-	report, err := initw.Apply(c.dir, answers)
-	if err != nil {
-		fmt.Fprintln(c.errOut, messages.Format("init_failed", err))
-		return ExitInvalid
-	}
-	c.emit(report, func() {
-		if report.AlreadyInitialized {
-			c.say("init_exists")
-			return
-		}
-		c.say("init_done", len(report.Created), report.Git)
-		for _, f := range report.Kept {
-			c.say("init_kept", f)
-		}
-		c.say("init_detected", report.Detected.Languages, report.Detected.IaC)
-		c.say("init_next", meta.CommandName)
-	})
-	return ExitOK
-}
-
-// runReport writes the report. It never blocks: it exits 0 if the file was written.
-func runReport(c command) int {
-	page, err := report.HTML(c.dir)
-	name := c.values["--out"]
-	if name == "" && err == nil {
-		name, err = c.reportFile()
-	}
-	if err == nil {
-		err = os.MkdirAll(filepath.Dir(name), 0o755)
-	}
-	if err == nil {
-		err = os.WriteFile(name, page, 0o644)
-	}
-	if err != nil {
-		return c.govFailed(err)
-	}
-	c.emit(map[string]any{"report": filepath.ToSlash(name)}, func() { c.say("report_written", name) })
-	return ExitOK
-}
-
-func runVendor(c command) int {
-	name, err := dist.Vendor(c.dir)
-	if err != nil {
-		return c.govFailed(err)
-	}
-	c.emit(map[string]any{"file": name}, func() { c.say("vendored", name) })
-	return ExitOK
-}
-
-func runUpgrade(c command) int {
-	change, err := dist.Upgrade(c.dir, c.values["--to"])
-	if err != nil {
-		return c.govFailed(err)
-	}
-	c.emit(change, func() { c.say("upgraded", change.From, change.To) })
-	return ExitOK
 }

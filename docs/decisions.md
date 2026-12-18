@@ -112,3 +112,4 @@ Append-only log: to correct an entry, write a new one citing it. On 2026-12-18 t
 - **D76** (developer) `init` uses the network to list the published versions (section 16.2); `ARCH_LOD_RELEASES_URL=off` disables it. Latest is preselected and used by `--yes`; without the list, the running version. Supersedes D12.
 - **D77** (developer) The two bootstrap guides were deleted.
 - **D78** (developer) `build.report` chains generation at the end of `build` (phase `report`, never blocks) and `build.output` sets a root for generated files, also used by `specs`, `digest` and `report`. Only the tool's own generators, not shell commands. The root is git-ignored and may not be a source or history folder.
+- **D79** (developer) `CAVEATS.md` removed, `CLAUDE.md` rewritten for the current project, large Go files split, `site/` created for GitHub Pages (not published yet).
