@@ -42,7 +42,7 @@ Run `arch-lod --help` for the full syntax.
 
 ## Reaction levels
 
-Each check can `record` (default), `warn` or `block`. With the default, the build lists problems and exits 0; only `block` rejects.
+Each check can `record` (default), `warn` or `block`, set in `reactions` of `blueprint.json` for the whole project or for a scope. With the default, the build lists problems and exits 0; only `block` rejects.
 
 ## Generated files
 

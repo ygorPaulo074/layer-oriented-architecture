@@ -29,24 +29,18 @@ func glob(pattern string) *regexp.Regexp {
 	return regexp.MustCompile("^" + expr + "$")
 }
 
-// levelOf applies the blueprint rules; the last one that matches wins.
-func levelOf(levels repo.Levels, d diag.Diagnostic) string {
-	level := levels.Default
+// levelOf returns the level of the most specific scope that covers the finding.
+func levelOf(reactions repo.Reactions, d diag.Diagnostic) string {
+	level, specific := reactions.Default, -1
 	if level == "" {
 		level = Record
 	}
-	// The developer declared the extreme limit precisely to block.
-	if d.Code == "weight_extreme" {
-		level = Block
-	}
-	for _, rule := range levels.Areas {
-		if rule.Check != "" && rule.Check != d.Code && rule.Check != d.Phase {
-			continue
+	for _, rule := range reactions.Overrides {
+		// Specificity is the number of literal characters of the scope.
+		literal := len(rule.Scope) - strings.Count(rule.Scope, "*") - strings.Count(rule.Scope, "?")
+		if literal >= specific && glob(rule.Scope).MatchString(d.Path) {
+			level, specific = rule.Level, literal
 		}
-		if rule.Area != "" && !glob(rule.Area).MatchString(d.Path) {
-			continue
-		}
-		level = rule.Level
 	}
 	return level
 }

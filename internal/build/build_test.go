@@ -1,6 +1,7 @@
 package build
 
 import (
+	"arch-lod/internal/diag"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -110,7 +111,7 @@ func TestRecordIsTheDefaultAndNeverBlocks(t *testing.T) {
 }
 
 func TestBlockStopsLaterPhases(t *testing.T) {
-	levels := obj{"levels": obj{"areas": []obj{{"check": "structural", "level": "block"}}}}
+	levels := obj{"reactions": obj{"overrides": []obj{{"scope": "core/**", "level": "block"}}}}
 	r := Run(project(t, levels, broken()))
 	if r.Passed || phases(r) != "state=passed structural=failed weight=skipped executable=skipped mutation=skipped" {
 		t.Fatalf("passed=%v %s", r.Passed, phases(r))
@@ -121,10 +122,11 @@ func TestBlockStopsLaterPhases(t *testing.T) {
 	}
 }
 
-func TestLevelByAreaLastWins(t *testing.T) {
-	levels := obj{"levels": obj{"default": "block", "areas": []obj{
-		{"area": "core/**", "level": "warn"},
-		{"area": "core/domain/*/node/**", "check": "tag_orphan", "level": "record"},
+// Section 7.4: the most specific area applies, whatever the order.
+func TestMostSpecificScopeWins(t *testing.T) {
+	levels := obj{"reactions": obj{"default": "block", "overrides": []obj{
+		{"scope": "core/domain/*/node/**", "level": "record"},
+		{"scope": "core/**", "level": "warn"},
 	}}}
 	r := Run(project(t, levels, broken()))
 	if !r.Passed || !slices.Equal(codes(r), []string{"tag_orphan:record"}) {
@@ -146,13 +148,32 @@ func TestWeight(t *testing.T) {
 	files["core/domain/d/node/o/manifest.json"] = manifest("node.o", "node", obj{"version": "1.0.0", "uses": []string{"node.n", "node.m"}})
 
 	r := Run(project(t, obj{"limits": obj{"fan_in": 1, "fan_out": 1}}, files))
-	if !r.Passed || !slices.Equal(codes(r), []string{"weight_fan_in:record", "weight_fan_out:record"}) {
+	if !r.Passed || len(codes(r)) != 0 || len(r.Warnings) == 0 {
+		t.Fatalf("a limit alone only suggests: %v %v", r.Passed, codes(r))
+	}
+}
+
+// Section 7.2: above a limit only suggests; above limit x extreme_factor violates.
+func TestExtremeFactor(t *testing.T) {
+	files := tree(nil)
+	files["core/domain/d/node/m/manifest.json"] = manifest("node.m", "node", obj{"version": "1.0.0", "uses": []string{"node.n"}})
+	files["core/domain/d/node/o/manifest.json"] = manifest("node.o", "node", obj{"version": "1.0.0", "uses": []string{"node.n", "node.m"}})
+	suggested := func(r Report) bool {
+		return slices.ContainsFunc(r.Warnings, func(d diag.Diagnostic) bool { return d.Code == "weight_suggestion" })
+	}
+
+	// fan_in of node.n is 2: above 1, not above 1 x 2.
+	r := Run(project(t, obj{"limits": obj{"fan_in": 1, "extreme_factor": 2}}, files))
+	if len(codes(r)) != 0 || !suggested(r) {
+		t.Fatalf("%v %v", codes(r), r.Warnings)
+	}
+	over := obj{"limits": obj{"fan_in": 1, "extreme_factor": 1.5}}
+	if r = Run(project(t, over, files)); !r.Passed || !slices.Equal(codes(r), []string{"weight_fan_in:record"}) {
 		t.Fatalf("%v %v", r.Passed, codes(r))
 	}
-	// Above the extreme limit, declared by the developer, rejects.
-	r = Run(project(t, obj{"limits": obj{"fan_in": 1, "extreme": 1}}, files))
-	if r.Passed || !slices.Contains(codes(r), "weight_extreme:block") {
-		t.Fatalf("%v %v", r.Passed, codes(r))
+	over["reactions"] = obj{"default": "block"}
+	if r = Run(project(t, over, files)); r.Passed {
+		t.Error("the violation must follow the reaction level")
 	}
 }
 

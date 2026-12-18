@@ -24,24 +24,10 @@
   ],
   "diagnostics": [
     {
-      "code": "weight_extreme",
-      "path": "core/domain/shop/manifest.json",
-      "phase": "weight",
-      "level": "block",
-      "unit": "domain.shop"
-    },
-    {
-      "code": "weight_extreme",
-      "path": "core/domain/shop/node/cart/manifest.json",
-      "phase": "weight",
-      "level": "block",
-      "unit": "node.cart"
-    },
-    {
       "code": "weight_fan_out",
       "path": "core/domain/shop/node/cart/manifest.json",
       "phase": "weight",
-      "level": "record",
+      "level": "block",
       "unit": "node.cart"
     }
   ]

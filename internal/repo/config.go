@@ -8,14 +8,13 @@ import (
 	"strings"
 )
 
-// Levels are the reaction levels chosen by the developer.
-type Levels struct {
-	Default string `json:"default"`
-	Areas   []struct {
-		Area  string `json:"area"`
-		Check string `json:"check"`
+// Reactions are the reaction levels chosen by the developer (section 7.4).
+type Reactions struct {
+	Default   string `json:"default"`
+	Overrides []struct {
+		Scope string `json:"scope"`
 		Level string `json:"level"`
-	} `json:"areas"`
+	} `json:"overrides"`
 }
 
 // Semantic configures AI verification (phase 5), off by default.
@@ -51,14 +50,15 @@ type Config struct {
 		WindowSeconds         int `json:"window_seconds"`
 		WindowIntervalSeconds int `json:"window_interval_seconds"`
 	} `json:"trail"`
-	Levels   Levels   `json:"levels"`
-	Semantic Semantic `json:"semantic"`
-	Limits   struct {
+	Reactions Reactions `json:"reactions"`
+	Semantic  Semantic  `json:"semantic"`
+	Limits    struct {
 		RulesPerNode   int `json:"rules_per_node"`
 		NodesPerDomain int `json:"nodes_per_domain"`
 		FanIn          int `json:"fan_in"`
 		FanOut         int `json:"fan_out"`
-		Extreme        int `json:"extreme"`
+		// ExtremeFactor multiplies the limits above into the violation threshold.
+		ExtremeFactor float64 `json:"extreme_factor"`
 	} `json:"limits"`
 	Build struct {
 		FailFast           *bool    `json:"fail_fast"`

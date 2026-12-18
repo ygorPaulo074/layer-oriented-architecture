@@ -31,6 +31,9 @@
   },
   "limits": {
     "fan_out": 1,
-    "extreme": 2
+    "extreme_factor": 1.5
+  },
+  "reactions": {
+    "default": "block"
   }
 }

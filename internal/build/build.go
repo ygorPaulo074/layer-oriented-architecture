@@ -86,7 +86,7 @@ func (b *builder) add(phase string, found diag.List) (status string) {
 	status = Passed
 	for _, d := range found {
 		d.Phase = phase
-		d.Level = levelOf(b.config.Levels, d)
+		d.Level = levelOf(b.config.Reactions, d)
 		if unreadable(d) {
 			d.Level = Block
 		}
@@ -119,7 +119,11 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 		p := phaseOf(d)
 		byPhase[p] = append(byPhase[p], d)
 	}
-	byPhase[Weight] = weigh(result)
+	var suggestions diag.List
+	byPhase[Weight], suggestions = weigh(result)
+	if !slices.Contains(b.config.Build.DisabledPhases, Weight) {
+		b.report.Warnings = append(b.report.Warnings, suggestions...)
+	}
 	// The compatibility window is the only place that reads the clock, and it only warns.
 	for _, d := range lock.Check(os.DirFS(dir), result.Units, time.Now()) {
 		if d.Code == "compat_expired" {

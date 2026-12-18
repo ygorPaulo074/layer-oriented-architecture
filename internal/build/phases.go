@@ -40,8 +40,8 @@ func invariants(result repo.Result, engine *repo.Unit) []adapter.RuleRef {
 // mutate checks that the tests notice when the code of an invariant changes.
 // It only runs where the tests passed: otherwise the result would say nothing.
 func (b *builder) mutate(dir string, result repo.Result) string {
-	var found diag.List
 	ran := false
+	var found diag.List
 	for _, u := range result.Units {
 		passed := slices.ContainsFunc(b.report.Tests, func(t Test) bool { return t.Unit == u.ID && t.Status == Passed })
 		if u.Kind != "engine" || !passed {
@@ -159,10 +159,9 @@ func skipReason(cases []adapter.Case) string {
 	return "no test executed"
 }
 
-// weigh suggests splitting units that are too large, according to the declared limits.
-func weigh(result repo.Result) diag.List {
+// weigh returns the violations and, apart, the suggestions to split or merge.
+func weigh(result repo.Result) (found, suggestions diag.List) {
 	limits := result.Config.Limits
-	var found diag.List
 	rules, nodes, fanIn, fanOut := map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}
 	for _, e := range result.Graph.Edges {
 		switch {
@@ -190,13 +189,14 @@ func weigh(result repo.Result) diag.List {
 			if m.code == "weight_rules_per_node" && u.Kind != "node" {
 				continue
 			}
-			if m.limit > 0 && m.value > m.limit {
-				found.Add(m.code, file, u.ID, m.value, m.limit)
-			}
-			if limits.Extreme > 0 && m.value > limits.Extreme {
-				found.Add("weight_extreme", file, u.ID, m.value, limits.Extreme)
+			switch {
+			case m.limit <= 0 || m.value <= m.limit:
+			case limits.ExtremeFactor > 0 && float64(m.value) > float64(m.limit)*limits.ExtremeFactor:
+				found.Add(m.code, file, u.ID, m.value, m.limit, limits.ExtremeFactor)
+			default:
+				suggestions.Add("weight_suggestion", file, u.ID, strings.TrimPrefix(m.code, "weight_"), m.value, m.limit)
 			}
 		}
 	}
-	return found
+	return found, suggestions
 }

@@ -30,7 +30,7 @@ Run against this implementation with `go test ./...`, or against another with `A
 | `boundary_violation`, `satellite_undeclared` | core depends on a satellite; satellite without manifest (warning) |
 | `catalog_no_initial`, `catalog_pair_undeclared`, `catalog_state_unreachable`, `catalog_dead_end` | event catalog |
 | `lock_outdated`, `lock_unknown_unit` | lock against manifests |
-| `weight_rules_per_node`, `weight_nodes_per_domain`, `weight_fan_in`, `weight_fan_out`, `weight_extreme` | limits |
+| `weight_rules_per_node`, `weight_nodes_per_domain`, `weight_fan_in`, `weight_fan_out` | above limit x `extreme_factor` (above a limit alone is the warning `weight_suggestion`) |
 | `test_failed`, `adapter_error` | execution |
 | `event_untested`, `scenarios_outdated` | scenarios |
 | `rule_rev_stale`, `version_bump_insufficient`, `compat_expired` | versioning |

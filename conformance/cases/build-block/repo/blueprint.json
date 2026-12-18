@@ -29,10 +29,10 @@
     "infra": "@infra",
     "file_header": "@engine\\s+(?<id>[\\w.-]+)"
   },
-  "levels": {
-    "areas": [
+  "reactions": {
+    "overrides": [
       {
-        "check": "structural",
+        "scope": "core/**",
         "level": "block"
       }
     ]
