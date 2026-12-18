@@ -1,4 +1,4 @@
-// Command arch-lod é a CLI de referência do Layer Oriented Development.
+// Command arch-lod is the reference CLI of Layer Oriented Development.
 package main
 
 import (

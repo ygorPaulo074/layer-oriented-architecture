@@ -6,7 +6,7 @@ import (
 	"io"
 )
 
-// Rule é o que a exportação precisa saber de uma regra.
+// Rule is what the export needs to know about a rule.
 type Rule struct {
 	ID   string
 	Rev  int
@@ -29,7 +29,7 @@ type specobject struct {
 	Covers      *provides `xml:"providescoverage,omitempty"`
 }
 
-// Ponteiros para que o elemento pai não saia vazio.
+// Pointers so the parent element is not emitted empty.
 type needs struct {
 	Objects []string `xml:"needsobj"`
 }
@@ -43,8 +43,8 @@ type group struct {
 	Objects []specobject `xml:"specobject"`
 }
 
-// WriteSpecObjects grava o formato specobject do OpenFastTrace: regras no tipo
-// "rule" e tags no tipo "impl". Experimental (ver docs/validacao.md).
+// WriteSpecObjects writes the OpenFastTrace specobject format: rules as type
+// "rule" and tags as type "impl". Experimental (see docs/validation.md).
 func WriteSpecObjects(w io.Writer, rules []Rule, tags []Tag) error {
 	doc := struct {
 		XMLName xml.Name `xml:"specdocument"`
@@ -56,7 +56,7 @@ func WriteSpecObjects(w io.Writer, rules []Rule, tags []Tag) error {
 	}
 	seen := map[string]int{}
 	for _, t := range tags {
-		// Várias tags da mesma regra precisam de ids distintos.
+		// Several tags of the same rule need distinct ids.
 		seen[t.Rule]++
 		doc.Groups[1].Objects = append(doc.Groups[1].Objects, specobject{
 			ID: fmt.Sprintf("%s.tag%d", t.Rule, seen[t.Rule]), Version: t.Rev,

@@ -1,5 +1,5 @@
 {
-  "description": "Proposta aprovada sem registro de decisão.",
+  "description": "Approved proposal without a decision record.",
   "args": [
     "build",
     "--json"

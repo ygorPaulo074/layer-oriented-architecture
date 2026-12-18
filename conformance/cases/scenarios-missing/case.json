@@ -1,5 +1,5 @@
 {
-  "description": "Todo id de transição e de limite exige cenário.",
+  "description": "Every transition and limit id requires a scenario.",
   "args": [
     "build",
     "--json"

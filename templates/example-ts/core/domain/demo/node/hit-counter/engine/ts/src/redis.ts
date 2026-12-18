@@ -1,9 +1,9 @@
-// Cliente mínimo do protocolo do Redis, sem dependências, só para o exemplo.
+// Minimal Redis protocol client, without dependencies, for the example only.
 import { connect } from "node:net";
 
 export type Reply = string | number | null;
 
-// Sem REDIS_URL, usa a porta padrão na própria máquina.
+// Without REDIS_URL, uses the default port on this machine.
 function options() {
   const url = process.env.REDIS_URL ? new URL(process.env.REDIS_URL) : null;
   return { host: url?.hostname, port: Number(url?.port || 6379) };
@@ -30,7 +30,7 @@ export function command(...args: string[]): Promise<Reply> {
     socket.setTimeout(1000, () => socket.destroy(new Error("tempo esgotado")));
     socket.on("connect", () => socket.write(request));
     socket.on("error", reject);
-    socket.on("close", () => reject(new Error("conexão encerrada")));
+    socket.on("close", () => reject(new Error("connection closed")));
     socket.on("data", (chunk) => {
       received += chunk;
       try {

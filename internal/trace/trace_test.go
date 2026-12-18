@@ -39,7 +39,7 @@ func TestScan(t *testing.T) {
 		t.Errorf("tags %+v", tags)
 	}
 	if want := []Header{{ID: "engine.e", File: "core/n/engine/e/src/a.ts", Line: 1}}; !reflect.DeepEqual(headers, want) {
-		t.Errorf("cabeçalhos %+v", headers)
+		t.Errorf("headers %+v", headers)
 	}
 }
 
@@ -56,12 +56,12 @@ func TestSpecObjects(t *testing.T) {
 		if _, err := d.Token(); err == io.EOF {
 			break
 		} else if err != nil {
-			t.Fatalf("XML inválido: %v\n%s", err, out.String())
+			t.Fatalf("invalid XML: %v\n%s", err, out.String())
 		}
 	}
 	for _, part := range []string{`<specobjects doctype="rule">`, `<specobjects doctype="impl">`, "<linksto>rule:r.a-b</linksto>", "<dstversion>2</dstversion>", "x &lt; y &amp; z"} {
 		if !strings.Contains(out.String(), part) {
-			t.Errorf("faltou %s em\n%s", part, out.String())
+			t.Errorf("missing %s in\n%s", part, out.String())
 		}
 	}
 }

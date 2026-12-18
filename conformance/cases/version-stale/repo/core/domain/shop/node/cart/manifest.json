@@ -7,7 +7,7 @@
   "rules": [
     {
       "id": "r.add",
-      "text": "Adicionar soma um item.",
+      "text": "Adding adds one item.",
       "criticality": "business_rule",
       "visibility": "public",
       "reason": "m",

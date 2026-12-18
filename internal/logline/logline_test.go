@@ -43,7 +43,7 @@ func TestAppendOnlyLayout(t *testing.T) {
 	}
 	after, _ := os.ReadFile(file)
 	if !strings.HasPrefix(string(after), string(before)) {
-		t.Fatal("registro antigo alterado")
+		t.Fatal("an old record changed")
 	}
 	got := lines(t, file)
 	if len(got) != 2 || got[0].ID == got[1].ID || got[1].Corrects != got[0].ID || got[0].Class != Audit || got[0].Identity != "unknown" {
@@ -67,7 +67,7 @@ func TestPerformanceGoesToItsOwnFileAndIdentityIsStamped(t *testing.T) {
 func TestRejectsBadRecords(t *testing.T) {
 	w := Writer{Root: t.TempDir(), Now: func() time.Time { return at }}
 	for _, r := range []Record{
-		{Type: "outro", Env: "local", Source: "api"},
+		{Type: "other", Env: "local", Source: "api"},
 		{Type: "event", Env: "..", Source: "api"},
 		{Type: "event", Env: "local", Source: "a/b"},
 		{Type: "event", Env: "local"},
@@ -107,7 +107,7 @@ func TestSummarize(t *testing.T) {
 		}
 	}
 	window := Window{Size: time.Minute, Step: time.Minute}
-	// Janela ainda aberta não é resumida.
+	// A window that is still open is not summarized.
 	now = at.Add(30 * time.Second)
 	if got, err := w.Summarize(window); err != nil || len(got) != 0 {
 		t.Fatalf("%+v %v", got, err)
@@ -122,6 +122,6 @@ func TestSummarize(t *testing.T) {
 		t.Fatalf("%+v", got[0])
 	}
 	if again, err := w.Summarize(window); err != nil || len(again) != 0 {
-		t.Errorf("resumiu de novo: %+v %v", again, err)
+		t.Errorf("summarized again: %+v %v", again, err)
 	}
 }

@@ -1,5 +1,5 @@
 {
-  "description": "`upgrade` fixa outra versão no blueprint e cria o wrapper.",
+  "description": "`upgrade` pins another version in the blueprint and creates the wrapper.",
   "args": ["upgrade", "--to", "9.9.9", "--json"],
   "exit_code": 0,
   "files": ["arch-lod", "arch-lod.cmd", "arch-lod.ps1"]

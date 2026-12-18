@@ -17,12 +17,12 @@ import (
 	"arch-lod/internal/schema"
 )
 
-// Window é a janela deslizante de desempenho.
+// Window is the sliding performance window.
 type Window struct {
 	Size, Step time.Duration
 }
 
-// Read percorre os registros válidos da trail; invalid conta as linhas ruins.
+// Read walks the valid records of the trail; invalid counts the bad lines.
 func Read(root string, visit func(Record)) (invalid int, err error) {
 	fsys := os.DirFS(root)
 	err = fs.WalkDir(fsys, ".", func(file string, d fs.DirEntry, err error) error {
@@ -32,7 +32,7 @@ func Read(root string, visit func(Record)) (invalid int, err error) {
 			}
 			return err
 		}
-		// Changelog e diário dos agentes têm outro formato.
+		// Changelog and diary of the agents have another format.
 		if d.IsDir() && file == "agents" {
 			return fs.SkipDir
 		}
@@ -68,16 +68,16 @@ type group struct {
 	start             int64
 }
 
-// percentile usa o método do posto mais próximo.
+// percentile uses the nearest-rank method.
 func percentile(sorted []float64, p float64) float64 {
 	return sorted[max(int(math.Ceil(p*float64(len(sorted))))-1, 0)]
 }
 
-// Summarize grava, como auditoria, p50/p95 das janelas já fechadas e ainda não
-// resumidas. Os registros de desempenho não são apagados.
+// Summarize writes, as audit, p50/p95 of the windows already closed and not yet
+// summarized. Performance records are not deleted.
 func (w Writer) Summarize(window Window) ([]Record, error) {
 	if window.Size <= 0 || window.Step <= 0 {
-		return nil, errors.New("janela e intervalo precisam ser positivos")
+		return nil, errors.New("window and interval must be positive")
 	}
 	now := w.now()
 	samples := map[group][]float64{}
@@ -96,7 +96,7 @@ func (w Writer) Summarize(window Window) ([]Record, error) {
 		if name == "" || !isNumber || err != nil {
 			return
 		}
-		// Todas as janelas alinhadas ao intervalo que contêm o instante.
+		// All windows aligned to the interval that contain the instant.
 		instant, step := at.UnixNano(), window.Step.Nanoseconds()
 		for start := instant - instant%step; start > instant-window.Size.Nanoseconds(); start -= step {
 			if start+window.Size.Nanoseconds() <= now.UnixNano() {

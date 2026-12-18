@@ -1,5 +1,5 @@
-// Package logline grava a trail: só acréscimo, uma linha JSON por registro, e
-// quem carimba identificador, horário e identidade é o sistema.
+// Package logline writes the trail: append only, one JSON line per record, and
+// the system stamps id, time and identity.
 package logline
 
 import (
@@ -15,13 +15,13 @@ import (
 	"arch-lod/internal/schema"
 )
 
-// Classes de registro (seção 10).
+// Record classes (chapter 12).
 const (
 	Audit       = "audit"
 	Performance = "performance"
 )
 
-// Record é um registro da trail.
+// Record is one trail record.
 type Record struct {
 	SchemaVersion int            `json:"schema_version"`
 	ID            string         `json:"id"`
@@ -36,14 +36,14 @@ type Record struct {
 	Data          map[string]any `json:"data"`
 }
 
-// Writer grava numa pasta de trail.
+// Writer writes into a trail folder.
 type Writer struct {
 	Root   string
-	Agents []string         // agentes declarados no blueprint
-	Now    func() time.Time // nil = relógio do sistema
+	Agents []string         // agents declared in the blueprint
+	Now    func() time.Time // nil = system clock
 }
 
-// Nomes viram pastas: nada de separadores nem de "..".
+// Names become folders: no separators and no "..".
 var safeName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
 func (w Writer) now() time.Time {
@@ -53,7 +53,7 @@ func (w Writer) now() time.Time {
 	return time.Now().UTC()
 }
 
-// Stamp completa o registro com o que só o sistema define.
+// Stamp completes the record with what only the system defines.
 func (w Writer) Stamp(r Record) (Record, error) {
 	now := w.now()
 	r.SchemaVersion = 1
@@ -69,7 +69,7 @@ func (w Writer) Stamp(r Record) (Record, error) {
 			r.Class = Performance
 		}
 	}
-	// A identidade é a que foi informada; aqui só se diz se o dev a conhece.
+	// The identity is the one given; here we only say whether the developer knows it.
 	switch {
 	case r.Agent == "":
 		r.Identity = "unknown"
@@ -87,7 +87,7 @@ func (w Writer) Stamp(r Record) (Record, error) {
 	return r, nil
 }
 
-// Write carimba, valida e acrescenta o registro.
+// Write stamps, validates and appends the record.
 func (w Writer) Write(r Record) (Record, error) {
 	r, err := w.Stamp(r)
 	if err != nil {
@@ -96,7 +96,7 @@ func (w Writer) Write(r Record) (Record, error) {
 	return r, w.Append(r)
 }
 
-// Append acrescenta um registro já carimbado.
+// Append appends an already stamped record.
 func (w Writer) Append(r Record) error {
 	line, err := json.Marshal(r)
 	if err != nil {
@@ -109,7 +109,7 @@ func (w Writer) Append(r Record) error {
 	if err != nil {
 		return err
 	}
-	// Os efêmeros ficam em arquivo próprio, para poderem expirar sem tocar os de auditoria.
+	// Ephemeral records go to their own file, so they can expire without touching audit ones.
 	name := r.Type + ".jsonl"
 	if r.Class == Performance {
 		name = r.Type + ".performance.jsonl"
@@ -122,7 +122,7 @@ func (w Writer) Append(r Record) error {
 	if err != nil {
 		return err
 	}
-	// Uma única escrita por registro, para linhas não se misturarem.
+	// A single write per record, so lines do not mix.
 	_, err = f.Write(append(line, '\n'))
 	if closeErr := f.Close(); err == nil {
 		err = closeErr

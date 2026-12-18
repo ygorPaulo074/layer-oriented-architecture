@@ -1,5 +1,5 @@
-// Package lock cuida do versionamento: revisão das regras, sugestão de
-// classificação e geração do lock.json, que só acontece na integração.
+// Package lock handles versioning: rule revision, bump suggestion and
+// generation of lock.json, which only happens at integration.
 package lock
 
 import (
@@ -17,15 +17,15 @@ import (
 	"arch-lod/internal/schema"
 )
 
-// Rule é o que o lock guarda de uma regra.
+// Rule is what the lock keeps about a rule.
 type Rule struct {
 	Rev        int    `json:"rev"`
 	TextHash   string `json:"text_hash"`
-	Hash       string `json:"hash"` // tudo menos texto e rev
+	Hash       string `json:"hash"` // everything but text and rev
 	Visibility string `json:"visibility"`
 }
 
-// Surface é o retrato de uma unidade na última integração.
+// Surface is the picture of a unit at the last integration.
 type Surface struct {
 	Rules       map[string]Rule   `json:"rules,omitempty"`
 	States      []string          `json:"states,omitempty"`
@@ -33,13 +33,13 @@ type Surface struct {
 	Transitions map[string]string `json:"transitions,omitempty"`
 	Limits      map[string]string `json:"limits,omitempty"`
 	Data        string            `json:"data,omitempty"`
-	Other       string            `json:"other"` // propósito e dependências
+	Other       string            `json:"other"` // purpose and dependencies
 }
 
 func hash(v any) string {
-	data, err := json.Marshal(v) // mapas saem com chaves em ordem
+	data, err := json.Marshal(v) // maps come out with sorted keys
 	if err != nil {
-		panic(err) // só recebe tipos serializáveis
+		panic(err) // only receives serializable types
 	}
 	return fmt.Sprintf("sha256:%x", sha256.Sum256(data))
 }
@@ -71,7 +71,7 @@ func surfaceOf(fsys fs.FS, u *repo.Unit) Surface {
 	return s
 }
 
-// Editorial registra uma correção de texto que não muda o sentido da regra.
+// Editorial records a text correction that does not change the meaning of the rule.
 type Editorial struct {
 	SchemaVersion int    `json:"schema_version"`
 	Rule          string `json:"rule"`
@@ -83,7 +83,7 @@ type Editorial struct {
 
 const editorialFile = "governance/decisions/editorial.jsonl"
 
-// editorials devolve as correções aprovadas, por regra e hash do texto.
+// editorials returns the approved corrections, by rule and text hash.
 func editorials(fsys fs.FS) map[[2]string]bool {
 	out := map[[2]string]bool{}
 	data, err := fs.ReadFile(fsys, editorialFile)

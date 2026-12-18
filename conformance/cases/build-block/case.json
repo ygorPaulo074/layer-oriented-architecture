@@ -1,5 +1,5 @@
 {
-  "description": "Nível block escolhido pelo dev: reprova e não segue para peso e execução.",
+  "description": "Block level chosen by the developer: rejects and does not go on to weight and execution.",
   "args": [
     "build",
     "--json"

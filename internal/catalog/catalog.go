@@ -1,9 +1,9 @@
-// Package catalog faz as checagens algorítmicas do catálogo de eventos (seção 4.2).
+// Package catalog runs the algorithmic checks of the event catalog (section 6.2).
 package catalog
 
 import "slices"
 
-// Códigos dos achados.
+// Finding codes.
 const (
 	NoInitial      = "catalog_no_initial"
 	PairUndeclared = "catalog_pair_undeclared"
@@ -11,7 +11,7 @@ const (
 	DeadEnd        = "catalog_dead_end"
 )
 
-// Transition é uma transição declarada; só as permitidas mudam de estado.
+// Transition is a declared transition; only allowed ones change the state.
 type Transition struct {
 	ID      string `json:"id"`
 	From    string `json:"from"`
@@ -20,7 +20,7 @@ type Transition struct {
 	Allowed bool   `json:"allowed"`
 }
 
-// Catalog é o catálogo de eventos de uma unidade.
+// Catalog is the event catalog of a unit.
 type Catalog struct {
 	States      []string     `json:"states"`
 	Initial     string       `json:"initial"`
@@ -34,13 +34,13 @@ type Catalog struct {
 	} `json:"limits"`
 }
 
-// Finding é um problema do catálogo; Subject diz o estado ou o par envolvido.
+// Finding is a catalog problem; Subject names the state or pair involved.
 type Finding struct {
 	Code    string
 	Subject string
 }
 
-// Check devolve os achados na ordem de declaração dos estados e eventos.
+// Check returns the findings in the declaration order of states and events.
 func Check(c Catalog) []Finding {
 	var found []Finding
 	if len(c.States) == 0 {
@@ -80,7 +80,7 @@ func Check(c Catalog) []Finding {
 			}
 		}
 	}
-	// Beco sem saída: estado não final sem nenhuma transição permitida.
+	// Dead end: a non-final state with no allowed transition.
 	if len(c.Events) > 0 {
 		for _, s := range c.States {
 			if len(next[s]) == 0 && !slices.Contains(c.Final, s) {

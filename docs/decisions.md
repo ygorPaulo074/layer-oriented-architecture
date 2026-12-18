@@ -1,0 +1,112 @@
+# Decisions
+
+Append-only log: to correct an entry, write a new one citing it. On 2026-12-18 the log was translated from Portuguese to English and condensed (D75).
+
+## M0
+
+- **D01** Tool name `arch-lod` (developer), constant `CommandName` in `internal/meta`.
+- **D02** Command `check [dir] [--json]`: conformance needs a read-and-validate command. Discarded: internal tests only. Exit 0 valid, 1 invalid, 2 wrong usage.
+- **D03** JSON keys in `snake_case`; every file has `schema_version`.
+- **D04** Manifest fields: `id`, `kind`, `purpose`, `version`, `rules`, `catalog`, `uses`, `members`, `concern`, `language`, `shipped`, `verified_against_real`.
+- **D05** `uses` is the source of dependencies and points only to `node`, `flow` or `external`. Containment comes from the folder.
+- **D06** A missing `state.json` means `draft`. Discarded: requiring the file.
+- **D07** `revision` is not written in the manifest.
+- **D08** Four fixed layers; `governance` is free.
+- **D09** Catalog checks postponed to M2.
+- **D10** JSON Schema library `santhosh-tekuri/jsonschema/v6`. Discarded: our own.
+
+## M1
+
+- **D11** Minimal build (state and structural only) until M3.
+- **D12** "Latest version" is the running binary; `init` uses no network. *(superseded by D76)*
+- **D13** Running `init` again changes nothing; only `.gitignore` gets missing lines.
+- **D14** `git init` only outside a repository; no commit.
+- **D15** Repository model not asked: only single exists.
+- **D16** `subjects` added to the blueprint schema.
+- **D17** Policies start as guidance.
+- **D18** Example scenarios hand-written until M4.
+- **D19** Example Redis is a `docker-compose.yml`, not an external; own dependency-free client; Node 22.18 or newer.
+- **D20** (developer) `rev` is a sequential number from 1; the text hash only detects change. Discarded: hash as `rev`.
+
+## M2
+
+- **D21** A rule without `rev` is at 1; a tag must cite the exact `rev`.
+- **D22** Every link is `weak` until a coverage adapter exists.
+- **D23** The scanner reads `core/` and `periphery/externals/`.
+- **D24** "Unreachable" counts only allowed transitions; a dead end is a non-final state with no allowed transition.
+- **D25** `trace [--json | --oft]`; `--oft` is experimental.
+- **D26** The boundary is checked in `uses`, not in code imports.
+
+## M3
+
+- **D27** The build follows the levels; only `block` rejects, except an unreadable `blueprint.json`. Supersedes D11.
+- **D28** `TestBrokenContractFails` contradicted the default level; replaced by `TestRecordIsTheDefaultAndNeverBlocks` and `TestBrokenBlueprintCannotPass`.
+- **D29** Expectation of case `build-weight` fixed before entering the repository.
+- **D30** `levels.areas`: last match wins.
+- **D31** One extreme limit number, `block` by default; no weight check without `limits`.
+- **D32** Fail-fast skips weight and execution after a block.
+- **D33** Test adapter declared in the engine manifest; timeout 120 s.
+- **D34** The build runs commands the repository declares.
+- **D35** Profiles do not change the phases.
+
+## M4
+
+- **D36** Determinism is checked across two fresh copies.
+- **D37** Commands `specs`, `digest`, `test generate`.
+- **D38** Generated scenarios in `tests/scenarios/generated.json`; hand-edited files are kept.
+- **D39** One scenario per transition and limit, plus data schema edges.
+- **D40** A test is linked to an event through `covers`; only `build` demands it.
+- **D41** Partial DIGEST.
+
+## M5
+
+- **D42** Commands `log` and `trail summarize`; the build records itself.
+- **D43** Agent identity is self-declared and stamped `declared`, `undeclared` or `unknown`.
+- **D44** Performance records in their own file.
+- **D45** Windows of 5 min every 30 s; percentile by nearest rank.
+- **D46** Nothing deletes the trail.
+- **D47** Only the `folder` destination.
+- **D48** No tamper detection (developer's choice at the time).
+
+## M6
+
+- **D49** `lock.json` keeps the picture of each unit.
+- **D50** Commands `classify`, `lock`, `rule revise`.
+- **D51** `rev` is raised by command; otherwise `rule_rev_stale`.
+- **D52** Data schema change is major; new state, event or transition is major unless every consumer tolerates it.
+- **D53** An editorial correction needs `--reason` and `--by`.
+- **D54** Compatibility window `compat: [{version, until}]`.
+
+## M7
+
+- **D55** Commands `rule new`, `proposal`, `decision`, `approve`, `changelog add`, `diary add`.
+- **D56** A proposal carries whole files and cannot write into history; the decision line comes first.
+- **D57** `approve` produces a `baseline` decision.
+- **D58** `--by` is free text.
+- **D59** Reverting is a new decision; files are not restored.
+- **D60** Changelog and diary in `trail/agents/<agent>/`.
+
+## M8 to M10
+
+- **D61** `mutation` phase, only on engines whose tests passed.
+- **D62** `report` into `dist/report.html`; never blocks.
+- **D63** Wrapper in three files, never overwritten.
+- **D64** Download from GitHub releases with `SHA256SUMS`; cache outside the repository.
+- **D65** The wrapper downloads only the pinned version.
+- **D66** `vendor` copies the running binary for the current system.
+- **D67** `upgrade` has no migrations: only `schema_version` 1 exists.
+- **D68** `ui` is a validated text box on `127.0.0.1` with a token; saving records an `event`.
+- **D69** `mcp` offers one tool per command; `init`, `approve`, `lock`, `vendor`, `upgrade`, `ui` and `--out` are left out.
+
+## Semantic phase
+
+- **D70** `ARCHITECTURE.md` is the source; section 7.4 now says a test that does not pass is reported as `failed`.
+- **D71** Only `build` calls the AI; verdicts are cached in the trail.
+- **D72** The budget is money; a call without a reported cost counts 1.
+- **D73** `semantic.adapter` names the adapter command; only the `client` adapter ships.
+- **D74** Without a valid verdict the phase is `skipped`.
+
+## Language and source of truth
+
+- **D75** (developer) The whole project is in English. Supersedes user messages in Portuguese. Test strings were translated with the messages they check; no check was removed. Earlier git history stays in Portuguese. `CLAUDE.md` and `GUIA_CLAUDE_CODE.md` only bootstrapped the project, will be discarded and were not translated.
+- **D76** (developer) `init` uses the network to list the published versions (section 16.2); `ARCH_LOD_RELEASES_URL=off` disables it. Latest is preselected and used by `--yes`; without the list, the running version. Supersedes D12.

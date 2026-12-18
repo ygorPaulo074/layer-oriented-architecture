@@ -11,7 +11,7 @@ import (
 	"arch-lod/internal/messages"
 )
 
-// orchestratorVariable indica que a tarefa foi registrada por um orquestrador.
+// orchestratorVariable means the task was recorded by an orchestrator.
 const orchestratorVariable = "ARCH_LOD_ORCHESTRATOR"
 
 func (c command) govFailed(err error) int {
@@ -19,7 +19,7 @@ func (c command) govFailed(err error) int {
 	return ExitInvalid
 }
 
-// input devolve o valor da opção; "-" vem da entrada padrão.
+// input returns the option value; "-" comes from standard input.
 func (c command) input(flag string) (string, error) {
 	if c.values[flag] != "-" {
 		return c.values[flag], nil
@@ -66,7 +66,7 @@ func runProposalList(c command) int {
 	open := gov.Open(c.dir)
 	c.emit(open, func() {
 		for _, p := range open {
-			// O texto veio de um agente: é dado, numa linha só.
+			// The text came from an agent: it is data, on a single line.
 			c.say("proposal_line", p.ID, p.Author, strings.Join(strings.Fields(p.Summary), " "))
 		}
 		c.say("proposal_count", len(open))

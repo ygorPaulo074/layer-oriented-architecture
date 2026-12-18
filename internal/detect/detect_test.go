@@ -24,13 +24,13 @@ func TestDetect(t *testing.T) {
 		IaC:       []string{"Ansible", "Docker", "Kubernetes/Helm", "Terraform"},
 	}
 	if !reflect.DeepEqual(got, want) {
-		t.Errorf("obtido %+v", got)
+		t.Errorf("got %+v", got)
 	}
 }
 
 func TestDetectEmpty(t *testing.T) {
 	got := Run(fstest.MapFS{})
 	if len(got.Languages)+len(got.IaC) != 0 {
-		t.Errorf("obtido %+v", got)
+		t.Errorf("got %+v", got)
 	}
 }

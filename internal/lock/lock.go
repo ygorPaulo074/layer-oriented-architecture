@@ -20,7 +20,7 @@ import (
 	"arch-lod/internal/schema"
 )
 
-// Classificações, da menor para a maior.
+// Classifications, from smallest to largest.
 const (
 	Patch = "patch"
 	Minor = "minor"
@@ -29,11 +29,11 @@ const (
 
 var rank = map[string]int{"": 0, Patch: 1, Minor: 2, Major: 3}
 
-// Entry é uma unidade no lock.json.
+// Entry is one unit in lock.json.
 type Entry struct {
 	Version         string  `json:"version,omitempty"`
 	PreviousVersion string  `json:"previous_version,omitempty"`
-	Suggestion      string  `json:"suggestion,omitempty"` // o dev decide a versão
+	Suggestion      string  `json:"suggestion,omitempty"` // the developer decides the version
 	Revision        string  `json:"revision"`
 	Surface         Surface `json:"surface"`
 }
@@ -44,7 +44,7 @@ type file struct {
 	Units         map[string]Entry `json:"units"`
 }
 
-// Change é o que mudou numa unidade desde a última integração.
+// Change is what changed in a unit since the last integration.
 type Change struct {
 	Unit       string `json:"unit"`
 	Locked     string `json:"locked_version"`
@@ -52,7 +52,7 @@ type Change struct {
 	Suggestion string `json:"suggestion"`
 }
 
-// readLock devolve o lock; sem arquivo, devolve vazio e sem erro.
+// readLock returns the lock; without a file, returns empty and no error.
 func readLock(fsys fs.FS) (file, error) {
 	f := file{Units: map[string]Entry{}}
 	data, err := fs.ReadFile(fsys, "lock.json")
@@ -70,12 +70,12 @@ func readLock(fsys fs.FS) (file, error) {
 		err = json.Unmarshal(schema.Clean(data), &f)
 	}
 	if err != nil {
-		return f, fmt.Errorf("lock.json ilegível: %w", err)
+		return f, fmt.Errorf("unreadable lock.json: %w", err)
 	}
 	return f, nil
 }
 
-// classify sugere o nível da mudança entre o retrato antigo e o atual.
+// classify suggests the level of the change between the old picture and the current one.
 func classify(old, now Surface, approved map[[2]string]bool, tolerated bool) string {
 	level := ""
 	raise := func(l string) {
@@ -111,8 +111,8 @@ func classify(old, now Surface, approved map[[2]string]bool, tolerated bool) str
 			}
 		}
 	}
-	// Catálogo é superfície pública. Estado, evento ou transição nova quebra
-	// quem trata todos os casos, salvo se o consumidor declarar tolerância.
+	// The catalog is public surface. A new state, event or transition breaks whoever
+	// handles every case, unless the consumer declares tolerance.
 	added := Major
 	if tolerated {
 		added = Minor
@@ -151,7 +151,7 @@ func classify(old, now Surface, approved map[[2]string]bool, tolerated bool) str
 	return level
 }
 
-// tolerates diz se todos os consumidores aceitam estados novos da unidade.
+// tolerates says whether every consumer accepts new states of the unit.
 func tolerates(units []*repo.Unit, provider string) bool {
 	consumers := 0
 	for _, u := range units {
@@ -165,7 +165,7 @@ func tolerates(units []*repo.Unit, provider string) bool {
 	return consumers > 0
 }
 
-// required é a menor versão que respeita a sugestão.
+// required is the smallest version that respects the suggestion.
 func required(locked, suggestion string) [3]int {
 	v := parse(locked)
 	switch suggestion {
@@ -190,7 +190,7 @@ func changes(fsys fs.FS, units []*repo.Unit, locked file) []Change {
 	for _, u := range units {
 		entry, found := locked.Units[u.ID]
 		if !found || u.Version == "" || entry.Surface.Other == "" {
-			continue // unidade nova, sem versão ou lock sem retrato
+			continue // new unit, without a version or lock without a picture
 		}
 		if s := classify(entry.Surface, surfaceOf(fsys, u), approved, tolerates(units, u.ID)); s != "" {
 			out = append(out, Change{u.ID, entry.Version, u.Version, s})
@@ -200,7 +200,7 @@ func changes(fsys fs.FS, units []*repo.Unit, locked file) []Change {
 	return out
 }
 
-// Classify lista as mudanças desde a última integração.
+// Classify lists the changes since the last integration.
 func Classify(dir string) []Change {
 	fsys := os.DirFS(dir)
 	locked, err := readLock(fsys)
@@ -210,7 +210,7 @@ func Classify(dir string) []Change {
 	return changes(fsys, repo.Load(fsys).Units, locked)
 }
 
-// Check confere revisões, versões e janelas de compatibilidade.
+// Check verifies revisions, versions and compatibility windows.
 func Check(fsys fs.FS, units []*repo.Unit, today time.Time) diag.List {
 	var found diag.List
 	for _, u := range units {
@@ -222,7 +222,7 @@ func Check(fsys fs.FS, units []*repo.Unit, today time.Time) diag.List {
 	}
 	locked, err := readLock(fsys)
 	if err != nil {
-		return found // o lock ilegível já é apontado na leitura
+		return found // the unreadable lock is already flagged when reading
 	}
 	approved := editorials(fsys)
 	for _, u := range units {
@@ -248,17 +248,17 @@ func Check(fsys fs.FS, units []*repo.Unit, today time.Time) diag.List {
 	return found
 }
 
-// CheckDir é Check sobre a instância em dir.
+// CheckDir is Check over the instance in dir.
 func CheckDir(dir string, today time.Time) diag.List {
 	fsys := os.DirFS(dir)
 	return Check(fsys, repo.Load(fsys).Units, today)
 }
 
-// Generate grava o lock.json. É o passo de integração; a build nunca o faz.
+// Generate writes lock.json. It is the integration step; the build never does it.
 func Generate(dir string) ([]Change, error) {
 	fsys := os.DirFS(dir)
 	result := repo.Load(fsys)
-	// Um conjunto coerente exige que todos os manifestos tenham sido lidos.
+	// A coherent set requires every manifest to have been read.
 	for _, d := range result.Diagnostics {
 		switch d.Code {
 		case "blueprint_missing", "json_invalid", "file_unreadable", "id_duplicate":

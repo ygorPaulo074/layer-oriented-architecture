@@ -1,5 +1,5 @@
 {
-  "description": "`specs` grava o SPECS.md de cada unidade.",
+  "description": "`specs` writes the SPECS.md of each unit.",
   "args": [
     "specs",
     "--json"

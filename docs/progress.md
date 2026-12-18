@@ -1,0 +1,35 @@
+# Progress
+
+All entries are of 2026-12-18. Decisions are in `decisions.md`.
+
+| Stage | Done | Not verified or not done |
+|---|---|---|
+| M0 schemas and reading | schemas, `check`, derived graph | `workspace.json` schema |
+| M1 `init` | wizard, example, `detect` | wizard typed in a real terminal |
+| M2 tags and structure | scanner, catalog and boundary checks, specobject export | imports in code are not analyzed |
+| M3 build | phases state to executable, reaction levels, adapter protocol | coverage adapter, `conflicting` health |
+| M4 generators | `specs`, `digest`, `test generate` | DIGEST "changes since last period"; token gain of SPECS.md |
+| M5 trail | append-only records, windows, summaries | database and collector, expiry, multi-process writes |
+| M6 versioning | `classify`, `lock`, `rule revise` | data migration plan, git release tags |
+| M7 governance | rules, proposals, decisions, approval, changelog, diary | diff verification, attempt ceiling |
+| M8 mutation and report | mutation phase, HTML report | example adapter does four swaps only |
+| M9 distribution | wrapper, `vendor`, `upgrade`, release script | no release published |
+| M10 tooling | `ui`, `mcp` | real MCP client; `ui` in a browser |
+| Phase 5 semantic (experimental) | phase, budget, cache, `init` question, Claude Code adapter | adapters for `env`, `keychain`, `local` |
+
+## Verification so far
+
+- Real semantic adapter on the example (model claude-sonnet-5-5): first verdict `consistent`, cost 0.020; the second build made no new call; a `reset` changed to return -1 was reported as `semantic_inconsistent`.
+
+- Example with build against a real Redis on Windows and Linux; the mutant is killed, and a weakened test produces `mutant_survived`.
+- Wrapper download from a local server, wrong checksum refused, cache reused.
+- GitHub Actions (commit fe73bb6):
+
+| Machine | Tests and conformance | Example with Redis |
+|---|---|---|
+| Linux x86-64 and arm64 | passed | passed |
+| macOS arm64 | passed | passed |
+| macOS Intel | passed | cancelled |
+| Windows x86-64 and arm64 | passed | skipped (no Redis) |
+
+Defect found there and fixed: on Windows arm64 the `sh` wrapper asked for the x86-64 binary.

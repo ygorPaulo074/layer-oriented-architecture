@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "domain.demo",
   "kind": "domain",
-  "purpose": "Domínio de demonstração.",
+  "purpose": "Demonstration domain.",
   "members": [
     "node.hit-counter"
   ]

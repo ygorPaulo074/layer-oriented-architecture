@@ -1,5 +1,5 @@
-// Package adapter executa adaptadores: processos externos que falam JSON por
-// entrada e saída padrão. O núcleo não conhece nenhuma linguagem.
+// Package adapter runs adapters: external processes that exchange JSON over
+// standard input and output. The core knows no language.
 package adapter
 
 import (
@@ -18,17 +18,17 @@ import (
 	"arch-lod/internal/messages"
 )
 
-// Protocol é a versão do protocolo entre a ferramenta e o adaptador.
+// Protocol is the version of the protocol between the tool and the adapter.
 const Protocol = 1
 
-// Situação de um teste.
+// Status of a test.
 const (
 	Passed  = "passed"
 	Failed  = "failed"
 	Skipped = "skipped"
 )
 
-// Request é a linha JSON enviada ao adaptador. Ele roda na pasta da engine.
+// Request is the JSON line sent to the adapter, which runs in the engine folder.
 type Request struct {
 	Protocol int       `json:"protocol"`
 	Action   string    `json:"action"` // test | mutate | judge
@@ -37,16 +37,16 @@ type Request struct {
 	Judge    *Judge    `json:"judge,omitempty"`
 	Client   string    `json:"client,omitempty"`
 	Method   string    `json:"method,omitempty"`
-	Variable string    `json:"variable,omitempty"` // só o nome, nunca o valor
+	Variable string    `json:"variable,omitempty"` // only the name, never the value
 }
 
-// Source é um arquivo enviado para julgamento.
+// Source is a file sent to be judged.
 type Source struct {
 	Path    string `json:"path"`
 	Content string `json:"content"`
 }
 
-// Judge é o que a IA recebe sobre uma regra.
+// Judge is what the AI receives about one rule.
 type Judge struct {
 	Rule   string   `json:"rule"`
 	Text   string   `json:"text"`
@@ -55,20 +55,20 @@ type Judge struct {
 	Tests  []Source `json:"tests"`
 }
 
-// Location é onde a tag de uma regra aparece, relativo à pasta da engine.
+// Location is where the tag of a rule appears, relative to the engine folder.
 type Location struct {
 	File string `json:"file"`
 	Line int    `json:"line"`
 }
 
-// RuleRef é uma regra invariante a submeter à mutação.
+// RuleRef is an invariant rule to submit to mutation.
 type RuleRef struct {
 	ID        string     `json:"id"`
 	Locations []Location `json:"locations"`
 }
 
-// Mutant é o resultado de uma alteração no código: killed (um teste percebeu),
-// survived (nenhum percebeu) ou skipped.
+// Mutant is the result of one code change: killed (a test noticed),
+// survived (none noticed) or skipped.
 type Mutant struct {
 	Rule   string `json:"rule"`
 	ID     string `json:"id"`
@@ -76,33 +76,33 @@ type Mutant struct {
 	Reason string `json:"reason,omitempty"`
 }
 
-// Case é o resultado de um teste.
+// Case is the result of one test.
 type Case struct {
 	ID     string `json:"id"`
 	Status string `json:"status"`
 	Reason string `json:"reason,omitempty"`
 }
 
-// Response é o que o adaptador devolve. Skipped diz por que nada foi executado.
+// Response is what the adapter returns. Skipped says why nothing ran.
 type Response struct {
 	Protocol int      `json:"protocol"`
 	Skipped  string   `json:"skipped,omitempty"`
 	Tests    []Case   `json:"tests"`
 	Mutants  []Mutant `json:"mutants,omitempty"`
 
-	// Resposta de "judge": consistent, inconsistent ou unclear.
+	// Answer to "judge": consistent, inconsistent or unclear.
 	Verdict       string   `json:"verdict,omitempty"`
 	Justification string   `json:"justification,omitempty"`
 	Model         string   `json:"model,omitempty"`
 	Cost          *float64 `json:"cost,omitempty"`
 }
 
-// Run pede os testes ao adaptador em dir.
+// Run asks the adapter in dir for the tests.
 func Run(dir string, command []string, unit string, timeout time.Duration) (Response, error) {
 	return Call(dir, command, Request{Action: "test", Unit: unit}, timeout)
 }
 
-// Call executa o adaptador em dir. Programa ausente não é erro: vira Skipped.
+// Call runs the adapter in dir. A missing program is not an error: it becomes Skipped.
 func Call(dir string, command []string, req Request, timeout time.Duration) (Response, error) {
 	program := command[0]
 	if strings.ContainsAny(program, `/\`) && !filepath.IsAbs(program) {
@@ -128,10 +128,10 @@ func Call(dir string, command []string, req Request, timeout time.Duration) (Res
 	cmd.Dir = dir
 	cmd.Stdin = strings.NewReader(string(request) + "\n")
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	cmd.WaitDelay = time.Second // processos filhos não podem prender a build
+	cmd.WaitDelay = time.Second // child processes cannot hold the build
 	err = cmd.Run()
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return Response{}, fmt.Errorf("tempo esgotado (%s)", timeout)
+		return Response{}, fmt.Errorf("timed out (%s)", timeout)
 	}
 	if err != nil {
 		tail := strings.TrimSpace(stderr.String())
@@ -143,14 +143,14 @@ func Call(dir string, command []string, req Request, timeout time.Duration) (Res
 
 	var response Response
 	if err := json.Unmarshal(stdout.Bytes(), &response); err != nil {
-		return Response{}, fmt.Errorf("resposta não é JSON: %w", err)
+		return Response{}, fmt.Errorf("the response is not JSON: %w", err)
 	}
 	if response.Protocol != Protocol {
-		return Response{}, fmt.Errorf("resposta com protocolo %d, esperado %d", response.Protocol, Protocol)
+		return Response{}, fmt.Errorf("response with protocol %d, expected %d", response.Protocol, Protocol)
 	}
 	for _, c := range response.Tests {
 		if !slices.Contains([]string{Passed, Failed, Skipped}, c.Status) {
-			return Response{}, fmt.Errorf("resposta com situação desconhecida: %q", c.Status)
+			return Response{}, fmt.Errorf("response with unknown status: %q", c.Status)
 		}
 	}
 	slices.SortStableFunc(response.Tests, func(a, b Case) int { return cmp.Compare(a.ID, b.ID) })

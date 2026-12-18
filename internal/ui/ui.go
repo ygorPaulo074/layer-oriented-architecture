@@ -1,5 +1,5 @@
-// Package ui é a página local de configuração. Só grava um blueprint.json que
-// o schema aceita.
+// Package ui is the local configuration page. It only writes a blueprint.json
+// that the schema accepts.
 package ui
 
 import (
@@ -17,15 +17,15 @@ import (
 )
 
 var page = template.Must(template.New("ui").Parse(`<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Configuração</title>
+<html lang="en"><head><meta charset="utf-8"><title>Configuration</title>
 <style>body{font-family:system-ui,sans-serif;max-width:50rem;margin:2rem auto;padding:0 1rem}
-textarea{width:100%;height:30rem;font-family:monospace}.erro{color:#a00;white-space:pre-wrap}</style></head><body>
+textarea{width:100%;height:30rem;font-family:monospace}.error{color:#a00;white-space:pre-wrap}</style></head><body>
 <h1>blueprint.json</h1>
-{{if .Error}}<p class="erro">{{.Error}}</p>{{end}}{{if .Saved}}<p>Salvo.</p>{{end}}
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}{{if .Saved}}<p>Saved.</p>{{end}}
 <form method="post" action="/">
 <input type="hidden" name="token" value="{{.Token}}"><input type="hidden" name="base" value="{{.Base}}">
 <textarea name="content" spellcheck="false">{{.Content}}</textarea>
-<p><button>Validar e salvar</button></p></form></body></html>`))
+<p><button>Validate and save</button></p></form></body></html>`))
 
 type view struct {
 	Token, Base, Content, Error string
@@ -39,8 +39,8 @@ func loopback(host string) bool {
 	return err == nil && (name == "127.0.0.1" || name == "localhost")
 }
 
-// Handler serve a página. O token vem na URL impressa no terminal; o Host
-// conferido impede que outro site alcance o servidor por nome de domínio.
+// Handler serves the page. The token comes in the URL printed on the terminal; the
+// Host check prevents another site from reaching the server through a domain name.
 func Handler(dir, token string, saved func(before, after []byte)) http.Handler {
 	file := filepath.Join(dir, "blueprint.json")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -49,7 +49,7 @@ func Handler(dir, token string, saved func(before, after []byte)) http.Handler {
 		given := r.FormValue("token")
 		if !loopback(r.Host) || (origin != "" && origin != "http://"+r.Host) ||
 			subtle.ConstantTimeCompare([]byte(given), []byte(token)) != 1 {
-			http.Error(w, "acesso negado", http.StatusForbidden)
+			http.Error(w, "access denied", http.StatusForbidden)
 			return
 		}
 		if r.URL.Path != "/" {
@@ -72,7 +72,7 @@ func Handler(dir, token string, saved func(before, after []byte)) http.Handler {
 			}
 			switch {
 			case r.PostFormValue("base") != v.Base:
-				status, v.Error = http.StatusConflict, "o arquivo mudou fora desta página; recarregue antes de salvar"
+				status, v.Error = http.StatusConflict, "the file changed outside this page; reload before saving"
 			case err != nil:
 				status, v.Error = http.StatusUnprocessableEntity, err.Error()
 			default:

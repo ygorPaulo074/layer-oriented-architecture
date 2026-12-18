@@ -15,12 +15,12 @@ import (
 	"arch-lod/internal/schema"
 )
 
-// Scenario é um cenário neutro; o driver de cada engine o executa.
+// Scenario is a neutral scenario; the driver of each engine runs it.
 type Scenario struct {
 	ID     string         `json:"id"`
 	Kind   string         `json:"kind"` // transition | limit | data
 	Covers []string       `json:"covers"`
-	Setup  []string       `json:"setup,omitempty"` // eventos até o estado inicial do cenário
+	Setup  []string       `json:"setup,omitempty"` // events up to the initial state of the scenario
 	Given  string         `json:"given,omitempty"`
 	Event  string         `json:"event,omitempty"`
 	Input  string         `json:"input,omitempty"`
@@ -39,7 +39,7 @@ type scenarioFile struct {
 
 const scenarioDir = "tests/scenarios"
 
-// dataSchema lê data/schema.json da unidade; nil se não houver ou for inválido.
+// dataSchema reads data/schema.json of the unit; nil if absent or invalid.
 func dataSchema(fsys fs.FS, u *repo.Unit) any {
 	data, err := fs.ReadFile(fsys, path.Join(u.Dir, "data/schema.json"))
 	if err != nil {
@@ -69,7 +69,7 @@ func contentHash(scenarios any) (string, error) {
 func derive(fsys fs.FS, u *repo.Unit) []Scenario {
 	out := []Scenario{}
 	if c := u.Catalog; c != nil {
-		// Caminho mais curto, só por transições permitidas, até cada estado.
+		// Shortest path to each state, using only allowed transitions.
 		route := map[string][]string{c.Initial: {}}
 		for queue := []string{c.Initial}; len(queue) > 0; queue = queue[1:] {
 			for _, t := range c.Transitions {
@@ -120,7 +120,7 @@ func asList(v any) []any {
 	return list
 }
 
-// boundaries deriva valores nas bordas de um campo.
+// boundaries derives values at the edges of a field.
 func boundaries(field string, s map[string]any) []Scenario {
 	prefix := "s.data."
 	if field != "" {
@@ -154,7 +154,7 @@ func boundaries(field string, s map[string]any) []Scenario {
 	return out
 }
 
-// Scenarios grava tests/scenarios/generated.json de cada node com fonte.
+// Scenarios writes tests/scenarios/generated.json for each node that has a source.
 func Scenarios(dir string) (Report, error) {
 	result, report, err := load(dir)
 	if err != nil {
@@ -187,7 +187,7 @@ func Scenarios(dir string) (Report, error) {
 	return report, nil
 }
 
-// untouched diz se o arquivo de cenários ainda é o que foi gerado.
+// untouched says whether the scenario file is still what was generated.
 func untouched(old []byte) bool {
 	var f struct {
 		Origin      string `json:"origin"`
@@ -201,7 +201,7 @@ func untouched(old []byte) bool {
 	return err == nil && got == f.ContentHash
 }
 
-// Check confere se todo id de evento tem cenário e se o gerado está em dia.
+// Check verifies that every event id has a scenario and the generated file is current.
 func Check(fsys fs.FS, units []*repo.Unit) diag.List {
 	var found diag.List
 	for _, u := range units {

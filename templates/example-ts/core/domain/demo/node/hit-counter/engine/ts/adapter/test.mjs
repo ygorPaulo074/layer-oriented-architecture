@@ -1,12 +1,12 @@
-// Adaptador para o arch-lod (protocolo 1): roda tests/ com o executor do Node
-// ("test") ou altera o código das regras numa cópia e confere se algum teste
-// percebe ("mutate"). Devolve um único JSON na saída padrão.
+// Adapter for arch-lod (protocol 1): runs tests/ with the Node test runner
+// ("test") or changes the code of the rules in a copy and checks that some test
+// notices ("mutate"). Returns a single JSON on standard output.
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { run } from "node:test";
 
-// Trocas simples; cada uma que casar no trecho de uma regra vira um mutante.
+// Simple swaps; each one that matches inside a rule's section becomes a mutant.
 const mutations = [
   [/return 0;/, "return -1;"],
   [/"INCR"/, '"DECR"'],
@@ -40,7 +40,7 @@ async function runTests(engine) {
   return tests;
 }
 
-// O código original nunca é tocado: cada mutante roda numa cópia do node.
+// The original code is never touched: each mutant runs in a copy of the node.
 async function mutant(file, index, replacement, pattern) {
   const root = mkdtempSync(join(tmpdir(), "arch-lod-mutant-"));
   try {
@@ -54,7 +54,7 @@ async function mutant(file, index, replacement, pattern) {
     const tests = await runTests(engine);
     if (tests.some((t) => t.status === "failed")) return { status: "killed" };
     if (tests.some((t) => t.status === "passed")) return { status: "survived" };
-    return { status: "skipped", reason: tests[0]?.reason ?? "nenhum teste" };
+    return { status: "skipped", reason: tests[0]?.reason ?? "no test" };
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -65,7 +65,7 @@ async function mutate(rules) {
   for (const rule of rules) {
     for (const { file, line } of rule.locations) {
       const lines = readFileSync(file, "utf8").split("\n");
-      // O trecho de uma regra vai da tag até o fim da função seguinte.
+      // The section of a rule goes from the tag to the end of the next function.
       for (let index = line; index < lines.length; index++) {
         for (const [pattern, replacement] of mutations) {
           if (!pattern.test(lines[index])) continue;
@@ -83,12 +83,12 @@ const request = JSON.parse(readFileSync(0, "utf8"));
 const [major, minor] = process.versions.node.split(".").map(Number);
 
 if (major < 22 || (major === 22 && minor < 18)) {
-  answer({ skipped: `Node ${process.versions.node} não executa TypeScript; é preciso 22.18 ou mais novo` });
+  answer({ skipped: `Node ${process.versions.node} does not run TypeScript; 22.18 or newer is required` });
 } else if (request.action === "mutate") {
   answer({ mutants: await mutate(request.rules ?? []) });
 } else if (request.action === "test") {
   const tests = await runTests(process.cwd());
-  answer(tests.length === 0 ? { skipped: "nenhum arquivo de teste" } : { tests });
+  answer(tests.length === 0 ? { skipped: "no test file" } : { tests });
 } else {
-  answer({ skipped: `ação desconhecida: ${request.action}` });
+  answer({ skipped: `unknown action: ${request.action}` });
 }

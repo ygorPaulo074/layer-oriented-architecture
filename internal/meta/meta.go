@@ -1,8 +1,8 @@
-// Package meta concentra o nome e a versão da ferramenta.
+// Package meta holds the name and version of the tool.
 package meta
 
 const (
-	// CommandName é o único lugar em que o nome do comando é definido.
+	// CommandName is the only place where the command name is defined.
 	CommandName = "arch-lod"
 	Version     = "0.1.0"
 )

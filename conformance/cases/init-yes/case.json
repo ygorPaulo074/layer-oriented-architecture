@@ -1,5 +1,5 @@
 {
-  "description": "init --yes em pasta vazia gera um projeto cuja build passa, com \"nada aprovado\" só como aviso.",
+  "description": "init --yes in an empty folder creates a project whose build passes, with \"nothing approved\" only as a warning.",
   "setup": [
     [
       "init",

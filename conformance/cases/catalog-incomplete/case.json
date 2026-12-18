@@ -1,5 +1,5 @@
 {
-  "description": "Catálogo com par estado × evento ausente, estado inalcançável e beco sem saída.",
+  "description": "Catalog with a missing state × event pair, an unreachable state and a dead end.",
   "args": [
     "check",
     "--json"

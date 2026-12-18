@@ -11,7 +11,7 @@ import (
 
 type obj = map[string]any
 
-// project cria uma instância mínima; extra altera o blueprint.
+// project creates a minimal instance; extra changes the blueprint.
 func project(t *testing.T, extra obj, files map[string]any) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -117,7 +117,7 @@ func TestBlockStopsLaterPhases(t *testing.T) {
 	}
 	levels["build"] = obj{"fail_fast": false}
 	if r := Run(project(t, levels, broken())); r.Passed || !strings.Contains(phases(r), "weight=passed") {
-		t.Errorf("sem fail-fast: %s", phases(r))
+		t.Errorf("without fail-fast: %s", phases(r))
 	}
 }
 
@@ -135,7 +135,7 @@ func TestLevelByAreaLastWins(t *testing.T) {
 func TestBrokenBlueprintCannotPass(t *testing.T) {
 	for _, dir := range []string{t.TempDir(), project(t, nil, map[string]any{"blueprint.json": "{"})} {
 		if r := Run(dir); r.Passed {
-			t.Errorf("passou sem blueprint legível: %+v", r)
+			t.Errorf("passed without a readable blueprint: %+v", r)
 		}
 	}
 }
@@ -149,7 +149,7 @@ func TestWeight(t *testing.T) {
 	if !r.Passed || !slices.Equal(codes(r), []string{"weight_fan_in:record", "weight_fan_out:record"}) {
 		t.Fatalf("%v %v", r.Passed, codes(r))
 	}
-	// Acima do limite extremo, declarado pelo dev, reprova.
+	// Above the extreme limit, declared by the developer, rejects.
 	r = Run(project(t, obj{"limits": obj{"fan_in": 1, "extreme": 1}}, files))
 	if r.Passed || !slices.Contains(codes(r), "weight_extreme:block") {
 		t.Fatalf("%v %v", r.Passed, codes(r))
@@ -188,7 +188,7 @@ func TestStateAndLock(t *testing.T) {
 	}
 	for _, u := range r.Units {
 		if u.ID == "node.n" && u.Health != "outdated" {
-			t.Errorf("saúde %+v", u)
+			t.Errorf("health %+v", u)
 		}
 	}
 }

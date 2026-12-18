@@ -1,4 +1,4 @@
-// Package schemas embute os JSON Schemas da especificação no binário.
+// Package schemas embeds the JSON Schemas of the specification in the binary.
 package schemas
 
 import "embed"

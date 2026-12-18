@@ -1,6 +1,6 @@
 #!/bin/sh
-# Compila os binários de uma versão em dist/release/, com SHA256SUMS. Publicar
-# é um passo manual: anexe os arquivos a uma release "v<versão>" no GitHub.
+# Builds the binaries of a version into dist/release/, with SHA256SUMS. Publishing
+# is manual: attach the files to a "v<version>" release on GitHub.
 set -eu
 cd "$(dirname "$0")/.."
 out=dist/release

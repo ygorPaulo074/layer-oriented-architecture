@@ -39,18 +39,18 @@ func TestSchemas(t *testing.T) {
 			t.Fatal(err)
 		}
 		if err := Validate(c.schema, v); (err == nil) != c.valid {
-			t.Errorf("%s %s: válido=%v, erro=%v", c.schema, c.doc, c.valid, err)
+			t.Errorf("%s %s: valid=%v, error=%v", c.schema, c.doc, c.valid, err)
 		}
 	}
 }
 
-// A mensagem não pode depender da máquina nem da pasta de execução.
+// The message cannot depend on the machine or the working folder.
 func TestErrorHasNoLocalPath(t *testing.T) {
 	v, err := Parse([]byte(`{}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if msg := Validate("state", v).Error(); strings.Contains(msg, "file:") {
-		t.Errorf("mensagem com caminho local: %s", msg)
+		t.Errorf("message with a local path: %s", msg)
 	}
 }

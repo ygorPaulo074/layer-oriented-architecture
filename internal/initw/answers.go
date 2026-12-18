@@ -1,4 +1,4 @@
-// Package initw é o assistente de inicialização. Toda pergunta tem um padrão.
+// Package initw is the initialization wizard. Every question has a default.
 package initw
 
 import (
@@ -9,12 +9,14 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"arch-lod/internal/messages"
+	"arch-lod/internal/meta"
 )
 
-// Answers são as respostas do assistente.
+// Answers are the answers of the wizard.
 type Answers struct {
 	Name         string
 	Subjects     []string
@@ -22,14 +24,16 @@ type Answers struct {
 	TrailPath    string
 	AgentID      string
 	AgentAreas   []string
-	RuleSyntax   string // modelo legível, com <id> e <rev>
+	RuleSyntax   string // readable template, with <id> and <rev>
 	Example      bool
-	Semantic     string // método de conexão; vazio = sem IA
-	// SemanticVariable é o nome da variável no método "env".
+	Semantic     string // connection method; empty = no AI
+	// SemanticVariable is the name of the variable in the "env" method.
 	SemanticVariable string
+	ToolVersion      string
+	Versions         []string // published versions, newest first; empty = list unavailable
 }
 
-// Defaults devolve os padrões da seção 15.4 para a pasta dada.
+// Defaults returns the defaults of section 16.4 for the given folder.
 func Defaults(dir string) Answers {
 	name := "project"
 	if abs, err := filepath.Abs(dir); err == nil {
@@ -46,6 +50,7 @@ func Defaults(dir string) Answers {
 		AgentAreas:   []string{"core/**/engine/**", "core/**/tests/manual/**"},
 		RuleSyntax:   "@rule <id>@<rev>",
 		Example:      true,
+		ToolVersion:  meta.Version,
 	}
 }
 
@@ -59,7 +64,7 @@ func split(s string) []string {
 	return out
 }
 
-// ruleRegexp converte o modelo legível na expressão gravada no blueprint.
+// ruleRegexp turns the readable template into the expression stored in the blueprint.
 func ruleRegexp(syntax string) (string, bool) {
 	if strings.Count(syntax, "<id>") != 1 || strings.Count(syntax, "<rev>") != 1 {
 		return "", false
@@ -73,8 +78,8 @@ func ruleRegexp(syntax string) (string, bool) {
 	return strings.Join(words, `\s+`), true
 }
 
-// Ask pergunta ao dev. Enter, ou o fim da entrada, aceita o padrão; uma
-// resposta inválida repete a pergunta.
+// Ask questions the developer. Enter, or the end of input, accepts the default;
+// an invalid answer repeats the question.
 func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 	lines := bufio.NewScanner(in)
 	question := func(key, current string, accept func(string) bool) {
@@ -126,9 +131,9 @@ func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 	}
 	question("ask_example", example, func(s string) bool {
 		switch strings.ToLower(s) {
-		case "s", "sim", "y", "yes":
+		case "y", "yes":
 			a.Example = true
-		case "n", "não", "nao", "no":
+		case "n", "no":
 			a.Example = false
 		default:
 			return false
@@ -139,18 +144,40 @@ func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 	ai := false
 	question("ask_semantic", messages.Format("no"), func(s string) bool {
 		switch strings.ToLower(s) {
-		case "s", "sim", "y", "yes":
+		case "y", "yes":
 			ai = true
-		case "n", "não", "nao", "no":
+		case "n", "no":
 		default:
 			return false
 		}
 		return true
 	})
-	if !ai {
+	// The latest published version comes first and preselected.
+	askVersion := func() Answers {
+		if len(a.Versions) == 0 {
+			fmt.Fprintln(out, messages.Format("init_no_versions", a.ToolVersion))
+			return a
+		}
+		a.ToolVersion = a.Versions[0]
+		for i, v := range a.Versions {
+			fmt.Fprintf(out, "  %d) %s\n", i+1, v)
+		}
+		question("ask_version", a.ToolVersion, func(s string) bool {
+			if n, err := strconv.Atoi(s); err == nil && n >= 1 && n <= len(a.Versions) {
+				s = a.Versions[n-1]
+			}
+			if !slices.Contains(a.Versions, s) {
+				return false
+			}
+			a.ToolVersion = s
+			return true
+		})
 		return a
 	}
-	// Com um cliente detectado, ele vem marcado; sem, a chave em variável.
+	if !ai {
+		return askVersion()
+	}
+	// With a detected client, it is preselected; without one, the key in a variable.
 	methods := []string{"client", "env", "keychain", "local"}
 	a.Semantic = "client"
 	if _, err := exec.LookPath("claude"); err != nil {
@@ -173,7 +200,7 @@ func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 			return true
 		})
 	}
-	return a
+	return askVersion()
 }
 
 var variableName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)

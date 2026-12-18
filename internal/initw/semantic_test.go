@@ -13,11 +13,11 @@ import (
 func TestSemanticQuestionDefaultsToNo(t *testing.T) {
 	a := Ask(strings.NewReader(""), io.Discard, Defaults("x"))
 	if a.Semantic != "" {
-		t.Errorf("padrão %q", a.Semantic)
+		t.Errorf("default %q", a.Semantic)
 	}
-	// Oito perguntas anteriores, "sim" para IA e o método escolhido.
-	a = Ask(strings.NewReader(strings.Repeat("\n", 8)+"s\nenv\nMINHA_CHAVE\n"), io.Discard, Defaults("x"))
-	if a.Semantic != "env" || a.SemanticVariable != "MINHA_CHAVE" {
+	// Eight previous questions, "yes" to AI and the chosen method.
+	a = Ask(strings.NewReader(strings.Repeat("\n", 8)+"y\nenv\nMY_KEY\n"), io.Discard, Defaults("x"))
+	if a.Semantic != "env" || a.SemanticVariable != "MY_KEY" {
 		t.Errorf("%q %q", a.Semantic, a.SemanticVariable)
 	}
 }
@@ -36,7 +36,7 @@ func TestApplyWritesSemanticOnlyWhenChosen(t *testing.T) {
 		}
 		_, err := os.Stat(filepath.Join(dir, "build", "semantic", "client.mjs"))
 		if (err == nil) != adapter {
-			t.Errorf("%q: adaptador %v", method, err)
+			t.Errorf("%q: adapter %v", method, err)
 		}
 	}
 }

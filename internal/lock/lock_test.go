@@ -35,8 +35,8 @@ func read(t *testing.T, dir, name string) string {
 const base = `{"schema_version":1,"id":"node.n","kind":"node","purpose":"n","version":"1.2.3",
   "catalog":{"states":["a"],"initial":"a","events":["x"],"transitions":[{"id":"t.x","from":"a","event":"x","to":"a","allowed":true}]},
   "rules":[
-    {"id":"r.pub","text":"Texto público.","criticality":"business_rule","visibility":"public","reason":"m","events":[],"verification":["scenarios"]},
-    {"id":"r.int","rev":3,"text":"Texto interno.","criticality":"business_rule","visibility":"internal","reason":"m","events":[],"verification":["scenarios"]}]}
+    {"id":"r.pub","text":"Public text.","criticality":"business_rule","visibility":"public","reason":"r","events":[],"verification":["scenarios"]},
+    {"id":"r.int","rev":3,"text":"Internal text.","criticality":"business_rule","visibility":"internal","reason":"r","events":[],"verification":["scenarios"]}]}
 `
 
 func project(t *testing.T) string {
@@ -56,7 +56,7 @@ func change(t *testing.T, dir, old, new string) {
 	t.Helper()
 	text := read(t, dir, node)
 	if !strings.Contains(text, old) {
-		t.Fatalf("sem %q", old)
+		t.Fatalf("missing %q", old)
 	}
 	write(t, dir, node, strings.Replace(text, old, new, 1))
 }
@@ -88,7 +88,7 @@ func TestLockIsDeterministicAndClean(t *testing.T) {
 		t.Fatal(err)
 	}
 	if read(t, dir, "lock.json") != first {
-		t.Error("lock mudou sem mudança nos contratos")
+		t.Error("the lock changed without a contract change")
 	}
 	if got := findings(dir, today); len(got) != 0 {
 		t.Errorf("%v", got)
@@ -97,12 +97,12 @@ func TestLockIsDeterministicAndClean(t *testing.T) {
 
 func TestClassification(t *testing.T) {
 	cases := []struct{ name, old, new, want string }{
-		{"nada", "", "", ""},
-		{"propósito", `"purpose":"n"`, `"purpose":"outro"`, "patch"},
-		{"regra interna", "Texto interno.", "Outro interno.", "patch"},
-		{"regra pública nova", `"rules":[`, `"rules":[{"id":"r.new","text":"Nova.","criticality":"preference","visibility":"public","reason":"m","events":[],"verification":["scenarios"]},`, "minor"},
-		{"texto público", "Texto público.", "Outro texto.", "major"},
-		{"regra pública removida", `"visibility":"public"`, `"visibility":"internal"`, "major"},
+		{"nothing", "", "", ""},
+		{"purpose", `"purpose":"n"`, `"purpose":"other"`, "patch"},
+		{"internal rule", "Internal text.", "Other internal.", "patch"},
+		{"new public rule", `"rules":[`, `"rules":[{"id":"r.new","text":"New.","criticality":"preference","visibility":"public","reason":"r","events":[],"verification":["scenarios"]},`, "minor"},
+		{"public text", "Public text.", "Other text.", "major"},
+		{"public rule removed", `"visibility":"public"`, `"visibility":"internal"`, "major"},
 		{"estado novo", `"states":["a"]`, `"states":["a","b"]`, "major"},
 	}
 	for _, c := range cases {
@@ -111,7 +111,7 @@ func TestClassification(t *testing.T) {
 			change(t, dir, c.old, c.new)
 		}
 		if got := suggestion(t, dir); got != c.want {
-			t.Errorf("%s: %q, esperado %q", c.name, got, c.want)
+			t.Errorf("%s: %q, want %q", c.name, got, c.want)
 		}
 	}
 }
@@ -127,7 +127,7 @@ func TestTolerantConsumerMakesNewStateMinor(t *testing.T) {
 
 func TestStaleRevAndInsufficientVersion(t *testing.T) {
 	dir := project(t)
-	change(t, dir, "Texto público.", "Outro texto.")
+	change(t, dir, "Public text.", "Other text.")
 	want := []string{"rule_rev_stale:node.n", "version_bump_insufficient:node.n"}
 	if got := findings(dir, today); !slices.Equal(got, want) {
 		t.Fatalf("%v", got)
@@ -157,19 +157,19 @@ func TestReviseChangesOnlyTheRev(t *testing.T) {
 	if want := strings.Replace(before, `"id":"r.pub"`, `"id":"r.pub", "rev": 2`, 1); read(t, dir, node) != want {
 		t.Errorf("%s", read(t, dir, node))
 	}
-	if _, err := Revise(dir, "r.nao-existe", nil); err == nil {
-		t.Error("aceitou regra inexistente")
+	if _, err := Revise(dir, "r.missing", nil); err == nil {
+		t.Error("accepted a missing rule")
 	}
 }
 
 func TestEditorialKeepsRevAndDoesNotCascade(t *testing.T) {
 	dir := project(t)
-	change(t, dir, "Texto público.", "Texto público!")
+	change(t, dir, "Public text.", "Public text!")
 	before := read(t, dir, node)
 	if _, err := Revise(dir, "r.pub", &Editorial{}); err == nil {
-		t.Error("editorial sem motivo e aprovador")
+		t.Error("editorial without reason and approver")
 	}
-	if rev, err := Revise(dir, "r.pub", &Editorial{Reason: "pontuação", ApprovedBy: "dev"}); err != nil || rev != 1 {
+	if rev, err := Revise(dir, "r.pub", &Editorial{Reason: "punctuation", ApprovedBy: "dev"}); err != nil || rev != 1 {
 		t.Fatal(rev, err)
 	}
 	if read(t, dir, node) != before {
@@ -190,7 +190,7 @@ func TestCompatWindow(t *testing.T) {
 		t.Errorf("%v", got)
 	}
 	if got := findings(dir, today.AddDate(0, 0, -1)); slices.Contains(got, "compat_expired:node.n") {
-		t.Errorf("o último dia ainda vale: %v", got)
+		t.Errorf("the last day still counts: %v", got)
 	}
 }
 
@@ -198,6 +198,6 @@ func TestBrokenLockIsNotOverwritten(t *testing.T) {
 	dir := project(t)
 	write(t, dir, "lock.json", "meu")
 	if _, err := Generate(dir); err == nil || read(t, dir, "lock.json") != "meu" {
-		t.Error("lock ilegível foi sobrescrito")
+		t.Error("an unreadable lock was overwritten")
 	}
 }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "node.hit-counter",
   "kind": "node",
-  "purpose": "Contar acessos por chave.",
+  "purpose": "Count hits per key.",
   "version": "0.1.0",
   "uses": [
     "external.redis",
@@ -44,10 +44,10 @@
   "rules": [
     {
       "id": "r.non-negative",
-      "text": "O contador nunca é negativo.",
+      "text": "The counter is never negative.",
       "criticality": "invariant",
       "visibility": "public",
-      "reason": "Contagem não admite valor negativo.",
+      "reason": "A count admits no negative value.",
       "events": [
         "t.ghost"
       ],

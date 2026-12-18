@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "node.hit-counter",
   "kind": "node",
-  "purpose": "Contar acessos por chave.",
+  "purpose": "Count hits per key.",
   "version": "0.1.0",
   "catalog": {
     "states": [
@@ -40,10 +40,10 @@
   "rules": [
     {
       "id": "r.hit-counter.non-negative",
-      "text": "O contador nunca é negativo.",
+      "text": "The counter is never negative.",
       "criticality": "invariant",
       "visibility": "public",
-      "reason": "Uma contagem de acessos não admite valor negativo.",
+      "reason": "A hit count admits no negative value.",
       "events": [
         "t.increment",
         "t.reset"
@@ -57,7 +57,7 @@
       "text": "Incrementar soma 1.",
       "criticality": "business_rule",
       "visibility": "public",
-      "reason": "Cada acesso conta uma vez.",
+      "reason": "Each hit counts once.",
       "events": [
         "t.increment"
       ],

@@ -16,7 +16,7 @@ import (
 	"arch-lod/internal/schema"
 )
 
-// RuleSpec são os campos que o dev informa; o id é da ferramenta.
+// RuleSpec are the fields the developer provides; the id belongs to the tool.
 type RuleSpec struct {
 	Text, Criticality, Visibility, Reason string
 }
@@ -27,20 +27,20 @@ func unit(dir, id string) (*repo.Unit, error) {
 			return u, nil
 		}
 	}
-	return nil, fmt.Errorf("unidade %q não existe", id)
+	return nil, fmt.Errorf("unit %q does not exist", id)
 }
 
-// NewRule acrescenta uma regra com um id que nunca foi usado.
+// NewRule appends a rule with an id that was never used.
 func NewRule(dir, unitID string, spec RuleSpec) (string, error) {
 	u, err := unit(dir, unitID)
 	if err != nil {
 		return "", err
 	}
 	if u.Kind == "domain" || u.Kind == "intent" {
-		return "", fmt.Errorf("uma unidade do tipo %q não tem regras", u.Kind)
+		return "", fmt.Errorf("a unit of type %q has no rules", u.Kind)
 	}
 	if spec.Text == "" || spec.Reason == "" || spec.Criticality == "" || spec.Visibility == "" {
-		return "", errors.New("regra exige texto, criticidade, visibilidade e motivo")
+		return "", errors.New("a rule requires text, criticality, visibility and reason")
 	}
 	used := lock.RuleIDs(os.DirFS(dir))
 	for _, other := range repo.Load(os.DirFS(dir)).Units {
@@ -67,7 +67,7 @@ func NewRule(dir, unitID string, spec RuleSpec) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// Só grava se o manifesto continuar válido com a regra nova.
+	// Only write if the manifest stays valid with the new rule.
 	value, err := schema.Parse(updated)
 	if err == nil {
 		err = schema.Validate("manifest", value)
@@ -78,7 +78,7 @@ func NewRule(dir, unitID string, spec RuleSpec) (string, error) {
 	return id, replaceFile(dir, name, updated)
 }
 
-// Approve grava a baseline aprovada. É o único caminho que muda o state.json.
+// Approve records the approved baseline. It is the only path that changes state.json.
 func Approve(dir, unitID, by, reason string) (Decision, error) {
 	var d Decision
 	u, err := unit(dir, unitID)
@@ -86,7 +86,7 @@ func Approve(dir, unitID, by, reason string) (Decision, error) {
 		return d, err
 	}
 	if by == "" || reason == "" {
-		return d, errors.New("aprovação exige quem aprovou e o motivo")
+		return d, errors.New("an approval requires who approved and the reason")
 	}
 	revision, err := lock.Revision(dir, unitID)
 	if err != nil {
@@ -108,7 +108,7 @@ func Approve(dir, unitID, by, reason string) (Decision, error) {
 	return d, replaceFile(dir, path.Join(u.Dir, "state.json"), data)
 }
 
-// Entry é uma entrada do changelog de um agente.
+// Entry is one changelog entry of an agent.
 type Entry struct {
 	SchemaVersion int      `json:"schema_version"`
 	ID            string   `json:"id"`
@@ -125,21 +125,21 @@ type Entry struct {
 
 func agentFile(agent, name string) (string, error) {
 	if !safeName.MatchString(agent) {
-		return "", fmt.Errorf("nome de agente inválido: %q", agent)
+		return "", fmt.Errorf("invalid agent name: %q", agent)
 	}
 	return path.Join("trail/agents", agent, name), nil
 }
 
-// LockHash identifica o lock em vigor.
+// LockHash identifies the lock in force.
 func LockHash(dir string) string {
 	data, err := fs.ReadFile(os.DirFS(dir), "lock.json")
 	if err != nil {
-		return "sem-lock"
+		return "no-lock"
 	}
 	return fmt.Sprintf("sha256:%x", sha256.Sum256(data))
 }
 
-// Changelog acrescenta uma entrada. Id e hash final do lock são do sistema.
+// Changelog appends an entry. The id and the final lock hash come from the system.
 func Changelog(dir string, e Entry) (Entry, error) {
 	name, err := agentFile(e.Agent, "changelog.jsonl")
 	if err != nil {
@@ -152,7 +152,7 @@ func Changelog(dir string, e Entry) (Entry, error) {
 	e.SchemaVersion, e.ID = 1, fmt.Sprintf("c%d", strings.Count(string(old), "\n")+1)
 	e.LockHashEnd = LockHash(dir)
 	if e.LockHashStart == "" {
-		e.LockHashStart = "nao-informado"
+		e.LockHashStart = "not-provided"
 	}
 	if e.TaskOrigin == "" {
 		e.TaskOrigin = "self_declared"
@@ -169,14 +169,14 @@ func Changelog(dir string, e Entry) (Entry, error) {
 	return e, appendFile(dir, name, append(line, '\n'))
 }
 
-// Diary acrescenta texto livre ao diário do agente.
+// Diary appends free text to the diary of the agent.
 func Diary(dir, agent, text string) error {
 	name, err := agentFile(agent, "diary.md")
 	if err != nil {
 		return err
 	}
 	if strings.TrimSpace(text) == "" {
-		return errors.New("diário vazio")
+		return errors.New("empty diary")
 	}
 	return appendFile(dir, name, []byte("## "+time.Now().UTC().Format(time.RFC3339)+"\n\n"+text+"\n\n"))
 }

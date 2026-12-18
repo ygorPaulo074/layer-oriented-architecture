@@ -7,21 +7,21 @@ import { command } from "../../src/redis.ts";
 
 const load = (name: string) =>
   JSON.parse(readFileSync(new URL(`../../../../tests/scenarios/${name}`, import.meta.url), "utf8")).scenarios;
-// Os escritos à mão têm passos com valores; os gerados vêm do catálogo do node.
+// Hand-written ones have steps with values; generated ones come from the node catalog.
 const scenarios = load("manual.json");
 const generated = load("generated.json");
 
-// Sem Redis os testes são ignorados com o motivo, nunca reprovados.
+// Without Redis the tests are skipped with the reason, never failed.
 const skip = await command("PING").then(
   () => false,
-  (error) => `Redis indisponível (${error.code ?? error.message})`,
+  (error) => `Redis unavailable (${error.code ?? error.message})`,
 );
 
 const actions: Record<string, (key: string) => Promise<number>> = { increment, reset };
 
 for (const scenario of scenarios) {
   test(scenario.id, { skip }, async () => {
-    // Chaves próprias de cada execução, apagadas no fim.
+    // Keys of this run only, deleted at the end.
     const keyFor = (key: string) => (key === "" ? "" : `${scenario.id}:${process.pid}:${key}`);
     const used = new Set<string>();
     try {
@@ -42,16 +42,16 @@ for (const scenario of scenarios) {
   });
 }
 
-// Entrada concreta de cada limite do catálogo.
+// Concrete input of each limit of the catalog.
 const limits: Record<string, string> = { "l.empty-key": "" };
 
 for (const scenario of generated) {
-  // Cenários de dados não se aplicam: a engine não grava um valor qualquer.
+  // Data scenarios do not apply: the engine does not store arbitrary values.
   if (scenario.kind === "data") continue;
   test(scenario.id, { skip }, async () => {
     if (scenario.kind === "limit") {
       const input = limits[scenario.covers[0]];
-      assert.notEqual(input, undefined, `falta a entrada do limite ${scenario.covers[0]}`);
+      assert.notEqual(input, undefined, `missing input for limit ${scenario.covers[0]}`);
       await assert.rejects(async () => increment(input), { message: scenario.expect.error });
       return;
     }

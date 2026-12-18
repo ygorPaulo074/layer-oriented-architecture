@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "domain.demo",
   "kind": "domain",
-  "purpose": "Domínio de demonstração. Reescreva ou apague.",
+  "purpose": "Demonstration domain. Rewrite or delete it.",
   "members": [
     "node.hit-counter"
   ]

@@ -1,5 +1,5 @@
-// Package dist cuida da distribuição: wrapper, cópia local (vendor) e troca de
-// versão. Só o wrapper usa a rede.
+// Package dist handles distribution: wrapper, local copy (vendor) and version
+// change. Only the wrapper uses the network.
 package dist
 
 import (
@@ -16,13 +16,13 @@ import (
 	"arch-lod/templates"
 )
 
-// wrapper lista os arquivos do wrapper e suas permissões.
+// wrapper lists the wrapper files and their permissions.
 var wrapper = []struct {
 	name string
 	mode os.FileMode
 }{{meta.CommandName, 0o755}, {meta.CommandName + ".cmd", 0o644}, {meta.CommandName + ".ps1", 0o644}}
 
-// WrapperFiles devolve o conteúdo de cada arquivo do wrapper.
+// WrapperFiles returns the content of each wrapper file.
 func WrapperFiles() (map[string][]byte, error) {
 	out := map[string][]byte{}
 	for _, w := range wrapper {
@@ -35,7 +35,7 @@ func WrapperFiles() (map[string][]byte, error) {
 	return out, nil
 }
 
-// WriteWrapper grava o que faltar, sem sobrescrever.
+// WriteWrapper writes what is missing, without overwriting.
 func WriteWrapper(dir string) error {
 	content, err := WrapperFiles()
 	if err != nil {
@@ -57,8 +57,8 @@ func WriteWrapper(dir string) error {
 	return nil
 }
 
-// Vendor copia a ferramenta em execução para dentro do repositório. Vale só
-// para o sistema e a arquitetura de quem executa.
+// Vendor copies the running tool into the repository. It only serves the system
+// and architecture of whoever runs it.
 func Vendor(dir string) (string, error) {
 	self, err := os.Executable()
 	if err != nil {
@@ -85,20 +85,20 @@ var (
 	pinned = regexp.MustCompile(`("tool_version"\s*:\s*")(\d+\.\d+\.\d+)(")`)
 )
 
-// Change é o resultado de um upgrade.
+// Change is the result of an upgrade.
 type Change struct {
 	From string `json:"from"`
 	To   string `json:"to"`
 }
 
-// Upgrade fixa outra versão no blueprint (a da ferramenta em uso, por padrão).
-// Ainda não há migrações: todos os arquivos estão no schema_version 1.
+// Upgrade pins another version in the blueprint (the running tool's, by default).
+// There are no migrations yet: every file is at schema_version 1.
 func Upgrade(dir, to string) (Change, error) {
 	if to == "" {
 		to = meta.Version
 	}
 	if !semver.MatchString(to) {
-		return Change{}, fmt.Errorf("versão inválida: %q", to)
+		return Change{}, fmt.Errorf("invalid version: %q", to)
 	}
 	file := filepath.Join(dir, "blueprint.json")
 	data, err := os.ReadFile(file)
@@ -107,7 +107,7 @@ func Upgrade(dir, to string) (Change, error) {
 	}
 	match := pinned.FindSubmatchIndex(data)
 	if match == nil {
-		return Change{}, errors.New("blueprint.json sem tool_version")
+		return Change{}, errors.New("blueprint.json without tool_version")
 	}
 	change := Change{From: string(data[match[4]:match[5]]), To: to}
 	updated := append(append(append([]byte{}, data[:match[4]]...), to...), data[match[5]:]...)

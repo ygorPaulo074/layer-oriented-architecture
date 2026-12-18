@@ -1,5 +1,5 @@
-# Roda os testes, a conformidade e o exemplo nos sistemas e arquiteturas
-# suportados.
+# Runs the tests, the conformance suite and the example on the supported systems
+# and architectures.
 name: test
 
 on:
@@ -32,29 +32,37 @@ jobs:
       - run: go env GOOS GOARCH && uname -sm
       - run: go vet ./...
       - run: go test -count=1 ./...
-      - name: Conformidade com o binário compilado
+      - name: Conformance with the compiled binary
         run: |
           go build -o "$RUNNER_TEMP/arch-lod$(go env GOEXE)" ./cmd/arch-lod
           ARCH_LOD_BIN="$RUNNER_TEMP/arch-lod$(go env GOEXE)" go test -count=1 ./internal/cli
-      # O Redis entra só depois: os casos de conformidade contam sem ele.
+      # Redis comes only afterwards: the conformance cases assume it is absent.
       - name: Redis (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y redis-server
           sudo systemctl start redis-server
-      - name: Redis (macOS)
-        if: runner.os == 'macOS'
+      - name: Redis (macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
         run: |
           brew install redis
           brew services start redis
-      - name: Exemplo do zero
+      # Homebrew has no Intel bottles anymore and would build a whole toolchain.
+      - name: Redis (macOS Intel, from source)
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://download.redis.io/redis-stable.tar.gz | tar xz
+          make -C redis-stable -j4 >/dev/null
+          redis-stable/src/redis-server --daemonize yes
+      - name: Example from scratch
         run: |
           tool="$RUNNER_TEMP/arch-lod$(go env GOEXE)"
           "$tool" init "$RUNNER_TEMP/demo" --yes
           "$tool" build "$RUNNER_TEMP/demo" | tee "$RUNNER_TEMP/build.txt"
-          # Onde há Redis, os testes do exemplo têm que passar, não ser ignorados.
+          # Where there is Redis, the example tests must pass, not be skipped.
           if [ "$RUNNER_OS" != Windows ]; then
-            grep -q 'testes de engine.hit-counter.ts: passed' "$RUNNER_TEMP/build.txt"
-            grep -q 'fase mutation: passed' "$RUNNER_TEMP/build.txt"
+            grep -q 'tests of engine.hit-counter.ts: passed' "$RUNNER_TEMP/build.txt"
+            grep -q 'phase mutation: passed' "$RUNNER_TEMP/build.txt"
           fi

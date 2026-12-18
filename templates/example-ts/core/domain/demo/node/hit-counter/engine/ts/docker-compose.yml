@@ -1,4 +1,4 @@
-# Redis apenas para o exemplo: docker compose up -d
+# Redis for the example only: docker compose up -d
 services:
   redis:
     image: redis:7-alpine

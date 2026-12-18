@@ -1,4 +1,4 @@
-// Package detect descobre linguagens e ferramentas de infraestrutura por arquivos-marca.
+// Package detect finds languages and infrastructure tools by marker files.
 package detect
 
 import (
@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// Result lista o que foi encontrado, em ordem.
+// Result lists what was found, in order.
 type Result struct {
 	Languages []string `json:"languages"`
 	IaC       []string `json:"iac"`
@@ -26,8 +26,8 @@ var iacFiles = map[string]string{
 	"playbook.yml": "Ansible", "playbook.yaml": "Ansible",
 }
 
-// Run percorre a árvore. Pastas ilegíveis e de dependências são ignoradas.
-// A detecção do tipo de banco não está implementada (não validada).
+// Run walks the tree. Unreadable and dependency folders are ignored.
+// Database type detection is not implemented (experimental).
 func Run(fsys fs.FS) Result {
 	languages, iac := []string{}, []string{}
 	_ = fs.WalkDir(fsys, ".", func(file string, d fs.DirEntry, err error) error {
@@ -69,7 +69,7 @@ func Run(fsys fs.FS) Result {
 	return Result{Languages: unique(languages), IaC: unique(iac)}
 }
 
-// isKubernetesManifest só olha YAML em pastas com nome convencional.
+// isKubernetesManifest only looks at YAML in conventionally named folders.
 func isKubernetesManifest(fsys fs.FS, file string) bool {
 	if !strings.HasSuffix(file, ".yaml") && !strings.HasSuffix(file, ".yml") {
 		return false

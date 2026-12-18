@@ -1,5 +1,5 @@
-// Package gen gera os artefatos derivados: SPECS.md, DIGEST.md e cenários de
-// teste. Mesma entrada, mesma saída: nada de relógio, aleatoriedade ou rede.
+// Package gen generates the derived artifacts: SPECS.md, DIGEST.md and test
+// scenarios. Same input, same output: no clock, randomness or network.
 package gen
 
 import (
@@ -17,18 +17,18 @@ import (
 	"arch-lod/internal/repo"
 )
 
-// marker abre os documentos gerados; sem ele, o arquivo é do dev.
+// marker opens generated documents; without it, the file belongs to the developer.
 const marker = "<!-- arch-lod:generated"
 
-// Report diz o que o gerador fez.
+// Report says what the generator did.
 type Report struct {
 	Written     []string  `json:"written"`
-	Kept        []string  `json:"kept"` // existiam com edição manual e não foram tocados
+	Kept        []string  `json:"kept"` // existed with manual edits and were not touched
 	Diagnostics diag.List `json:"diagnostics"`
 }
 
-// ErrUnreadable indica que não há instância legível para gerar nada.
-var ErrUnreadable = errors.New("blueprint.json ausente ou ilegível")
+// ErrUnreadable means there is no readable instance to generate anything from.
+var ErrUnreadable = errors.New("blueprint.json missing or unreadable")
 
 func load(dir string) (repo.Result, Report, error) {
 	result := repo.Load(os.DirFS(dir))
@@ -45,8 +45,8 @@ func hash(data []byte) string {
 	return fmt.Sprintf("sha256:%x", sha256.Sum256(data))
 }
 
-// write grava um artefato. Um arquivo existente só é substituído se ours disser
-// que foi gerado e não editado.
+// write stores an artifact. An existing file is only replaced if ours says it
+// was generated and not edited.
 func (r *Report) write(dir, name string, content []byte, ours func([]byte) bool) error {
 	full := filepath.Join(dir, filepath.FromSlash(name))
 	old, err := os.ReadFile(full)
@@ -77,7 +77,7 @@ func document(body string) []byte {
 	return []byte(marker + " " + hash([]byte(body)) + " -->\n" + body)
 }
 
-// oneLine reduz texto de fora a um trecho inofensivo dentro de `código`.
+// oneLine reduces outside text to a harmless excerpt inside `code`.
 func oneLine(s string) string {
 	s = strings.Join(strings.Fields(strings.ReplaceAll(s, "`", "'")), " ")
 	if r := []rune(s); len(r) > 200 {
@@ -86,7 +86,7 @@ func oneLine(s string) string {
 	return s
 }
 
-// canonical serializa com chaves em ordem, para o hash ignorar formatação.
+// canonical serializes with sorted keys, so the hash ignores formatting.
 func canonical(v any) ([]byte, error) {
 	data, err := json.Marshal(v)
 	if err != nil {

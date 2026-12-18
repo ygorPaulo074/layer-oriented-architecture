@@ -1,4 +1,4 @@
-// Package schema lê arquivos JSON e os valida contra os schemas embutidos.
+// Package schema reads JSON files and validates them against the embedded schemas.
 package schema
 
 import (
@@ -12,7 +12,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-// baseURL identifica os schemas; nada é buscado na rede.
+// baseURL identifies the schemas; nothing is fetched from the network.
 const baseURL = "https://arch-lod.invalid/schemas/"
 
 var compiled = compile()
@@ -44,7 +44,7 @@ func compile() map[string]*jsonschema.Schema {
 	return out
 }
 
-// Names devolve os nomes dos schemas disponíveis, em ordem.
+// Names returns the names of the available schemas, sorted.
 func Names() []string {
 	names := make([]string, 0, len(compiled))
 	for n := range compiled {
@@ -54,17 +54,17 @@ func Names() []string {
 	return names
 }
 
-// Clean remove a marca BOM que editores no Windows costumam gravar.
+// Clean removes the BOM that Windows editors often write.
 func Clean(data []byte) []byte {
 	return bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 }
 
-// Parse interpreta o JSON preservando a precisão dos números.
+// Parse decodes the JSON keeping number precision.
 func Parse(data []byte) (any, error) {
 	return jsonschema.UnmarshalJSON(bytes.NewReader(Clean(data)))
 }
 
-// Validate confere um valor já interpretado contra o schema de nome dado.
+// Validate checks an already decoded value against the named schema.
 func Validate(name string, value any) error {
 	s, ok := compiled[name]
 	if !ok {

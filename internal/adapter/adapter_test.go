@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// O próprio binário de teste faz o papel de adaptador, sem depender de linguagem.
+// The test binary itself plays the adapter, with no dependency on a language.
 func TestMain(m *testing.M) {
 	mode := os.Getenv("FAKE_ADAPTER")
 	if mode == "" {
@@ -23,16 +23,16 @@ func TestMain(m *testing.M) {
 	}
 	switch mode {
 	case "ok":
-		fmt.Print(`{"protocol":1,"tests":[{"id":"b","status":"skipped","reason":"sem banco"},{"id":"a","status":"passed"}]}`)
+		fmt.Print(`{"protocol":1,"tests":[{"id":"b","status":"skipped","reason":"no database"},{"id":"a","status":"passed"}]}`)
 	case "garbage":
 		fmt.Print("oi")
 	case "crash":
-		fmt.Fprint(os.Stderr, "explodiu")
+		fmt.Fprint(os.Stderr, "boom")
 		os.Exit(1)
 	case "bad-status":
 		fmt.Print(`{"protocol":1,"tests":[{"id":"a","status":"maybe"}]}`)
 	case "skip-all":
-		fmt.Print(`{"protocol":1,"skipped":"versão antiga","tests":[]}`)
+		fmt.Print(`{"protocol":1,"skipped":"old version","tests":[]}`)
 	case "hang":
 		time.Sleep(time.Minute)
 	}
@@ -51,13 +51,13 @@ func run(t *testing.T, mode string) (Response, error) {
 
 func TestRun(t *testing.T) {
 	got, err := run(t, "ok")
-	if err != nil || len(got.Tests) != 2 || got.Tests[0].ID != "a" || got.Tests[1].Reason != "sem banco" {
+	if err != nil || len(got.Tests) != 2 || got.Tests[0].ID != "a" || got.Tests[1].Reason != "no database" {
 		t.Fatalf("%+v %v", got, err)
 	}
-	if got, err := run(t, "skip-all"); err != nil || got.Skipped != "versão antiga" {
+	if got, err := run(t, "skip-all"); err != nil || got.Skipped != "old version" {
 		t.Fatalf("%+v %v", got, err)
 	}
-	for mode, part := range map[string]string{"garbage": "resposta", "crash": "explodiu", "bad-status": "maybe", "hang": "tempo"} {
+	for mode, part := range map[string]string{"garbage": "response", "crash": "boom", "bad-status": "maybe", "hang": "timed out"} {
 		if _, err := run(t, mode); err == nil || !strings.Contains(err.Error(), part) {
 			t.Errorf("%s: %v", mode, err)
 		}

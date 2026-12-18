@@ -1,4 +1,4 @@
-// Package trace liga regras ao código por tags, sem conhecer a linguagem.
+// Package trace links rules to code through tags, without knowing the language.
 package trace
 
 import (
@@ -10,17 +10,17 @@ import (
 	"strings"
 )
 
-// Weak é a força de uma ligação sem evidência de cobertura. Sem adaptador de
-// linguagem (ainda não existe), toda ligação é fraca: a tag pode estar morta.
+// Weak is the strength of a link without coverage evidence. Without a language
+// adapter (none exists yet), every link is weak: the tag may be dead.
 const Weak = "weak"
 
-// Markers são as expressões do blueprint já compiladas. Header pode ser nil.
+// Markers are the compiled blueprint expressions. Header may be nil.
 type Markers struct {
 	Rule   *regexp.Regexp
 	Header *regexp.Regexp
 }
 
-// Tag é uma marca de regra encontrada num arquivo.
+// Tag is a rule marker found in a file.
 type Tag struct {
 	Rule     string `json:"rule"`
 	Rev      int    `json:"rev"`
@@ -30,17 +30,17 @@ type Tag struct {
 	Strength string `json:"strength,omitempty"`
 }
 
-// Header é a marca de cabeçalho que diz de qual engine é o arquivo.
+// Header is the header marker that says which engine the file belongs to.
 type Header struct {
 	ID   string
 	File string
 	Line int
 }
 
-// Onde há código: o núcleo e os fakes dos externos. Satélites não implementam regras.
+// Where code lives: the core and the fakes of externals. Satellites implement no rules.
 var roots = []string{"core", "periphery/externals"}
 
-// Scan percorre o código em ordem lexical.
+// Scan walks the code in lexical order.
 func Scan(fsys fs.FS, m Markers) ([]Tag, []Header, error) {
 	var tags []Tag
 	var headers []Header
@@ -70,7 +70,7 @@ func Scan(fsys fs.FS, m Markers) ([]Tag, []Header, error) {
 			if err != nil {
 				return err
 			}
-			if bytes.IndexByte(data, 0) >= 0 { // binário
+			if bytes.IndexByte(data, 0) >= 0 { // binary
 				return nil
 			}
 			for i, line := range strings.Split(string(data), "\n") {
@@ -78,7 +78,7 @@ func Scan(fsys fs.FS, m Markers) ([]Tag, []Header, error) {
 				for _, match := range m.Rule.FindAllStringSubmatch(line, -1) {
 					rev, err := strconv.Atoi(match[m.Rule.SubexpIndex("rev")])
 					if err != nil {
-						rev = 0 // nunca coincide com uma regra, então é relatada
+						rev = 0 // never matches a rule, so it gets reported
 					}
 					tags = append(tags, Tag{Rule: match[m.Rule.SubexpIndex("id")], Rev: rev, File: file, Line: i + 1})
 				}

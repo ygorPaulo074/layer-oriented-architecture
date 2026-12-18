@@ -1,5 +1,5 @@
 {
-  "description": "Nível padrão (record): o achado é registrado e a build passa; adaptador ausente é ignorado.",
+  "description": "Default level (record): the finding is recorded and the build passes; a missing adapter is skipped.",
   "args": [
     "build",
     "--json"

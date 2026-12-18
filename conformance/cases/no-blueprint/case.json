@@ -1,5 +1,5 @@
 {
-  "description": "Pasta sem blueprint.json.",
+  "description": "Folder without blueprint.json.",
   "args": [
     "check",
     "--json"

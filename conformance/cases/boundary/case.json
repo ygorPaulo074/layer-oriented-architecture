@@ -1,5 +1,5 @@
 {
-  "description": "Núcleo não pode depender de satélite; satélite sem manifesto é sinalizado.",
+  "description": "The core cannot depend on a satellite; a satellite without a manifest is flagged.",
   "args": [
     "check",
     "--json"

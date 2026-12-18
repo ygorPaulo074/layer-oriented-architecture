@@ -1,26 +1,26 @@
 #!/bin/sh
-# Wrapper do arch-lod: usa a versão fixada em blueprint.json. Procura primeiro a
-# cópia do repositório (vendor), depois o cache, e só então baixa.
+# arch-lod wrapper: uses the version pinned in blueprint.json. Looks first for the
+# repository copy (vendor), then the cache, and only then downloads.
 set -eu
 project=$(cd "$(dirname "$0")" && pwd)
 
-# Só dígitos e pontos: a versão vira parte de um caminho e de um endereço.
+# Digits and dots only: the version becomes part of a path and of a URL.
 version=$(sed -n 's/.*"tool_version"[[:space:]]*:[[:space:]]*"\([0-9]*\.[0-9]*\.[0-9]*\)".*/\1/p' "$project/blueprint.json" | head -n 1)
-[ -n "$version" ] || { echo "arch-lod: tool_version não encontrada em blueprint.json" >&2; exit 1; }
+[ -n "$version" ] || { echo "arch-lod: tool_version not found in blueprint.json" >&2; exit 1; }
 
 case "$(uname -s)" in
   Linux*) os=linux ext= ;;
   Darwin*) os=darwin ext= ;;
   MINGW* | MSYS* | CYGWIN*) os=windows ext=.exe ;;
-  *) echo "arch-lod: sistema não suportado" >&2; exit 1 ;;
+  *) echo "arch-lod: unsupported system" >&2; exit 1 ;;
 esac
 case "$(uname -m)" in
   x86_64 | amd64) arch=amd64 ;;
   aarch64 | arm64) arch=arm64 ;;
-  *) echo "arch-lod: arquitetura não suportada" >&2; exit 1 ;;
+  *) echo "arch-lod: unsupported architecture" >&2; exit 1 ;;
 esac
-# No Windows arm64 o shell pode rodar emulado e responder x86_64; o nome do
-# sistema termina em -ARM64.
+# On Windows arm64 the shell may run emulated and answer x86_64; the system name
+# ends in -ARM64.
 case "$(uname -s)" in *-ARM64) arch=arm64 ;; esac
 asset="arch-lod-$os-$arch$ext"
 
@@ -37,12 +37,12 @@ if [ ! -f "$binary" ]; then
   mkdir -p "$cache"
   tmp=$(mktemp -d "$cache/download.XXXXXX")
   trap 'rm -rf "$tmp"' EXIT
-  echo "arch-lod: baixando a versão $version" >&2
+  echo "arch-lod: downloading version $version" >&2
   fetch "$base/$asset" "$tmp/$asset"
   fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS"
   want=$(awk -v f="$asset" '$2 == f || $2 == "*" f { print $1 }' "$tmp/SHA256SUMS")
   if command -v sha256sum >/dev/null 2>&1; then got=$(sha256sum < "$tmp/$asset"); else got=$(shasum -a 256 < "$tmp/$asset"); fi
-  [ -n "$want" ] && [ "$want" = "${got%% *}" ] || { echo "arch-lod: soma de verificação não confere" >&2; exit 1; }
+  [ -n "$want" ] && [ "$want" = "${got%% *}" ] || { echo "arch-lod: checksum mismatch" >&2; exit 1; }
   chmod +x "$tmp/$asset"
   mv "$tmp/$asset" "$binary"
   rm -rf "$tmp"

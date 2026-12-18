@@ -17,14 +17,14 @@ import (
 	"arch-lod/internal/semantic"
 )
 
-// agentVariable deixa um orquestrador informar a identidade sem passar opção.
+// agentVariable lets an orchestrator state the identity without passing an option.
 const agentVariable = "ARCH_LOD_AGENT"
 
 func (c command) agent() string {
 	return cmp.Or(c.values["--agent"], os.Getenv(agentVariable))
 }
 
-// write grava o mesmo registro em todos os destinos.
+// write stores the same record in every destination.
 func (c command) write(config repo.Config, record logline.Record) (logline.Record, error) {
 	writers, skipped, err := logline.Writers(c.dir, config)
 	for _, kind := range skipped {
@@ -97,14 +97,14 @@ func runSummarize(c command) int {
 	return ExitOK
 }
 
-// recordBuild anota a build na trail. Falhar em anotar não muda o resultado.
+// recordBuild writes the build to the trail. Failing to write does not change the result.
 func (c command) recordBuild(report build.Report) {
 	if _, err := os.Stat(c.dir + "/blueprint.json"); err != nil {
 		return
 	}
 	failures := []map[string]any{}
 	for _, d := range report.Diagnostics {
-		// Assinatura de falha: a mesma falha repetida sinaliza possível travamento.
+		// Failure signature: the same failure repeated flags a possible loop.
 		signature := sha256.Sum256([]byte(d.Phase + "|" + d.Code + "|" + d.Unit + "|" + d.Message))
 		failures = append(failures, map[string]any{
 			"signature": fmt.Sprintf("%x", signature[:8]), "phase": d.Phase, "code": d.Code, "unit": d.Unit, "level": d.Level,
@@ -119,7 +119,7 @@ func (c command) recordBuild(report build.Report) {
 	}
 }
 
-// recordVerdict grava o veredito, com modelo, hash da entrada e justificativa.
+// recordVerdict stores the verdict, with model, input hash and justification.
 func (c command) recordVerdict(v semantic.Verdict) error {
 	raw, err := json.Marshal(v)
 	if err != nil {

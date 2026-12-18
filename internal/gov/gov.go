@@ -1,5 +1,5 @@
-// Package gov cuida da governança: regras novas, propostas, decisões,
-// aprovação, changelog e diário. Histórico só cresce.
+// Package gov handles governance: new rules, proposals, decisions, approval,
+// changelog and diary. History only grows.
 package gov
 
 import (
@@ -24,13 +24,13 @@ const (
 	decisionFile = "governance/decisions/decisions.jsonl"
 )
 
-// File é um arquivo que a proposta quer gravar.
+// File is a file the proposal wants to write.
 type File struct {
 	Path    string `json:"path"`
 	Content string `json:"content"`
 }
 
-// Proposal é uma mudança pedida por um agente.
+// Proposal is a change requested by an agent.
 type Proposal struct {
 	SchemaVersion int    `json:"schema_version"`
 	ID            string `json:"id"`
@@ -42,7 +42,7 @@ type Proposal struct {
 	Files         []File `json:"files,omitempty"`
 }
 
-// Decision é uma linha do histórico de decisões.
+// Decision is one line of the decision history.
 type Decision struct {
 	SchemaVersion int    `json:"schema_version"`
 	ID            string `json:"id"`
@@ -55,7 +55,7 @@ type Decision struct {
 	Corrects      string `json:"corrects,omitempty"`
 }
 
-// encode valida o valor contra o schema antes de gravá-lo.
+// encode validates the value against the schema before writing it.
 func encode(kind string, v any) ([]byte, error) {
 	data, err := json.Marshal(v)
 	if err != nil {
@@ -68,7 +68,7 @@ func encode(kind string, v any) ([]byte, error) {
 	return data, err
 }
 
-// appendFile acrescenta ao final, sem nunca reescrever o que existe.
+// appendFile appends at the end, never rewriting what exists.
 func appendFile(dir, name string, data []byte) error {
 	root, err := os.OpenRoot(dir)
 	if err != nil {
@@ -86,7 +86,7 @@ func appendFile(dir, name string, data []byte) error {
 	return errors.Join(err, f.Close())
 }
 
-// replaceFile grava dentro do projeto; os.Root impede sair dele por atalhos.
+// replaceFile writes inside the project; os.Root prevents leaving it through links.
 func replaceFile(dir, name string, data []byte) error {
 	root, err := os.OpenRoot(dir)
 	if err != nil {
@@ -104,7 +104,7 @@ func indented(v any) ([]byte, error) {
 	return append(data, '\n'), err
 }
 
-// Decisions lê o histórico, na ordem em que foi escrito.
+// Decisions reads the history, in the order it was written.
 func Decisions(fsys fs.FS) []Decision {
 	out := []Decision{}
 	data, err := fs.ReadFile(fsys, decisionFile)
@@ -142,7 +142,7 @@ func proposals(fsys fs.FS) []Proposal {
 	return out
 }
 
-// Open lista as propostas pendentes: a IA mestre a chama ao iniciar o ciclo.
+// Open lists the pending proposals: the master AI calls it when starting a cycle.
 func Open(dir string) []Proposal {
 	out := []Proposal{}
 	for _, p := range proposals(os.DirFS(dir)) {
@@ -155,10 +155,10 @@ func Open(dir string) []Proposal {
 
 var safeName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
-// allowed recusa caminhos fora do projeto e os que guardam histórico.
+// allowed refuses paths outside the project and those that hold history.
 func allowed(dir, name string) error {
 	if !filepath.IsLocal(name) || path.Clean(name) != name || strings.ContainsAny(name, `\:`) {
-		return fmt.Errorf("caminho inválido na proposta: %q", name)
+		return fmt.Errorf("invalid path in the proposal: %q", name)
 	}
 	protected := []string{".git", "trail", "governance/decisions", "governance/proposals"}
 	for _, d := range repo.Load(os.DirFS(dir)).Config.Trail.Destinations {
@@ -170,13 +170,13 @@ func allowed(dir, name string) error {
 	for _, p := range protected {
 		p = strings.ToLower(p)
 		if lower == p || strings.HasPrefix(lower, p+"/") {
-			return fmt.Errorf("propostas não escrevem no histórico: %q", name)
+			return fmt.Errorf("proposals do not write to history: %q", name)
 		}
 	}
 	return nil
 }
 
-// Propose registra uma proposta aberta.
+// Propose records an open proposal.
 func Propose(dir string, p Proposal) (Proposal, error) {
 	for _, f := range p.Files {
 		if err := allowed(dir, f.Path); err != nil {
@@ -204,23 +204,23 @@ func Propose(dir string, p Proposal) (Proposal, error) {
 	return p, replaceFile(dir, path.Join(proposalDir, p.ID+".json"), data)
 }
 
-// Decide aprova ou rejeita. A linha de decisão é gravada primeiro: sem ela
-// nada é aplicado.
+// Decide approves or rejects. The decision line is written first: without it
+// nothing is applied.
 func Decide(dir, id, verdict, by, reason string) (Decision, error) {
 	var d Decision
 	all := proposals(os.DirFS(dir))
 	i := slices.IndexFunc(all, func(p Proposal) bool { return p.ID == id })
 	if i < 0 || !safeName.MatchString(id) {
-		return d, fmt.Errorf("proposta %q não existe", id)
+		return d, fmt.Errorf("proposal %q does not exist", id)
 	}
 	p := all[i]
 	if p.Status != "open" {
-		return d, fmt.Errorf("proposta %s já está %q", id, p.Status)
+		return d, fmt.Errorf("proposal %s is already %q", id, p.Status)
 	}
 	if by == "" || reason == "" {
-		return d, errors.New("decisão exige quem decidiu e o motivo")
+		return d, errors.New("a decision requires who decided and the reason")
 	}
-	// O arquivo pode ter sido editado depois de criado.
+	// The file may have been edited after it was created.
 	for _, f := range p.Files {
 		if err := allowed(dir, f.Path); err != nil {
 			return d, err
@@ -251,10 +251,10 @@ func find(dir, id string) (Decision, error) {
 			return d, nil
 		}
 	}
-	return Decision{}, fmt.Errorf("decisão %q não existe", id)
+	return Decision{}, fmt.Errorf("decision %q does not exist", id)
 }
 
-// Acknowledge marca a decisão como comunicada ou ciente, com uma linha nova.
+// Acknowledge marks the decision as communicated or acknowledged, with a new line.
 func Acknowledge(dir, id, state string) (Decision, error) {
 	d, err := find(dir, id)
 	if err != nil {
@@ -264,25 +264,25 @@ func Acknowledge(dir, id, state string) (Decision, error) {
 	return record(dir, d)
 }
 
-// Revert registra a reversão como decisão nova. Não desfaz arquivos.
+// Revert records the reversal as a new decision. It does not undo files.
 func Revert(dir, id, by, reason string) (Decision, error) {
 	d, err := find(dir, id)
 	if err != nil {
 		return d, err
 	}
 	if by == "" || reason == "" {
-		return d, errors.New("reversão exige quem decidiu e o motivo")
+		return d, errors.New("a reversal requires who decided and the reason")
 	}
 	d.Corrects, d.Decision, d.DecidedBy, d.Reason, d.Communicated = id, "reverted", by, reason, "pending"
 	return record(dir, d)
 }
 
-// Pending devolve as decisões da IA mestre que o dev ainda não viu.
+// Pending returns the decisions of the master AI the developer has not seen.
 func Pending(fsys fs.FS) []Decision {
 	all := Decisions(fsys)
 	out := []Decision{}
 	for _, d := range all {
-		// Linhas de "ciente" repetem a decisão que corrigem; não são decisões novas.
+		// "Acknowledged" lines repeat the decision they correct; they are not new decisions.
 		if d.DecidedBy != "master_ai" || (d.Corrects != "" && d.Decision != "reverted") {
 			continue
 		}
@@ -299,10 +299,10 @@ func Pending(fsys fs.FS) []Decision {
 	return out
 }
 
-// Uncommunicated é Pending sobre a instância em dir.
+// Uncommunicated is Pending over the instance in dir.
 func Uncommunicated(dir string) []Decision { return Pending(os.DirFS(dir)) }
 
-// Check acusa proposta decidida sem linha de decisão.
+// Check flags a decided proposal without a decision line.
 func Check(fsys fs.FS) diag.List {
 	var found diag.List
 	decisions := Decisions(fsys)

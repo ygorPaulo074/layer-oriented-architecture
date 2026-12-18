@@ -1,5 +1,5 @@
 {
-  "description": "Regra pública mudou depois da integração sem subir rev nem versão.",
+  "description": "A public rule changed after integration without raising rev or version.",
   "setup": [
     [
       "lock"

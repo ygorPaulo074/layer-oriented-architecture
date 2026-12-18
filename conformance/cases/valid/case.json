@@ -1,5 +1,5 @@
 {
-  "description": "Repositório válido: sem diagnósticos e com o grafo derivado.",
+  "description": "Valid repository: no diagnostics and the derived graph.",
   "args": [
     "check",
     "--json"

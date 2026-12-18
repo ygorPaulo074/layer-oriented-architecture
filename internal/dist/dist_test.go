@@ -36,15 +36,15 @@ func TestUpgradeChangesOnlyTheVersion(t *testing.T) {
 	if string(got) != strings.Replace(blueprint, "0.0.9", meta.Version, 1) {
 		t.Errorf("%s", got)
 	}
-	// Projetos antigos ganham o wrapper.
+	// Older projects get the wrapper.
 	for _, name := range []string{"arch-lod", "arch-lod.cmd", "arch-lod.ps1"} {
 		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
-			t.Errorf("faltou %s", name)
+			t.Errorf("missing %s", name)
 		}
 	}
 	for _, bad := range []string{"1.2", "1.2.3;rm", "../1.2.3"} {
 		if _, err := Upgrade(dir, bad); err == nil {
-			t.Errorf("aceitou %q", bad)
+			t.Errorf("accepted %q", bad)
 		}
 	}
 }
@@ -56,17 +56,17 @@ func TestVendorCopiesTheRunningTool(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.HasPrefix(name, ".arch-lod/bin/"+meta.Version+"/") {
-		t.Errorf("caminho %q", name)
+		t.Errorf("path %q", name)
 	}
 	self, _ := os.Executable()
 	a, _ := os.ReadFile(self)
 	b, _ := os.ReadFile(filepath.Join(dir, name))
 	if sha256.Sum256(a) != sha256.Sum256(b) {
-		t.Error("cópia diferente")
+		t.Error("the copy differs")
 	}
 }
 
-// release publica localmente um binário de verdade, como faria uma release.
+// release publishes a real binary locally, as a release would.
 func release(t *testing.T, corrupt bool) string {
 	t.Helper()
 	asset := "arch-lod-" + runtime.GOOS + "-" + runtime.GOARCH
@@ -130,17 +130,17 @@ func TestWrapperDownloadsVerifiesAndCaches(t *testing.T) {
 			}
 			out, err := run(base)
 			if corrupt {
-				if err == nil || !strings.Contains(out, "soma") {
-					t.Errorf("%s aceitou soma errada: %v %s", name, err, out)
+				if err == nil || !strings.Contains(out, "checksum") {
+					t.Errorf("%s accepted a wrong checksum: %v %s", name, err, out)
 				}
 				continue
 			}
 			if err != nil || !strings.Contains(out, meta.Version) {
 				t.Fatalf("%s: %v %s", name, err, out)
 			}
-			// Na segunda vez não há rede: vem do cache.
+			// The second time there is no network: it comes from the cache.
 			if out, err := run("http://127.0.0.1:1"); err != nil {
-				t.Errorf("%s sem cache: %v %s", name, err, out)
+				t.Errorf("%s without cache: %v %s", name, err, out)
 			}
 		}
 	}

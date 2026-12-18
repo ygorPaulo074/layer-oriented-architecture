@@ -1,13 +1,13 @@
-# Wrapper do arch-lod para Windows. Mesma ordem do script sh: copia do
-# repositorio (vendor), cache e download. Sem acentos: o PowerShell 5.1 le o
-# arquivo na pagina de codigo do sistema.
+# arch-lod wrapper for Windows. Same order as the sh script: repository copy
+# (vendor), cache and download. ASCII only: PowerShell 5.1 reads the file in the
+# system code page.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $project = $PSScriptRoot
 
 $blueprint = Get-Content -Raw (Join-Path $project 'blueprint.json')
 if ($blueprint -notmatch '"tool_version"\s*:\s*"(\d+\.\d+\.\d+)"') {
-    [Console]::Error.WriteLine('arch-lod: tool_version nao encontrada em blueprint.json')
+    [Console]::Error.WriteLine('arch-lod: tool_version not found in blueprint.json')
     exit 1
 }
 $version = $Matches[1]
@@ -24,7 +24,7 @@ if (-not (Test-Path $binary)) {
         $base = "$base/v$version"
         New-Item -ItemType Directory -Force $cache | Out-Null
         $temp = "$binary.download"
-        [Console]::Error.WriteLine("arch-lod: baixando a versao $version")
+        [Console]::Error.WriteLine("arch-lod: downloading version $version")
         Invoke-WebRequest -UseBasicParsing "$base/$asset" -OutFile $temp
         Invoke-WebRequest -UseBasicParsing "$base/SHA256SUMS" -OutFile "$temp.sums"
         $want = Get-Content "$temp.sums" | Where-Object { ($_ -split '\s+')[1] -in @($asset, "*$asset") } | ForEach-Object { ($_ -split '\s+')[0] }
@@ -32,7 +32,7 @@ if (-not (Test-Path $binary)) {
         Remove-Item "$temp.sums"
         if (-not $want -or $want -ne $got) {
             Remove-Item $temp
-            [Console]::Error.WriteLine('arch-lod: soma de verificacao nao confere')
+            [Console]::Error.WriteLine('arch-lod: checksum mismatch')
             exit 1
         }
         Move-Item -Force $temp $binary

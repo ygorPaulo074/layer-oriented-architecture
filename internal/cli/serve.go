@@ -44,7 +44,7 @@ func runUI(c command) int {
 	return c.govFailed(server.Serve(listener))
 }
 
-// recordConfig anota na trail a mudança do blueprint.
+// recordConfig writes the blueprint change to the trail.
 func (c command) recordConfig(before, after []byte) {
 	_, err := c.write(repo.Load(os.DirFS(c.dir)).Config, logline.Record{
 		Type: "event", Source: meta.CommandName, Env: "local",

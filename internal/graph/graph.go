@@ -1,4 +1,4 @@
-// Package graph monta o grafo de unidades. Ele é sempre derivado, nunca digitado.
+// Package graph builds the unit graph. It is always derived, never typed.
 package graph
 
 import (
@@ -6,27 +6,27 @@ import (
 	"slices"
 )
 
-// Tipos de ligação. Só "uses" é dependência e precisa ser acíclica.
+// Edge types. Only "uses" is a dependency and must be acyclic.
 const (
 	Contains = "contains"
 	Member   = "member"
 	Uses     = "uses"
 )
 
-// Edge é uma ligação entre duas unidades.
+// Edge is a link between two units.
 type Edge struct {
 	From string `json:"from"`
 	To   string `json:"to"`
 	Type string `json:"type"`
 }
 
-// Graph é o grafo em ordem determinística.
+// Graph is the graph in deterministic order.
 type Graph struct {
 	Units []string `json:"units"`
 	Edges []Edge   `json:"edges"`
 }
 
-// New ordena e remove repetições.
+// New sorts and removes repetitions.
 func New(units []string, edges []Edge) Graph {
 	u := append([]string{}, units...)
 	slices.Sort(u)
@@ -37,8 +37,8 @@ func New(units []string, edges []Edge) Graph {
 	return Graph{Units: slices.Compact(u), Edges: slices.Compact(e)}
 }
 
-// Cycles devolve os grupos de nós que se alcançam mutuamente (Tarjan), cada um
-// ordenado, e a lista ordenada pelo primeiro elemento.
+// Cycles returns the groups of nodes that reach each other (Tarjan), each one
+// sorted, and the list sorted by the first element.
 func Cycles(adjacent map[string][]string) [][]string {
 	var (
 		index   = map[string]int{}

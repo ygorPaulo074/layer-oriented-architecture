@@ -8,8 +8,8 @@ import (
 	"arch-lod/internal/repo"
 )
 
-// Writers devolve um gravador por destino do tipo pasta. Banco e coletor ainda
-// não existem e são devolvidos em skipped.
+// Writers returns one writer per folder destination. Database and collector do
+// not exist yet and are returned in skipped.
 func Writers(dir string, config repo.Config) (writers []Writer, skipped []string, err error) {
 	var agents []string
 	for _, a := range config.Agents {
@@ -29,17 +29,17 @@ func Writers(dir string, config repo.Config) (writers []Writer, skipped []string
 	}
 	for _, p := range paths {
 		if !filepath.IsLocal(p) {
-			return nil, skipped, fmt.Errorf("pasta da trail fora do projeto: %q", p)
+			return nil, skipped, fmt.Errorf("trail folder outside the project: %q", p)
 		}
 		writers = append(writers, Writer{Root: filepath.Join(dir, p), Agents: agents})
 	}
 	if len(writers) == 0 {
-		return nil, skipped, fmt.Errorf("nenhum destino implementado: %v", skipped)
+		return nil, skipped, fmt.Errorf("no implemented destination: %v", skipped)
 	}
 	return writers, skipped, nil
 }
 
-// WindowOf lê a janela do blueprint; o padrão é 5 minutos a cada 30 segundos.
+// WindowOf reads the window from the blueprint; the default is 5 minutes every 30 seconds.
 func WindowOf(config repo.Config) Window {
 	w := Window{Size: 5 * time.Minute, Step: 30 * time.Second}
 	if s := config.Trail.WindowSeconds; s > 0 {

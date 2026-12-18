@@ -1,5 +1,5 @@
-// Package semantic é a fase 5: pergunta a uma IA, por um adaptador, se código e
-// testes atendem ao sentido de cada regra. A ferramenta não contém IA.
+// Package semantic is phase 5: it asks an AI, through an adapter, whether code and
+// tests satisfy the meaning of each rule. The tool contains no AI.
 package semantic
 
 import (
@@ -19,12 +19,12 @@ import (
 	"arch-lod/internal/repo"
 )
 
-// Kind identifica os vereditos na trail.
+// Kind identifies the verdicts in the trail.
 const Kind = "semantic_verdict"
 
 const fileLimit = 64 << 10
 
-// Verdict é o veredito de uma regra, como é gravado na trail.
+// Verdict is the verdict of one rule, as stored in the trail.
 type Verdict struct {
 	Rule          string  `json:"rule"`
 	Unit          string  `json:"unit"`
@@ -32,20 +32,20 @@ type Verdict struct {
 	Justification string  `json:"justification"`
 	Model         string  `json:"model"`
 	InputHash     string  `json:"input_hash"`
-	Cost          float64 `json:"cost"` // zero quando o adaptador não informa
-	Size          int     `json:"size"` // bytes enviados
+	Cost          float64 `json:"cost"` // zero when the adapter does not report it
+	Size          int     `json:"size"` // bytes sent
 }
 
-// Recorder grava um veredito. Sem ele, nenhuma IA é chamada.
+// Recorder stores a verdict. Without it, no AI is called.
 type Recorder func(Verdict) error
 
-// Outcome separa o que passa pelos níveis de reação do que é só aviso.
+// Outcome separates what goes through reaction levels from mere warnings.
 type Outcome struct {
 	Findings, Blocking, Warnings diag.List
-	Checked                      int // regras com veredito, novo ou reaproveitado
+	Checked                      int // rules with a verdict, new or reused
 }
 
-// history lê os vereditos já pagos: servem de cache e contam no mês.
+// history reads the verdicts already paid for: they are the cache and count in the month.
 func history(dir string, config repo.Config, now time.Time) (map[string]Verdict, float64) {
 	seen, month := map[string]Verdict{}, 0.0
 	writers, _, err := logline.Writers(dir, config)
@@ -69,7 +69,7 @@ func history(dir string, config repo.Config, now time.Time) (map[string]Verdict,
 	return seen, month
 }
 
-// price é o que a chamada consome do orçamento; sem custo informado, conta 1.
+// price is what the call takes from the budget; without a reported cost, it counts 1.
 func price(cost float64) float64 {
 	if cost > 0 {
 		return cost
@@ -77,7 +77,7 @@ func price(cost float64) float64 {
 	return 1
 }
 
-// inputs junta os arquivos marcados com a regra, dentro do node.
+// inputs gathers the files tagged with the rule, inside the node.
 func inputs(fsys fs.FS, result repo.Result, node *repo.Unit, rule string, excluded func(string) bool) (code, tests []adapter.Source) {
 	seen := map[string]bool{}
 	for _, t := range result.Trace.Tags {
@@ -103,7 +103,7 @@ func inputs(fsys fs.FS, result repo.Result, node *repo.Unit, rule string, exclud
 	return code, tests
 }
 
-// Run verifica as regras no escopo. excluded diz se um caminho ficou de fora.
+// Run verifies the rules in scope. excluded says whether a path was left out.
 func Run(dir string, result repo.Result, timeout time.Duration, excluded func(string) bool, record Recorder) Outcome {
 	var out Outcome
 	config := result.Config.Semantic
@@ -121,7 +121,7 @@ func Run(dir string, result repo.Result, timeout time.Duration, excluded func(st
 	if method != "local" {
 		out.Warnings.Add("semantic_privacy", "", "")
 	}
-	// A chave nunca é impressa nem gravada, mesmo que o adaptador a devolva.
+	// The key is never printed or stored, even if the adapter returns it.
 	clean := func(s string) string {
 		if secret != "" {
 			s = strings.ReplaceAll(s, secret, "***")
@@ -150,7 +150,7 @@ func Run(dir string, result repo.Result, timeout time.Duration, excluded func(st
 			skip := func(reason string) { out.Warnings.Add("semantic_skipped", file, u.ID, r.ID, clean(reason)) }
 			code, tests := inputs(fsys, result, u, r.ID, excluded)
 			if len(code) == 0 {
-				skip("sem código ligado")
+				skip("no linked code")
 				continue
 			}
 			judge := adapter.Judge{Rule: r.ID, Text: r.Text, Reason: r.Reason, Code: code, Tests: tests}
@@ -160,10 +160,10 @@ func Run(dir string, result repo.Result, timeout time.Duration, excluded func(st
 			if !reused {
 				switch {
 				case record == nil:
-					skip("ainda sem veredito; rode build")
+					skip("no verdict yet; run build")
 					continue
 				case len(config.Adapter) == 0:
-					skip("nenhum adaptador em semantic.adapter")
+					skip("no adapter in semantic.adapter")
 					continue
 				case over(config.Budget.PerRun, run) || over(config.Budget.PerMonth, month):
 					skip("budget")

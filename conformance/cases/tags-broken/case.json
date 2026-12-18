@@ -1,5 +1,5 @@
 {
-  "description": "Tag órfã, tag desatualizada, tag adiante da regra e cabeçalho de outra engine.",
+  "description": "Orphan tag, outdated tag, tag ahead of the rule and header of another engine.",
   "args": [
     "check",
     "--json"

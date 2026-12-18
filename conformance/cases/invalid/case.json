@@ -1,5 +1,5 @@
 {
-  "description": "Repositório inválido com erros conhecidos.",
+  "description": "Invalid repository with known errors.",
   "args": [
     "check",
     "--json"

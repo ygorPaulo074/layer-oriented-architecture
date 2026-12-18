@@ -1,7 +1,8 @@
-// Package cli é a casca de linha de comando sobre o núcleo.
+// Package cli is the command-line shell over the core.
 package cli
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -23,7 +24,7 @@ import (
 	"arch-lod/internal/trace"
 )
 
-// Códigos de saída.
+// Exit codes.
 const (
 	ExitOK      = 0
 	ExitInvalid = 1
@@ -32,7 +33,7 @@ const (
 
 type command struct {
 	dir         string
-	id          string // argumento obrigatório: regra, proposta, decisão ou unidade
+	id          string // mandatory argument: rule, proposal, decision or unit
 	values      map[string]string
 	bools       map[string]bool
 	json        bool
@@ -40,13 +41,13 @@ type command struct {
 	out, errOut io.Writer
 }
 
-// entry descreve um comando aceito.
+// entry describes an accepted command.
 type entry struct {
 	run     func(command) int
 	id      bool
-	flags   []string // com valor
-	bools   []string // sem valor
-	creates bool     // pode criar a pasta
+	flags   []string // with a value
+	bools   []string // without a value
+	creates bool     // may create the folder
 }
 
 func table() map[string]entry {
@@ -85,7 +86,7 @@ func table() map[string]entry {
 	}
 }
 
-// Run executa um comando e devolve o código de saída.
+// Run executes a command and returns the exit code.
 func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	usage := func() int {
 		fmt.Fprintln(stderr, messages.Format("cli_usage", meta.CommandName))
@@ -148,7 +149,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	return spec.run(c)
 }
 
-// emit escreve o resultado em JSON ou chama a versão em texto.
+// emit writes the result as JSON or calls the text version.
 func (c command) emit(value any, text func()) {
 	if !c.json {
 		text()
@@ -186,7 +187,7 @@ func runTrace(c command) int {
 	result := repo.Load(os.DirFS(c.dir))
 	links := result.Trace
 	if c.bools["--oft"] {
-		// A saída é só o XML; os problemas vão para a saída de erro.
+		// The output is only the XML; problems go to standard error.
 		for _, d := range result.Diagnostics {
 			fmt.Fprintf(c.errOut, "%s: %s %s\n", d.Path, d.Code, d.Message)
 		}
@@ -298,12 +299,20 @@ func runDetect(c command) int {
 func runInit(c command) int {
 	answers := initw.Defaults(c.dir)
 	_, err := os.Lstat(filepath.Join(c.dir, "blueprint.json"))
-	if exists := err == nil; !c.bools["--yes"] && !exists {
-		prompts := c.out
-		if c.json {
-			prompts = c.errOut
+	if exists := err == nil; !exists {
+		answers.Versions, _ = dist.Published(cmp.Or(os.Getenv("ARCH_LOD_RELEASES_URL"), dist.ReleasesURL))
+		switch {
+		case !c.bools["--yes"]:
+			prompts := c.out
+			if c.json {
+				prompts = c.errOut
+			}
+			answers = initw.Ask(c.in, prompts, answers)
+		case len(answers.Versions) > 0:
+			answers.ToolVersion = answers.Versions[0]
+		default:
+			fmt.Fprintln(c.errOut, messages.Format("init_no_versions", answers.ToolVersion))
 		}
-		answers = initw.Ask(c.in, prompts, answers)
 	}
 	report, err := initw.Apply(c.dir, answers)
 	if err != nil {
@@ -325,7 +334,7 @@ func runInit(c command) int {
 	return ExitOK
 }
 
-// runReport grava o relatório. Ele nunca bloqueia: sai com 0 se foi gravado.
+// runReport writes the report. It never blocks: it exits 0 if the file was written.
 func runReport(c command) int {
 	page, err := report.HTML(c.dir)
 	name := c.values["--out"]

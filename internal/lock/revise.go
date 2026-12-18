@@ -14,7 +14,7 @@ import (
 	"arch-lod/internal/repo"
 )
 
-// span localiza o valor de uma chave (ou item de lista) sem reescrever o resto.
+// span locates the value of a key (or list item) without rewriting the rest.
 type span struct {
 	key        string
 	start, end int
@@ -56,7 +56,7 @@ func find(list []span, key string) (span, bool) {
 	return span{}, false
 }
 
-// bumpRev soma 1 ao "rev" da regra, mudando só esses bytes do manifesto.
+// bumpRev adds 1 to the "rev" of the rule, changing only those bytes of the manifest.
 func bumpRev(data []byte, id string, rev int) ([]byte, error) {
 	top, err := members(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")))
 	if err != nil {
@@ -65,7 +65,7 @@ func bumpRev(data []byte, id string, rev int) ([]byte, error) {
 	offset := len(data) - len(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")))
 	rules, found := find(top, "rules")
 	if !found {
-		return nil, errors.New("manifesto sem regras")
+		return nil, errors.New("manifest without rules")
 	}
 	base := offset + rules.start
 	items, err := members(data[base : offset+rules.end])
@@ -89,11 +89,11 @@ func bumpRev(data []byte, id string, rev int) ([]byte, error) {
 		end := at + idSpan.end
 		return bytes.Join([][]byte{data[:end], []byte(`, "rev": ` + next), data[end:]}, nil), nil
 	}
-	return nil, fmt.Errorf("regra %q não encontrada no manifesto", id)
+	return nil, fmt.Errorf("rule %q not found in the manifest", id)
 }
 
-// Revise marca uma nova revisão da regra e devolve a rev em vigor. Com
-// editorial, a rev não sobe e a correção fica registrada com quem aprovou.
+// Revise marks a new revision of the rule and returns the rev in force. With
+// editorial, the rev does not rise and the correction is recorded with its approver.
 func Revise(dir, id string, editorial *Editorial) (int, error) {
 	result := repo.Load(os.DirFS(dir))
 	for _, u := range result.Units {
@@ -104,7 +104,7 @@ func Revise(dir, id string, editorial *Editorial) (int, error) {
 			rev := max(r.Rev, 1)
 			if editorial != nil {
 				if editorial.Reason == "" || editorial.ApprovedBy == "" {
-					return rev, errors.New("correção editorial exige motivo e quem aprovou")
+					return rev, errors.New("an editorial correction requires a reason and who approved it")
 				}
 				record := *editorial
 				record.SchemaVersion, record.Rule, record.Rev, record.TextHash = 1, id, rev, hash(r.Text)
@@ -122,10 +122,10 @@ func Revise(dir, id string, editorial *Editorial) (int, error) {
 			return rev + 1, os.WriteFile(name, updated, 0o644)
 		}
 	}
-	return 0, fmt.Errorf("regra %q não existe", id)
+	return 0, fmt.Errorf("rule %q does not exist", id)
 }
 
-// InsertRule acrescenta a regra ao manifesto sem reescrever o restante.
+// InsertRule appends the rule to the manifest without rewriting the rest.
 func InsertRule(data, rule []byte) ([]byte, error) {
 	body := bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 	offset := len(data) - len(body)
@@ -134,7 +134,7 @@ func InsertRule(data, rule []byte) ([]byte, error) {
 		return nil, err
 	}
 	if len(top) == 0 {
-		return nil, errors.New("manifesto não é um objeto")
+		return nil, errors.New("the manifest is not an object")
 	}
 	join := func(at int, text string) []byte {
 		return bytes.Join([][]byte{data[:at], []byte(text), data[at:]}, nil)
@@ -151,7 +151,7 @@ func InsertRule(data, rule []byte) ([]byte, error) {
 	return join(offset+top[len(top)-1].end, ",\n  \"rules\": [\n    "+string(rule)+"\n  ]"), nil
 }
 
-// RuleIDs devolve os ids já vistos pelo lock, que não podem ser reusados.
+// RuleIDs returns the ids already seen by the lock, which cannot be reused.
 func RuleIDs(fsys fs.FS) map[string]bool {
 	ids := map[string]bool{}
 	locked, err := readLock(fsys)
@@ -166,7 +166,7 @@ func RuleIDs(fsys fs.FS) map[string]bool {
 	return ids
 }
 
-// Revision é o hash do contrato atual de uma unidade.
+// Revision is the hash of the current contract of a unit.
 func Revision(dir, unit string) (string, error) {
 	fsys := os.DirFS(dir)
 	for _, u := range repo.Load(fsys).Units {
@@ -174,5 +174,5 @@ func Revision(dir, unit string) (string, error) {
 			return hash(surfaceOf(fsys, u)), nil
 		}
 	}
-	return "", fmt.Errorf("unidade %q não existe", unit)
+	return "", fmt.Errorf("unit %q does not exist", unit)
 }

@@ -14,7 +14,7 @@ export async function increment(key: string): Promise<number> {
 }
 
 // @rule r.hit-counter.non-negative@1
-// Zerar apaga a chave: não existe operação que diminua o contador.
+// Resetting deletes the key: there is no operation that decreases the counter.
 export async function reset(key: string): Promise<number> {
   await command("DEL", keyOf(key));
   return 0;

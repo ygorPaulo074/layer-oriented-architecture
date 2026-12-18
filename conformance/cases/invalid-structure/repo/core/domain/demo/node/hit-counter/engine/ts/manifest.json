@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "engine.hit-counter.ts",
   "kind": "engine",
-  "purpose": "Implementação em TypeScript.",
+  "purpose": "TypeScript implementation.",
   "language": "typescript",
   "shipped": false
 }

@@ -44,7 +44,7 @@ func project(t *testing.T) string {
 
 func TestNewRuleAllocatesIds(t *testing.T) {
 	dir := project(t)
-	spec := RuleSpec{Text: "Um \"texto\".", Criticality: "invariant", Visibility: "public", Reason: "m"}
+	spec := RuleSpec{Text: "A \"text\".", Criticality: "invariant", Visibility: "public", Reason: "r"}
 	for _, want := range []string{"r.pay.1", "r.pay.2"} {
 		id, err := NewRule(dir, "node.pay", spec)
 		if err != nil || id != want {
@@ -55,10 +55,10 @@ func TestNewRuleAllocatesIds(t *testing.T) {
 		t.Fatalf("%v\n%s", result.Diagnostics, read(t, dir, node))
 	}
 	if _, err := NewRule(dir, "node.pay", RuleSpec{Text: "x"}); err == nil {
-		t.Error("aceitou regra sem motivo")
+		t.Error("accepted a rule without a reason")
 	}
-	if _, err := NewRule(dir, "node.nada", spec); err == nil {
-		t.Error("aceitou unidade inexistente")
+	if _, err := NewRule(dir, "node.none", spec); err == nil {
+		t.Error("accepted a missing unit")
 	}
 }
 
@@ -75,17 +75,17 @@ func TestApplyRecordsDecision(t *testing.T) {
 	dir := project(t)
 	id := open(t, dir, File{Path: "core/domain/d/nota.txt", Content: "oi\n"})
 	if len(Open(dir)) != 1 {
-		t.Fatal("proposta não listada")
+		t.Fatal("proposal not listed")
 	}
 	if _, err := Decide(dir, id, "approved", "", "ok"); err == nil {
-		t.Fatal("decisão sem autor")
+		t.Fatal("decision without an author")
 	}
 	d, err := Decide(dir, id, "approved", "master_ai", "faz sentido")
 	if err != nil || d.Communicated != "pending" {
 		t.Fatal(d, err)
 	}
 	if read(t, dir, "core/domain/d/nota.txt") != "oi\n" || len(Open(dir)) != 0 {
-		t.Error("não aplicou")
+		t.Error("did not apply")
 	}
 	if _, err := Decide(dir, id, "rejected", "dev", "tarde"); err == nil {
 		t.Error("decidiu duas vezes")
@@ -98,9 +98,9 @@ func TestApplyRecordsDecision(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.HasPrefix(read(t, dir, "governance/decisions/decisions.jsonl"), before) || len(Uncommunicated(dir)) != 0 {
-		t.Error("histórico reescrito ou ainda pendente")
+		t.Error("history rewritten or still pending")
 	}
-	r, err := Revert(dir, d.ID, "dev", "não era isso")
+	r, err := Revert(dir, d.ID, "dev", "that was not it")
 	if err != nil || r.Corrects != d.ID || r.Decision != "reverted" {
 		t.Fatal(r, err)
 	}
@@ -109,7 +109,7 @@ func TestApplyRecordsDecision(t *testing.T) {
 func TestRejectChangesNothingAndUnsafePathsFail(t *testing.T) {
 	dir := project(t)
 	id := open(t, dir, File{Path: "core/a.txt", Content: "x"})
-	if _, err := Decide(dir, id, "rejected", "dev", "não"); err != nil {
+	if _, err := Decide(dir, id, "rejected", "dev", "no"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "core/a.txt")); err == nil {
@@ -117,7 +117,7 @@ func TestRejectChangesNothingAndUnsafePathsFail(t *testing.T) {
 	}
 	for _, path := range []string{"../fora", "trail/x", "governance/decisions/decisions.jsonl", ".git/config", "Trail/x", "governance/./decisions/x"} {
 		if _, err := Propose(dir, Proposal{Author: "bot", Summary: "s", Reason: "r", Files: []File{{Path: path}}}); err == nil {
-			t.Errorf("aceitou caminho %q", path)
+			t.Errorf("aceitou path %q", path)
 		}
 	}
 }
@@ -173,9 +173,9 @@ func TestChangelogAndDiaryOnlyAppend(t *testing.T) {
 		t.Error("changelog reescrito")
 	}
 	if got := read(t, dir, "trail/agents/bot/diary.md"); !strings.HasPrefix(got, diary) || !slices.Contains(strings.Split(got, "\n"), "segundo") {
-		t.Error("diário reescrito")
+		t.Error("diary rewritten")
 	}
 	if _, err := Changelog(dir, Entry{Agent: "../x"}); err == nil {
-		t.Error("agente com nome inseguro")
+		t.Error("agent with an unsafe name")
 	}
 }

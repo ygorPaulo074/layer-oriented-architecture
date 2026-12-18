@@ -10,7 +10,7 @@ import (
 	"arch-lod/internal/trace"
 )
 
-// RuleCoverage diz se uma regra tem alguma ligação com o código.
+// RuleCoverage says whether a rule has any link to code.
 type RuleCoverage struct {
 	ID       string `json:"id"`
 	Rev      int    `json:"rev"`
@@ -18,14 +18,14 @@ type RuleCoverage struct {
 	Coverage string `json:"coverage"` // weak | none
 }
 
-// Trace é a ligação entre regras e código.
+// Trace is the link between rules and code.
 type Trace struct {
 	Tags     []trace.Tag    `json:"tags"`
 	Rules    []RuleCoverage `json:"rules"`
 	Exported []trace.Rule   `json:"-"`
 }
 
-// unitOf devolve a unidade mais próxima que contém o arquivo.
+// unitOf returns the closest unit that contains the file.
 func unitOf(byDir map[string]string, file string) string {
 	for dir := path.Dir(file); dir != "."; dir = path.Dir(dir) {
 		if id, found := byDir[dir]; found {
@@ -42,7 +42,7 @@ func (l *loader) checkTags(bp blueprint) Trace {
 	for id, u := range l.units {
 		byDir[u.Dir] = id
 		for _, r := range u.Rules {
-			// Regra sem "rev" está na primeira.
+			// A rule without "rev" is at the first one.
 			rules[r.ID] = trace.Rule{ID: r.ID, Rev: max(r.Rev, 1), Text: r.Text, Unit: id}
 		}
 	}
@@ -51,7 +51,7 @@ func (l *loader) checkTags(bp blueprint) Trace {
 	}
 	slices.SortFunc(out.Exported, func(a, b trace.Rule) int { return cmp.Compare(a.ID, b.ID) })
 
-	// Marcadores inválidos já foram apontados no blueprint: sem eles não há varredura.
+	// Invalid markers were already flagged in the blueprint: without them there is no scan.
 	var markers trace.Markers
 	compile := func(name string, groups ...string) *regexp.Regexp {
 		re, err := regexp.Compile(bp.Markers[name])
@@ -105,12 +105,12 @@ func (l *loader) checkTags(bp blueprint) Trace {
 	return out
 }
 
-// checkSatellites sinaliza os descobertos por convenção e não declarados.
+// checkSatellites flags those found by convention and not declared.
 func (l *loader) checkSatellites() {
 	const root = "periphery/satellites"
 	entries, err := fs.ReadDir(l.fsys, root)
 	if err != nil {
-		return // sem satélites
+		return // no satellites
 	}
 	for _, e := range entries {
 		dir := path.Join(root, e.Name())

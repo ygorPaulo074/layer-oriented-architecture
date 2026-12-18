@@ -1,5 +1,5 @@
 {
-  "description": "Cenários gerados a partir de um catálogo anterior.",
+  "description": "Scenarios generated from a previous catalog.",
   "args": [
     "build",
     "--json"

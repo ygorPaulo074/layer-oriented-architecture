@@ -1,5 +1,5 @@
 {
-  "description": "`report` grava a página de auditoria e não bloqueia.",
+  "description": "`report` writes the audit page and does not block.",
   "setup": [
     [
       "init",

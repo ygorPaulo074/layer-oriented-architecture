@@ -1,4 +1,4 @@
-// Package repo lê uma instância (pasta com blueprint.json) e valida o que declara.
+// Package repo reads an instance (a folder with blueprint.json) and validates what it declares.
 package repo
 
 import (
@@ -18,7 +18,7 @@ import (
 	"arch-lod/internal/trace"
 )
 
-// Unit é uma unidade declarada por um manifesto.
+// Unit is a unit declared by a manifest.
 type Unit struct {
 	ID      string           `json:"id"`
 	Kind    string           `json:"kind"`
@@ -41,7 +41,7 @@ type Unit struct {
 	ApprovedVersion string `json:"-"`
 }
 
-// Rule é a parte de uma regra usada nas checagens.
+// Rule is the part of a rule used by the checks.
 type Rule struct {
 	ID           string   `json:"id"`
 	Rev          int      `json:"rev"`
@@ -53,7 +53,7 @@ type Rule struct {
 	Verification []string `json:"verification"`
 }
 
-// Levels são os níveis de reação escolhidos pelo dev.
+// Levels are the reaction levels chosen by the developer.
 type Levels struct {
 	Default string `json:"default"`
 	Areas   []struct {
@@ -63,7 +63,7 @@ type Levels struct {
 	} `json:"areas"`
 }
 
-// Semantic configura a verificação por IA (fase 5), desligada por padrão.
+// Semantic configures AI verification (phase 5), off by default.
 type Semantic struct {
 	Enabled    bool     `json:"enabled"`
 	Adapter    []string `json:"adapter"`
@@ -83,7 +83,7 @@ type Semantic struct {
 	} `json:"budget"`
 }
 
-// Config é a parte do blueprint que a build usa.
+// Config is the part of the blueprint the build uses.
 type Config struct {
 	Agents []struct {
 		ID string `json:"id"`
@@ -122,16 +122,16 @@ type blueprint struct {
 	} `json:"deployables"`
 }
 
-// Result é o resultado da leitura.
+// Result is the result of reading.
 type Result struct {
 	Valid       bool        `json:"valid"`
 	Diagnostics diag.List   `json:"diagnostics"`
 	Warnings    diag.List   `json:"warnings"`
 	Graph       graph.Graph `json:"graph"`
-	Approved    int         `json:"-"` // unidades com ciclo de vida "approved"
+	Approved    int         `json:"-"` // units with lifecycle "approved"
 	Trace       Trace       `json:"-"`
 	Config      Config      `json:"-"`
-	Units       []*Unit     `json:"-"` // em ordem de pasta
+	Units       []*Unit     `json:"-"` // in folder order
 }
 
 type loader struct {
@@ -142,7 +142,7 @@ type loader struct {
 	approved int
 }
 
-// Load lê a instância na raiz de fsys. Nada é gravado.
+// Load reads the instance at the root of fsys. Nothing is written.
 func Load(fsys fs.FS) Result {
 	l := &loader{fsys: fsys, diags: diag.List{}, warnings: diag.List{}, units: map[string]*Unit{}}
 	links := Trace{Tags: []trace.Tag{}, Rules: []RuleCoverage{}}
@@ -178,9 +178,9 @@ func Load(fsys fs.FS) Result {
 type readStatus int
 
 const (
-	ok      readStatus = iota // lido (pode haver diagnóstico de schema)
-	missing                   // arquivo não existe
-	broken                    // ilegível ou JSON inválido
+	ok      readStatus = iota // read (there may be a schema diagnostic)
+	missing                   // file does not exist
+	broken                    // unreadable or invalid JSON
 )
 
 func (l *loader) readJSON(file, schemaName, unit string, into any) readStatus {
@@ -206,13 +206,13 @@ func (l *loader) readJSON(file, schemaName, unit string, into any) readStatus {
 		l.diags.Add("schema_invalid", file, unit, err)
 	}
 	if into != nil {
-		// Erros de tipo já foram apontados pelo schema; o que couber é aproveitado.
+		// Type errors were already flagged by the schema; whatever fits is used.
 		_ = json.Unmarshal(schema.Clean(data), into)
 	}
 	return ok
 }
 
-// location diz que tipo de unidade a pasta representa e se o manifesto é obrigatório.
+// location tells which unit type the folder represents and whether the manifest is mandatory.
 func location(dir string) (kind string, required bool) {
 	p := strings.Split(dir, "/")
 	switch {
@@ -232,7 +232,7 @@ func location(dir string) (kind string, required bool) {
 	return "", false
 }
 
-// discover percorre a árvore em ordem lexical, o que torna o resultado determinístico.
+// discover walks the tree in lexical order, which makes the result deterministic.
 func (l *loader) discover(root string) {
 	err := fs.WalkDir(l.fsys, root, func(dir string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -249,7 +249,7 @@ func (l *loader) discover(root string) {
 			return fs.SkipDir
 		}
 		if name := d.Name(); name == "src" || name == "tests" {
-			// Código e testes de uma unidade não contêm outras unidades.
+			// Code and tests of a unit contain no other units.
 			if parent, _ := location(path.Dir(dir)); parent == "node" || parent == "flow" || parent == "engine" {
 				return fs.SkipDir
 			}
@@ -303,7 +303,7 @@ func (l *loader) visit(dir string) {
 	if l.readJSON(stateFile, "state", unit.ID, &state) == ok && state.ID != "" && state.ID != unit.ID {
 		l.diags.Add("state_id_mismatch", stateFile, unit.ID, state.ID, unit.ID)
 	}
-	// Sem state.json, a unidade está em rascunho.
+	// Without state.json, the unit is a draft.
 	unit.Lifecycle = cmp.Or(state.Lifecycle, "draft")
 	if unit.Lifecycle != "approved" {
 		return
@@ -315,7 +315,7 @@ func (l *loader) visit(dir string) {
 	}
 }
 
-// checkLock confere o lock contra os manifestos. A revisão por hash é do M6.
+// checkLock compares the lock with the manifests. Revision by hash lives in package lock.
 func (l *loader) checkLock() {
 	var lock struct {
 		Units map[string]struct {
@@ -351,7 +351,7 @@ func (l *loader) checkBlueprint(bp blueprint) {
 		}
 		for _, g := range groups[name] {
 			if re.SubexpIndex(g) < 0 {
-				l.diags.Add("marker_invalid", file, "", name, "falta o grupo nomeado "+g)
+				l.diags.Add("marker_invalid", file, "", name, "missing named group "+g)
 				break
 			}
 		}
@@ -392,7 +392,7 @@ func (l *loader) checkBlueprint(bp blueprint) {
 	}
 }
 
-// checkUnits confere as referências entre unidades e devolve as ligações do grafo.
+// checkUnits verifies the references between units and returns the graph edges.
 func (l *loader) checkUnits() []graph.Edge {
 	var edges []graph.Edge
 	uses := map[string][]string{}
@@ -409,7 +409,7 @@ func (l *loader) checkUnits() []graph.Edge {
 		u := l.units[id]
 		file := path.Join(u.Dir, "manifest.json")
 
-		// A contenção vem do caminho: o ancestral mais próximo que é unidade.
+		// Containment comes from the path: the closest ancestor that is a unit.
 		for dir := path.Dir(u.Dir); dir != "."; dir = path.Dir(dir) {
 			if parent, found := byDir[dir]; found {
 				edges = append(edges, graph.Edge{From: parent, To: id, Type: graph.Contains})
@@ -466,7 +466,7 @@ func (l *loader) checkUnits() []graph.Edge {
 	return edges
 }
 
-// checkCatalog confere as referências do catálogo e as checagens algorítmicas.
+// checkCatalog verifies the catalog references and runs the algorithmic checks.
 func (l *loader) checkCatalog(u *Unit, file string) map[string]bool {
 	ids := map[string]bool{}
 	c := u.Catalog

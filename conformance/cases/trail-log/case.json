@@ -1,5 +1,5 @@
 {
-  "description": "`log` carimba identidade, classe e horário.",
+  "description": "`log` stamps identity, class and time.",
   "args": [
     "log",
     "--type",

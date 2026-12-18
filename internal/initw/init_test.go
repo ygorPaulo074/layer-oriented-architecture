@@ -17,7 +17,7 @@ import (
 
 func project(t *testing.T) string {
 	t.Helper()
-	dir := filepath.Join(t.TempDir(), "loja")
+	dir := filepath.Join(t.TempDir(), "store")
 	if err := os.Mkdir(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -72,11 +72,11 @@ func TestDefaultsCreateValidProjectWithExample(t *testing.T) {
 	apply(t, dir, initw.Defaults(dir))
 
 	if result := repo.Load(os.DirFS(dir)); !result.Valid {
-		t.Fatalf("projeto inválido: %v", result.Diagnostics)
+		t.Fatalf("invalid project: %v", result.Diagnostics)
 	}
 	b := readBlueprint(t, dir)
-	if b.Name != "loja" || b.ToolVersion != meta.Version {
-		t.Errorf("nome %q, versão %q", b.Name, b.ToolVersion)
+	if b.Name != "store" || b.ToolVersion != meta.Version {
+		t.Errorf("name %q, version %q", b.Name, b.ToolVersion)
 	}
 	if want := `@rule\s+(?<id>[\w.-]+)@(?<rev>\d+)`; b.Markers["rule"] != want {
 		t.Errorf("marcador %q", b.Markers["rule"])
@@ -90,21 +90,21 @@ func TestDefaultsCreateValidProjectWithExample(t *testing.T) {
 		"core/domain/demo/node/hit-counter/engine/ts/src/hit-counter.ts",
 	} {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
-			t.Errorf("faltou %s", f)
+			t.Errorf("missing %s", f)
 		}
 	}
 	ignore := read(t, dir, ".gitignore")
 	for _, line := range []string{"SPECS.md", "DIGEST.md", "dist/", ".cache/"} {
 		if !strings.Contains(ignore, line+"\n") {
-			t.Errorf(".gitignore sem %s", line)
+			t.Errorf(".gitignore without %s", line)
 		}
 	}
 	engine := read(t, dir, "core/domain/demo/node/hit-counter/engine/ts/manifest.json")
 	if !strings.Contains(engine, `"shipped": false`) {
-		t.Error("exemplo precisa ser marcado como não enviado")
+		t.Error("the example must be marked as not shipped")
 	}
 	if _, err := os.Stat(filepath.Join(dir, "lock.json")); err == nil {
-		t.Error("lock.json só nasce na primeira integração")
+		t.Error("lock.json only appears at the first integration")
 	}
 }
 
@@ -118,19 +118,19 @@ func TestRerunChangesNothing(t *testing.T) {
 
 	r := apply(t, dir, initw.Defaults(dir))
 	if !r.AlreadyInitialized || len(r.Created) != 0 {
-		t.Errorf("relatório %+v", r)
+		t.Errorf("report %+v", r)
 	}
 	if read(t, dir, "blueprint.json") != "meu\n" {
 		t.Error("blueprint.json foi sobrescrito")
 	}
 	if _, err := os.Stat(filepath.Join(dir, ".gitignore")); err == nil {
-		t.Error("reexecução criou arquivo")
+		t.Error("running again created a file")
 	}
 }
 
 func TestExistingFilesArePreserved(t *testing.T) {
 	dir := project(t)
-	write(t, dir, ".gitignore", "segredo.env")
+	write(t, dir, ".gitignore", "secret.env")
 	if err := os.MkdirAll(filepath.Join(dir, "core/intent"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -138,9 +138,9 @@ func TestExistingFilesArePreserved(t *testing.T) {
 
 	r := apply(t, dir, initw.Defaults(dir))
 	if read(t, dir, "core/intent/manifest.json") != "meu\n" || !slices.Contains(r.Kept, "core/intent/manifest.json") {
-		t.Error("arquivo existente foi alterado ou não foi relatado")
+		t.Error("an existing file was changed or not reported")
 	}
-	if got := read(t, dir, ".gitignore"); !strings.HasPrefix(got, "segredo.env\n") || !strings.Contains(got, "SPECS.md\n") {
+	if got := read(t, dir, ".gitignore"); !strings.HasPrefix(got, "secret.env\n") || !strings.Contains(got, "SPECS.md\n") {
 		t.Errorf(".gitignore: %q", got)
 	}
 }
@@ -152,31 +152,31 @@ func TestEnterOnEveryQuestionEqualsDefaults(t *testing.T) {
 	g, _ := json.Marshal(got)
 	w, _ := json.Marshal(want)
 	if !bytes.Equal(g, w) {
-		t.Errorf("obtido %s\nesperado %s", g, w)
+		t.Errorf("got %s\nwant %s", g, w)
 	}
 }
 
 func TestCustomAnswers(t *testing.T) {
 	dir := project(t)
-	// nome, assuntos, ambientes, trail, agente, áreas, tags (inválida e depois válida), exemplo
-	in := "acme\nbackend, frontend\nqa, production\nlogs/\nbot\ncore/**\n@r\n// @regra <id>#<rev>\nn\n"
+	// name, subjects, environments, trail, agent, areas, tags (invalid then valid), example
+	in := "acme\nbackend, frontend\nqa, production\nlogs/\nbot\ncore/**\n@r\n// @req <id>#<rev>\nn\n"
 	a := initw.Ask(strings.NewReader(in), io.Discard, initw.Defaults(dir))
 	apply(t, dir, a)
 
 	if result := repo.Load(os.DirFS(dir)); !result.Valid {
-		t.Fatalf("projeto inválido: %v", result.Diagnostics)
+		t.Fatalf("invalid project: %v", result.Diagnostics)
 	}
 	b := readBlueprint(t, dir)
 	if b.Name != "acme" || b.Agents[0].ID != "bot" || !slices.Equal(b.Agents[0].Areas, []string{"core/**"}) {
 		t.Errorf("blueprint %+v", b)
 	}
-	if want := `//\s+@regra\s+(?<id>[\w.-]+)#(?<rev>\d+)`; b.Markers["rule"] != want {
+	if want := `//\s+@req\s+(?<id>[\w.-]+)#(?<rev>\d+)`; b.Markers["rule"] != want {
 		t.Errorf("marcador %q", b.Markers["rule"])
 	}
 	if _, err := os.Stat(filepath.Join(dir, "core/domain/demo")); err == nil {
 		t.Error("exemplo criado mesmo recusado")
 	}
 	if _, err := os.Stat(filepath.Join(dir, "logs")); err != nil {
-		t.Error("pasta da trail não criada")
+		t.Error("trail folder not created")
 	}
 }

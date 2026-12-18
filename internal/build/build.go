@@ -1,5 +1,5 @@
-// Package build verifica a instância em fases e aplica o nível escolhido pelo
-// dev a cada achado. Nada reprova por conta própria: o padrão é registrar.
+// Package build verifies the instance in phases and applies the level chosen by
+// the developer to each finding. Nothing is rejected on its own: the default is to record.
 package build
 
 import (
@@ -20,7 +20,7 @@ import (
 	"arch-lod/internal/semantic"
 )
 
-// Fases, na ordem de execução.
+// Phases, in execution order.
 const (
 	State      = "state"
 	Structural = "structural"
@@ -30,16 +30,16 @@ const (
 	Semantic   = "semantic"
 )
 
-// Situação de uma fase.
+// Status of a phase.
 const (
 	Passed   = "passed"
-	Findings = "findings" // há achados, nenhum bloqueante
+	Findings = "findings" // there are findings, none blocking
 	Failed   = "failed"
 	Skipped  = "skipped"
 	Disabled = "disabled"
 )
 
-// Níveis de reação (seção 5.4).
+// Reaction levels (section 7.4).
 const (
 	Record = "record"
 	Warn   = "warn"
@@ -48,13 +48,13 @@ const (
 
 const defaultTimeout = 120 * time.Second
 
-// Phase é o resultado de uma fase.
+// Phase is the result of a phase.
 type Phase struct {
 	ID     string `json:"id"`
 	Status string `json:"status"`
 }
 
-// Test é o resultado dos testes de uma engine.
+// Test is the result of the tests of an engine.
 type Test struct {
 	Unit   string         `json:"unit"`
 	Status string         `json:"status"`
@@ -62,15 +62,15 @@ type Test struct {
 	Cases  []adapter.Case `json:"cases"`
 }
 
-// Unit é a saúde de uma unidade (seção 4.3).
+// Unit is the health of a unit (section 6.3).
 type Unit struct {
 	ID        string `json:"id"`
 	Lifecycle string `json:"lifecycle"`
 	Health    string `json:"health"` // unverified | verified | outdated | broken
 }
 
-// Report é o relatório da build.
-// A fase 6 (relatório) é o comando report.
+// Report is the build report.
+// Phase 6 (report) is the report command.
 type Report struct {
 	Passed      bool      `json:"passed"`
 	Phases      []Phase   `json:"phases"`
@@ -92,20 +92,20 @@ func phaseOf(d diag.Diagnostic) string {
 	return Structural
 }
 
-// glob converte um padrão com * e ** em expressão regular.
+// glob turns a pattern with * and ** into a regular expression.
 func glob(pattern string) *regexp.Regexp {
 	expr := regexp.QuoteMeta(pattern)
 	expr = strings.NewReplacer(`\*\*/`, `(.*/)?`, `\*\*`, `.*`, `\*`, `[^/]*`, `\?`, `[^/]`).Replace(expr)
 	return regexp.MustCompile("^" + expr + "$")
 }
 
-// levelOf aplica as regras do blueprint; a última que casar vence.
+// levelOf applies the blueprint rules; the last one that matches wins.
 func levelOf(levels repo.Levels, d diag.Diagnostic) string {
 	level := levels.Default
 	if level == "" {
 		level = Record
 	}
-	// O limite extremo foi declarado pelo dev justamente para bloquear.
+	// The developer declared the extreme limit precisely to block.
 	if d.Code == "weight_extreme" {
 		level = Block
 	}
@@ -121,7 +121,7 @@ func levelOf(levels repo.Levels, d diag.Diagnostic) string {
 	return level
 }
 
-// unreadable indica que não há o que verificar, qualquer que seja o nível.
+// unreadable means there is nothing to verify, whatever the level.
 func unreadable(d diag.Diagnostic) bool {
 	return d.Path == "blueprint.json" &&
 		slices.Contains([]string{"blueprint_missing", "json_invalid", "file_unreadable"}, d.Code)
@@ -132,7 +132,7 @@ type builder struct {
 	report Report
 }
 
-// add classifica os achados de uma fase e diz se algum bloqueia.
+// add classifies the findings of a phase and tells whether any blocks.
 func (b *builder) add(phase string, found diag.List) (status string) {
 	status = Passed
 	for _, d := range found {
@@ -152,12 +152,12 @@ func (b *builder) add(phase string, found diag.List) (status string) {
 	return status
 }
 
-// Run verifica a instância em dir. Não grava nada e nunca chama IA: a fase
-// semântica só reaproveita vereditos já registrados.
+// Run verifies the instance in dir. It writes nothing and never calls an AI: the
+// semantic phase only reuses verdicts already recorded.
 func Run(dir string) Report { return RunSemantic(dir, nil) }
 
-// RunSemantic é Run podendo chamar a IA; record grava cada veredito na hora,
-// para que nenhum custo fique sem registro.
+// RunSemantic is Run that may call the AI; record stores each verdict at once,
+// so that no cost goes unrecorded.
 func RunSemantic(dir string, record semantic.Recorder) Report {
 	result := repo.Load(os.DirFS(dir))
 	b := &builder{config: result.Config, report: Report{
@@ -171,7 +171,7 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 		byPhase[p] = append(byPhase[p], d)
 	}
 	byPhase[Weight] = weigh(result)
-	// A janela de compatibilidade é o único ponto que olha o relógio, e só avisa.
+	// The compatibility window is the only place that reads the clock, and it only warns.
 	for _, d := range lock.Check(os.DirFS(dir), result.Units, time.Now()) {
 		if d.Code == "compat_expired" {
 			b.report.Warnings = append(b.report.Warnings, d)
@@ -182,7 +182,7 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 	byPhase[Structural] = append(byPhase[Structural], gen.Check(os.DirFS(dir), result.Units)...)
 
 	byPhase[State] = append(byPhase[State], gov.Check(os.DirFS(dir))...)
-	// Decisões da IA mestre que o dev ainda não viu vêm no topo dos avisos.
+	// Decisions of the master AI not yet seen by the developer head the warnings.
 	unseen := diag.List{}
 	for _, d := range gov.Pending(os.DirFS(dir)) {
 		unseen.Add("decision_uncommunicated", "", "", d.ID, d.Decision, d.Reason)
@@ -198,7 +198,7 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 		switch {
 		case slices.Contains(b.config.Build.DisabledPhases, id) && !slices.ContainsFunc(byPhase[id], unreadable):
 			status = Disabled
-		// Estado e estrutura já foram lidos juntos: esconder um deles não ajudaria.
+		// State and structure were read together: hiding one of them would not help.
 		case failFast && !b.report.Passed && (id == Weight || id == Executable || id == Mutation || id == Semantic):
 			status = Skipped
 		case id == Executable:
@@ -228,8 +228,8 @@ func (b *builder) timeout() time.Duration {
 	return defaultTimeout
 }
 
-// invariants devolve as regras invariantes do node da engine, com as tags que
-// estão no código dela (src/), não nos testes.
+// invariants returns the invariant rules of the engine's node, with the tags
+// found in its code (src/), not in its tests.
 func invariants(result repo.Result, engine *repo.Unit) []adapter.RuleRef {
 	var refs []adapter.RuleRef
 	for _, u := range result.Units {
@@ -253,8 +253,8 @@ func invariants(result repo.Result, engine *repo.Unit) []adapter.RuleRef {
 	return refs
 }
 
-// mutate confere se os testes percebem quando o código de um invariante muda.
-// Só roda onde os testes passaram: sem isso o resultado não diria nada.
+// mutate checks that the tests notice when the code of an invariant changes.
+// It only runs where the tests passed: otherwise the result would say nothing.
 func (b *builder) mutate(dir string, result repo.Result) string {
 	var found diag.List
 	ran := false
@@ -307,7 +307,7 @@ func (b *builder) semantic(dir string, result repo.Result, record semantic.Recor
 	}
 	out := semantic.Run(dir, result, b.timeout(), excluded, record)
 	b.report.Warnings = append(b.report.Warnings, out.Warnings...)
-	// Sem a variável pedida a build falha, qualquer que seja o nível.
+	// Without the required variable the build fails, whatever the level.
 	for _, d := range out.Blocking {
 		d.Phase, d.Level = Semantic, Block
 		b.report.Diagnostics = append(b.report.Diagnostics, d)
@@ -334,7 +334,7 @@ func (b *builder) execute(dir string, result repo.Result) string {
 		test := Test{Unit: u.ID, Status: Skipped, Cases: []adapter.Case{}}
 		file := path.Join(u.Dir, "manifest.json")
 		if len(u.Adapter) == 0 {
-			test.Reason = "engine sem adaptador"
+			test.Reason = "engine without an adapter"
 		} else if response, err := adapter.Run(filepath.Join(dir, filepath.FromSlash(u.Dir)), u.Adapter, u.ID, timeout); err != nil {
 			test.Status, test.Reason = Failed, err.Error()
 			found.Add("adapter_error", file, u.ID, err)
@@ -372,10 +372,10 @@ func skipReason(cases []adapter.Case) string {
 			return c.Reason
 		}
 	}
-	return "nenhum teste executado"
+	return "no test executed"
 }
 
-// weigh sugere dividir unidades grandes demais, conforme os limites declarados.
+// weigh suggests splitting units that are too large, according to the declared limits.
 func weigh(result repo.Result) diag.List {
 	limits := result.Config.Limits
 	var found diag.List
@@ -432,7 +432,7 @@ func health(result repo.Result, report Report) []Unit {
 	for _, t := range report.Tests {
 		verified[t.Unit] = t.Status == Passed && !slices.ContainsFunc(t.Cases, func(c adapter.Case) bool { return c.Status != adapter.Passed })
 	}
-	// Um node é verificado quando tem engines e todas estão verificadas.
+	// A node is verified when it has engines and all of them are verified.
 	engines := map[string][]string{}
 	for _, e := range result.Graph.Edges {
 		if e.Type == "contains" && strings.HasPrefix(e.To, "engine.") {

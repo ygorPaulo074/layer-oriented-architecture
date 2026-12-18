@@ -1,5 +1,5 @@
 {
-  "description": "Tag válida e tag em comentário morto (ligação fraca: sem evidência de cobertura); regra sem tag.",
+  "description": "Valid tag and tag in dead code (weak link: no coverage evidence); rule without a tag.",
   "args": [
     "trace",
     "--json"

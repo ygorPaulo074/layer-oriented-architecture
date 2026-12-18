@@ -1,5 +1,5 @@
-// Package report monta o relatório de auditoria: uma página HTML estática,
-// autocontida e determinística. Nunca bloqueia.
+// Package report builds the audit report: a static, self-contained and
+// deterministic HTML page. It never blocks.
 package report
 
 import (
@@ -29,7 +29,7 @@ type periphery struct{ Name, Detail string }
 type page struct {
 	Build      build.Report
 	Tree       []*node
-	Failed     []string // caminho por camadas até cada contrato que falhou
+	Failed     []string // path through the layers to each failed contract
 	General    []diag.Diagnostic
 	Externals  []periphery
 	Satellites []periphery
@@ -40,7 +40,7 @@ type page struct {
 }
 
 var view = template.Must(template.New("report").Parse(`<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Auditoria</title>
+<html lang="en"><head><meta charset="utf-8"><title>Audit</title>
 <style>
 body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.4}
 ul{list-style:none;padding-left:1.2rem;border-left:1px solid #ccc}
@@ -48,26 +48,26 @@ pre{white-space:pre-wrap;background:#f4f4f4;padding:.6rem}
 .broken,.block,.failed{color:#a00}.outdated,.warn,.findings{color:#850}.verified,.passed{color:#060}
 small{color:#666}
 </style></head><body>
-<h1>Auditoria</h1>
-<p>Build: <strong class="{{if .Build.Passed}}passed{{else}}failed{{end}}">{{if .Build.Passed}}não bloqueada{{else}}bloqueada{{end}}</strong>,
-{{len .Build.Diagnostics}} achado(s).</p>
+<h1>Audit</h1>
+<p>Build: <strong class="{{if .Build.Passed}}passed{{else}}failed{{end}}">{{if .Build.Passed}}not blocked{{else}}blocked{{end}}</strong>,
+{{len .Build.Diagnostics}} finding(s).</p>
 <p>{{range .Build.Phases}}<span class="{{.Status}}">{{.ID}}: {{.Status}}</span> · {{end}}</p>
 {{range .Build.Warnings}}<p class="warn">{{.Path}} {{.Message}}</p>{{end}}
-<h2>Camadas</h2>{{template "tree" .Tree}}
-<h2>Contratos que falharam</h2>{{range .Failed}}<p class="broken">{{.}}</p>{{else}}<p>nenhum</p>{{end}}
-{{if .General}}<h2>Achados fora das unidades</h2>{{range .General}}<p class="{{.Level}}">{{.Path}}: {{.Code}}: {{.Message}}</p>{{end}}{{end}}
-<h2>Externos</h2>{{range .Externals}}<p>{{.Name}}: verificado contra o real: {{.Detail}}</p>{{else}}<p>nenhum</p>{{end}}
-<h2>Satélites</h2>{{range .Satellites}}<p>{{.Name}}: {{.Detail}}</p>{{else}}<p>nenhum</p>{{end}}
-<h2>Propostas pendentes</h2>{{range .Proposals}}<p>{{.ID}} ({{.Author}}): {{.Summary}} <small>{{.Reason}}</small></p>{{else}}<p>nenhuma</p>{{end}}
-<h2>Decisões</h2>{{range .Decisions}}<p>{{.ID}} {{.Decision}} {{.Proposal}} {{.Target}} por {{.DecidedBy}} [{{.Communicated}}]: {{.Reason}}</p>{{else}}<p>nenhuma</p>{{end}}
-<h2>DIGEST</h2>{{if .Digest}}<pre>{{.Digest}}</pre>{{else}}<p>não gerado</p>{{end}}
-<h2>Changelog e diário</h2>{{range .Agents}}<h3>{{.Name}}</h3><pre>{{.Text}}</pre>{{else}}<p>nenhum</p>{{end}}
+<h2>Layers</h2>{{template "tree" .Tree}}
+<h2>Failed contracts</h2>{{range .Failed}}<p class="broken">{{.}}</p>{{else}}<p>none</p>{{end}}
+{{if .General}}<h2>Findings outside units</h2>{{range .General}}<p class="{{.Level}}">{{.Path}}: {{.Code}}: {{.Message}}</p>{{end}}{{end}}
+<h2>Externals</h2>{{range .Externals}}<p>{{.Name}}: verified against the real one: {{.Detail}}</p>{{else}}<p>none</p>{{end}}
+<h2>Satellites</h2>{{range .Satellites}}<p>{{.Name}}: {{.Detail}}</p>{{else}}<p>none</p>{{end}}
+<h2>Pending proposals</h2>{{range .Proposals}}<p>{{.ID}} ({{.Author}}): {{.Summary}} <small>{{.Reason}}</small></p>{{else}}<p>none</p>{{end}}
+<h2>Decisions</h2>{{range .Decisions}}<p>{{.ID}} {{.Decision}} {{.Proposal}} {{.Target}} by {{.DecidedBy}} [{{.Communicated}}]: {{.Reason}}</p>{{else}}<p>none</p>{{end}}
+<h2>DIGEST</h2>{{if .Digest}}<pre>{{.Digest}}</pre>{{else}}<p>not generated</p>{{end}}
+<h2>Changelog and diary</h2>{{range .Agents}}<h3>{{.Name}}</h3><pre>{{.Text}}</pre>{{else}}<p>none</p>{{end}}
 </body></html>
 {{define "tree"}}<ul>{{range .}}<li><span class="{{.Health}}"><strong>{{.ID}}</strong> {{.Version}} · {{.Health}}</span> <small>{{.Lifecycle}}</small><br>{{.Purpose}}
 {{range .Findings}}<br><span class="{{.Level}}">{{.Level}}: {{.Code}}: {{.Message}}</span>{{end}}
 {{if .Children}}{{template "tree" .Children}}{{end}}</li>{{end}}</ul>{{end}}`))
 
-// HTML monta o relatório da instância em dir.
+// HTML builds the report of the instance in dir.
 func HTML(dir string) ([]byte, error) {
 	fsys := os.DirFS(dir)
 	result := repo.Load(fsys)
@@ -99,7 +99,7 @@ func HTML(dir string) ([]byte, error) {
 			nodes[e.From].Children = append(nodes[e.From].Children, nodes[e.To])
 		}
 	}
-	// A descida começa na intenção e segue para os domínios.
+	// The descent starts at the intent and follows to the domains.
 	for _, kind := range []string{"intent", "domain", "node", "flow", "external", "satellite"} {
 		for _, u := range result.Units {
 			if u.Kind == kind && parent[u.ID] == "" {
@@ -122,9 +122,9 @@ func HTML(dir string) ([]byte, error) {
 		if !e.IsDir() {
 			continue
 		}
-		detail := "declarado"
+		detail := "declared"
 		if _, err := fs.Stat(fsys, path.Join("periphery/satellites", e.Name(), "manifest.json")); err != nil {
-			detail = "não auditável: sem manifest.json"
+			detail = "not auditable: no manifest.json"
 		}
 		p.Satellites = append(p.Satellites, periphery{e.Name(), detail})
 	}

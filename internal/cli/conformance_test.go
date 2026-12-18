@@ -18,11 +18,11 @@ import (
 )
 
 type caseFile struct {
-	Setup    [][]string `json:"setup"` // comandos que preparam a pasta
+	Setup    [][]string `json:"setup"` // commands that prepare the folder
 	Args     []string   `json:"args"`
 	ExitCode int        `json:"exit_code"`
-	Files    []string   `json:"files"`    // arquivos que precisam existir depois
-	Volatile bool       `json:"volatile"` // a saída tem identificador e horário
+	Files    []string   `json:"files"`    // files that must exist afterwards
+	Volatile bool       `json:"volatile"` // the output has an id and a time
 }
 
 func exists(path string) bool {
@@ -41,7 +41,7 @@ func readJSON(t *testing.T, file string, into any) {
 	}
 }
 
-// execute roda o caso no próprio processo ou, com ARCH_LOD_BIN, num binário externo.
+// execute runs the case in process or, with ARCH_LOD_BIN, in an external binary.
 func execute(t *testing.T, repo string, args []string) ([]byte, int) {
 	t.Helper()
 	if bin := os.Getenv("ARCH_LOD_BIN"); bin != "" {
@@ -63,8 +63,8 @@ func execute(t *testing.T, repo string, args []string) ([]byte, int) {
 	return stdout.Bytes(), code
 }
 
-// prepare copia o caso para uma pasta nova, para nunca alterar a suíte, e roda
-// os comandos de preparação. "repo" é opcional.
+// prepare copies the case to a new folder, never changing the suite, and runs
+// the setup commands. "repo" is optional.
 func prepare(t *testing.T, dir string, c caseFile) string {
 	t.Helper()
 	work := filepath.Join(t.TempDir(), "repo")
@@ -78,10 +78,10 @@ func prepare(t *testing.T, dir string, c caseFile) string {
 	}
 	for _, args := range c.Setup {
 		if out, code := execute(t, work, args); code != 0 {
-			t.Fatalf("preparação %v saiu com %d\n%s", args, code, out)
+			t.Fatalf("setup %v exited with %d\n%s", args, code, out)
 		}
 	}
-	// "overlay" substitui arquivos depois da preparação: simula uma mudança.
+	// "overlay" replaces files after setup: it simulates a change.
 	if overlay := filepath.Join(dir, "overlay"); exists(overlay) {
 		err := filepath.WalkDir(overlay, func(file string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() {
@@ -105,6 +105,8 @@ func prepare(t *testing.T, dir string, c caseFile) string {
 }
 
 func TestConformance(t *testing.T) {
+	// The suite never uses the network.
+	t.Setenv("ARCH_LOD_RELEASES_URL", "off")
 	root, err := filepath.Abs("../../conformance/cases")
 	if err != nil {
 		t.Fatal(err)
@@ -114,7 +116,7 @@ func TestConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(entries) == 0 {
-		t.Fatal("nenhum caso de conformidade")
+		t.Fatal("no conformance case")
 	}
 	for _, e := range entries {
 		t.Run(e.Name(), func(t *testing.T) {
@@ -127,11 +129,11 @@ func TestConformance(t *testing.T) {
 			work := prepare(t, dir, c)
 			out, code := execute(t, work, c.Args)
 			var got map[string]any
-			// Sem chaves esperadas, só importam a saída e os arquivos.
+			// With no expected keys, only the exit code and files matter.
 			if err := json.Unmarshal(out, &got); err != nil && len(want) > 0 {
-				t.Fatalf("saída não é JSON: %v\n%s", err, out)
+				t.Fatalf("the output is not JSON: %v\n%s", err, out)
 			}
-			// Mensagens são livres; só o que está em expected.json é comparado.
+			// Messages are free; only what is in expected.json is compared.
 			for _, list := range []string{"diagnostics", "warnings"} {
 				items, _ := got[list].([]any)
 				for _, item := range items {
@@ -146,20 +148,20 @@ func TestConformance(t *testing.T) {
 				}
 			}
 			if code != c.ExitCode {
-				t.Errorf("saída %d, esperada %d", code, c.ExitCode)
+				t.Errorf("exit %d, want %d", code, c.ExitCode)
 			}
 
 			for _, f := range c.Files {
 				if !exists(filepath.Join(work, f)) {
-					t.Errorf("faltou o arquivo %s", f)
+					t.Errorf("missing file %s", f)
 				}
 			}
 
-			// Determinismo: outra cópia nova dá a mesma saída e os mesmos arquivos.
+			// Determinism: another fresh copy gives the same output and the same files.
 			twin := prepare(t, dir, c)
 			again, _ := execute(t, twin, c.Args)
 			if !c.Volatile && os.Getenv("ARCH_LOD_BIN") == "" && !bytes.Equal(out, again) {
-				t.Errorf("saída não determinística:\n%s\n%s", out, again)
+				t.Errorf("output is not deterministic:\n%s\n%s", out, again)
 			}
 			for _, f := range c.Files {
 				if f == ".gitignore" {
@@ -168,7 +170,7 @@ func TestConformance(t *testing.T) {
 				first, _ := os.ReadFile(filepath.Join(work, f))
 				second, _ := os.ReadFile(filepath.Join(twin, f))
 				if !bytes.Equal(first, second) {
-					t.Errorf("arquivo não determinístico: %s", f)
+					t.Errorf("file is not deterministic: %s", f)
 				}
 			}
 		})

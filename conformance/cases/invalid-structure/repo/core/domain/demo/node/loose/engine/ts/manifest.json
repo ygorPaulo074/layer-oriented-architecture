@@ -2,6 +2,6 @@
   "schema_version": 1,
   "id": "engine.loose.ts",
   "kind": "engine",
-  "purpose": "Node sem manifesto.",
+  "purpose": "Node without a manifest.",
   "language": "typescript"
 }

@@ -1,5 +1,5 @@
-// Package mcp expõe os comandos como ferramentas MCP (JSON-RPC por linha, na
-// entrada e saída padrão). Não tem regra própria: só chama a linha de comando.
+// Package mcp exposes the commands as MCP tools (one JSON-RPC message per line,
+// on standard input and output). It has no rules of its own: it only calls the CLI.
 package mcp
 
 import (
@@ -14,14 +14,14 @@ import (
 	"arch-lod/internal/meta"
 )
 
-// Runner é a linha de comando (cli.Run).
+// Runner is the command line (cli.Run).
 type Runner func(args []string, stdin io.Reader, stdout, stderr io.Writer) int
 
-// tools são os comandos oferecidos. init, approve, lock, vendor, upgrade e ui
-// ficam com o dev e a integração.
+// tools are the commands offered. init, approve, lock, vendor, upgrade and ui
+// stay with the developer and the integration.
 var tools = []struct {
 	name string
-	id   bool // o primeiro argumento é o id, e vem antes da pasta
+	id   bool // the first argument is the id, and comes before the folder
 }{
 	{"check", false}, {"build", false}, {"detect", false}, {"trace", false}, {"specs", false},
 	{"digest", false}, {"test_generate", false}, {"report", false}, {"classify", false},
@@ -74,7 +74,7 @@ func call(m message, dir string, run Runner) object {
 		return failure(-32602, messages.Format("mcp_unknown"))
 	}
 	args := m.Params.Arguments.Args
-	// --out gravaria em qualquer lugar do disco.
+	// --out would write anywhere on disk.
 	if slices.Contains(args, "--out") || (tools[i].id && len(args) == 0) {
 		return text(messages.Format("mcp_refused"), true)
 	}
@@ -88,7 +88,7 @@ func call(m message, dir string, run Runner) object {
 	return text(strings.TrimSpace(out.String()+errOut.String()), code != 0)
 }
 
-// Serve atende até o fim da entrada.
+// Serve answers until the end of input.
 func Serve(in io.Reader, out io.Writer, dir string, run Runner) error {
 	lines := bufio.NewScanner(in)
 	lines.Buffer(nil, 4<<20)
@@ -103,7 +103,7 @@ func Serve(in io.Reader, out io.Writer, dir string, run Runner) error {
 		case err != nil:
 			m.ID, reply = json.RawMessage("null"), failure(-32700, err.Error())
 		case m.ID == nil:
-			continue // notificação
+			continue // notification
 		case m.Method == "initialize":
 			reply = object{"result": object{"protocolVersion": m.Params.ProtocolVersion,
 				"capabilities": object{"tools": object{}}, "serverInfo": object{"name": meta.CommandName, "version": meta.Version}}}

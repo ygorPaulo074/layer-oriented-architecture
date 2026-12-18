@@ -2,6 +2,6 @@
   "schema_version": 1,
   "id": "external.redis",
   "kind": "external",
-  "purpose": "Armazenamento chave-valor.",
+  "purpose": "Key-value storage.",
   "verified_against_real": "never"
 }

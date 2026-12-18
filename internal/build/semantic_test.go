@@ -16,12 +16,12 @@ func semanticProject(t *testing.T, extra obj) string {
 		t.Fatal(err)
 	}
 	rule := func(id, criticality string) obj {
-		return obj{"id": id, "text": "texto " + id, "criticality": criticality, "visibility": "public", "reason": "motivo", "events": []string{}, "verification": []string{"property"}}
+		return obj{"id": id, "text": "text " + id, "criticality": criticality, "visibility": "public", "reason": "reason", "events": []string{}, "verification": []string{"property"}}
 	}
 	files := tree(obj{"adapter": []string{self}})
 	files[node+"/manifest.json"] = manifest("node.n", "node", obj{"version": "1.0.0", "rules": []obj{rule("r.inv", "invariant"), rule("r.biz", "business_rule")}})
-	files[node+"/engine/e/src/a"] = "@rule r.inv@1\n@rule r.biz@1\ncodigo\n"
-	files[node+"/engine/e/tests/t"] = "@rule r.inv@1\nteste\n"
+	files[node+"/engine/e/src/a"] = "@rule r.inv@1\n@rule r.biz@1\ncode\n"
+	files[node+"/engine/e/tests/t"] = "@rule r.inv@1\ncheck\n"
 	config := obj{"enabled": true, "adapter": []string{self}}
 	for k, v := range extra {
 		config[k] = v
@@ -29,7 +29,7 @@ func semanticProject(t *testing.T, extra obj) string {
 	return project(t, obj{"semantic": config, "build": obj{"disabled_phases": []string{"mutation"}}}, files)
 }
 
-// judge roda a fase com um gravador que guarda os vereditos na trail de teste.
+// judge runs the phase with a recorder that keeps the verdicts.
 func judge(t *testing.T, dir string) (Report, []semantic.Verdict) {
 	t.Helper()
 	var calls []semantic.Verdict
@@ -49,7 +49,7 @@ func TestSemanticVerdicts(t *testing.T) {
 		"consistent":   {"passed", nil, ""},
 		"inconsistent": {"findings", []string{"semantic_inconsistent:record"}, ""},
 		"unclear":      {"passed", nil, "semantic_unclear"},
-		"talvez":       {"skipped", nil, "semantic_skipped"},
+		"maybe":        {"skipped", nil, "semantic_skipped"},
 	} {
 		t.Setenv("FAKE_JUDGE", verdict)
 		r, calls := judge(t, semanticProject(t, nil))
@@ -61,10 +61,10 @@ func TestSemanticVerdicts(t *testing.T) {
 			t.Errorf("%s: %v %s", verdict, codes(r), phases(r))
 		}
 		if !slices.Contains(warnings, "semantic_privacy") || (want.warning != "" && !slices.Contains(warnings, want.warning)) {
-			t.Errorf("%s: avisos %v", verdict, warnings)
+			t.Errorf("%s: warnings %v", verdict, warnings)
 		}
-		// Por padrão só invariantes; o adaptador confere o pedido.
-		if verdict != "talvez" && (len(calls) != 1 || calls[0].Rule != "r.inv" || calls[0].InputHash == "" || calls[0].Model != "falso") {
+		// By default only invariants; the adapter checks the request.
+		if verdict != "maybe" && (len(calls) != 1 || calls[0].Rule != "r.inv" || calls[0].InputHash == "" || calls[0].Model != "fake") {
 			t.Errorf("%s: %+v", verdict, calls)
 		}
 	}
@@ -74,11 +74,11 @@ func TestSemanticIsOptionalAndNeverCallsWithoutARecorder(t *testing.T) {
 	t.Setenv("FAKE_JUDGE", "inconsistent")
 	off := Run(semanticProject(t, obj{"enabled": false}))
 	if strings.Contains(phases(off), "semantic") {
-		t.Errorf("desligada: %s", phases(off))
+		t.Errorf("off: %s", phases(off))
 	}
 	r := Run(semanticProject(t, nil))
 	if len(codes(r)) != 0 || !strings.Contains(phases(r), "semantic=skipped") {
-		t.Errorf("sem gravador: %v %s", codes(r), phases(r))
+		t.Errorf("without a recorder: %v %s", codes(r), phases(r))
 	}
 }
 
@@ -88,31 +88,31 @@ func TestSemanticScopeBudgetAndVariable(t *testing.T) {
 		extra obj
 		calls int
 	}{
-		"duas criticidades": {obj{"scope": obj{"criticality": []string{"invariant", "business_rule"}}}, 2},
-		"área excluída":     {obj{"scope": obj{"exclude": []string{"core/domain/**"}}}, 0},
-		"orçamento":         {obj{"scope": obj{"criticality": []string{"invariant", "business_rule"}}, "budget": obj{"per_run": 1}}, 1},
+		"two criticalities": {obj{"scope": obj{"criticality": []string{"invariant", "business_rule"}}}, 2},
+		"excluded area":     {obj{"scope": obj{"exclude": []string{"core/domain/**"}}}, 0},
+		"budget":            {obj{"scope": obj{"criticality": []string{"invariant", "business_rule"}}, "budget": obj{"per_run": 1}}, 1},
 	} {
 		_, calls := judge(t, semanticProject(t, tc.extra))
 		if len(calls) != tc.calls {
-			t.Errorf("%s: %d chamadas", name, len(calls))
+			t.Errorf("%s: %d calls", name, len(calls))
 		}
 	}
-	r, calls := judge(t, semanticProject(t, obj{"connection": obj{"method": "env", "variable": "ARCH_LOD_SEM_CHAVE"}}))
+	r, calls := judge(t, semanticProject(t, obj{"connection": obj{"method": "env", "variable": "ARCH_LOD_NO_KEY"}}))
 	if r.Passed || len(calls) != 0 || !slices.Contains(codes(r), "semantic_variable_missing:block") {
-		t.Errorf("variável ausente: %v %v", codes(r), r.Passed)
+		t.Errorf("missing variable: %v %v", codes(r), r.Passed)
 	}
 }
 
 func TestSemanticNeverRepeatsTheKey(t *testing.T) {
 	t.Setenv("FAKE_JUDGE", "leak")
-	t.Setenv("ARCH_LOD_SEM_CHAVE", "segredo-123456")
-	r, calls := judge(t, semanticProject(t, obj{"connection": obj{"method": "env", "variable": "ARCH_LOD_SEM_CHAVE"}}))
-	if len(calls) != 1 || strings.Contains(calls[0].Justification, "segredo") {
-		t.Errorf("chave vazou: %+v", calls)
+	t.Setenv("ARCH_LOD_NO_KEY", "secret-123456")
+	r, calls := judge(t, semanticProject(t, obj{"connection": obj{"method": "env", "variable": "ARCH_LOD_NO_KEY"}}))
+	if len(calls) != 1 || strings.Contains(calls[0].Justification, "secret") {
+		t.Errorf("key leaked: %+v", calls)
 	}
 	for _, d := range r.Diagnostics {
-		if strings.Contains(d.Message, "segredo") {
-			t.Error("chave vazou no diagnóstico")
+		if strings.Contains(d.Message, "secret") {
+			t.Error("key leaked into a diagnostic")
 		}
 	}
 }

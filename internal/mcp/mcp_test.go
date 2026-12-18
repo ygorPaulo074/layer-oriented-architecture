@@ -12,7 +12,7 @@ func TestServe(t *testing.T) {
 	var calls [][]string
 	run := func(args []string, in io.Reader, out, errOut io.Writer) int {
 		if data, _ := io.ReadAll(in); len(data) != 0 {
-			t.Error("o comando não pode ler o canal do protocolo")
+			t.Error("the command cannot read the protocol channel")
 		}
 		calls = append(calls, args)
 		io.WriteString(out, `{"passed":false}`)
@@ -26,8 +26,8 @@ func TestServe(t *testing.T) {
 		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"proposal_apply","arguments":{"args":["p1","--by","a","--reason","b"]}}}`,
 		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"report","arguments":{"args":["--out","/x"]}}}`,
 		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"approve","arguments":{"args":["node.n"]}}}`,
-		`{"jsonrpc":"2.0","id":7,"method":"nada"}`,
-		`lixo`,
+		`{"jsonrpc":"2.0","id":7,"method":"nothing"}`,
+		`garbage`,
 	}, "\n") + "\n"
 	var out strings.Builder
 	if err := Serve(strings.NewReader(input), &out, "projeto", run); err != nil {
@@ -41,18 +41,18 @@ func TestServe(t *testing.T) {
 		}
 		replies = append(replies, m)
 	}
-	// A notificação não tem resposta.
+	// A notification has no response.
 	if len(replies) != 8 {
 		t.Fatalf("%d respostas: %s", len(replies), out.String())
 	}
 	text := out.String()
 	for _, part := range []string{`"protocolVersion":"2025-06-18"`, `"name":"build"`, `"name":"proposal_list"`, `"isError":true`, `-32601`, `-32700`} {
 		if !strings.Contains(text, part) {
-			t.Errorf("sem %s", part)
+			t.Errorf("missing %s", part)
 		}
 	}
 	if strings.Contains(text, `"name":"approve"`) {
-		t.Error("approve não é oferecido a agentes")
+		t.Error("approve is not offered to agents")
 	}
 	want := [][]string{
 		{"build", "projeto", "--json"},

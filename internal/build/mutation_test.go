@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// O binário de teste faz o papel de adaptador e confere o pedido recebido.
+// The test binary plays the adapter and checks the request it receives.
 func TestMain(m *testing.M) {
 	if judged := os.Getenv("FAKE_JUDGE"); judged != "" {
 		fakeJudge(judged)
@@ -37,9 +37,9 @@ func TestMain(m *testing.M) {
 	case req.Action == "test":
 		fmt.Print(`{"protocol":1,"tests":[{"id":"a","status":"passed"}]}`)
 	case verdict == "unsupported":
-		fmt.Print(`{"protocol":1,"skipped":"sem mutação"}`)
+		fmt.Print(`{"protocol":1,"skipped":"no mutation"}`)
 	default:
-		// Só a regra invariante, e só o que está em src/.
+		// Only the invariant rule, and only what is in src/.
 		if len(req.Rules) != 1 || req.Rules[0].ID != "r.inv" || len(req.Rules[0].Locations) != 1 || req.Rules[0].Locations[0].File != "src/a" {
 			os.Exit(4)
 		}
@@ -82,7 +82,7 @@ func TestMutation(t *testing.T) {
 	}
 }
 
-// fakeJudge responde como adaptador; com outra ação, faz os testes passarem.
+// fakeJudge answers as an adapter; for other actions, makes the tests pass.
 func fakeJudge(verdict string) {
 	var req struct {
 		Action string
@@ -100,13 +100,13 @@ func fakeJudge(verdict string) {
 		os.Exit(0)
 	}
 	j := req.Judge
-	if j.Text == "" || j.Reason != "motivo" || len(j.Code) != 1 || !strings.Contains(j.Code[0].Content, "codigo") {
+	if j.Text == "" || j.Reason != "reason" || len(j.Code) != 1 || !strings.Contains(j.Code[0].Content, "code") {
 		os.Exit(4)
 	}
-	justification := "porque sim"
+	justification := "because"
 	if verdict == "leak" {
-		verdict, justification = "consistent", "a chave é "+os.Getenv("ARCH_LOD_SEM_CHAVE")
+		verdict, justification = "consistent", "the key is "+os.Getenv("ARCH_LOD_NO_KEY")
 	}
-	fmt.Printf(`{"protocol":1,"verdict":%q,"justification":%q,"model":"falso"}`, verdict, justification)
+	fmt.Printf(`{"protocol":1,"verdict":%q,"justification":%q,"model":"fake"}`, verdict, justification)
 	os.Exit(0)
 }

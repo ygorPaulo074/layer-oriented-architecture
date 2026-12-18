@@ -1,4 +1,4 @@
-// Package templates embute os arquivos do projeto de exemplo.
+// Package templates embeds the files of the example project.
 package templates
 
 import "embed"
