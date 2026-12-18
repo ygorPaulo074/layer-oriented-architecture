@@ -47,6 +47,24 @@ Contra outra implementação: defina `ARCH_LOD_BIN` com o caminho do binário.
 | `catalog_state_unreachable` | estado que nenhuma transição permitida alcança |
 | `catalog_dead_end` | estado não final sem transição permitida |
 
+## Build (M3)
+
+Cada achado da build traz `phase` e `level`. Sai com 1 só quando algum achado tem nível `block`.
+
+| Código | Fase | Quando |
+|---|---|---|
+| `state_version_mismatch` | state | versão aprovada difere da do manifesto |
+| `lock_outdated` | state | versão no lock difere da do manifesto |
+| `lock_unknown_unit` | state | o lock cita unidade inexistente |
+| `weight_rules_per_node`, `weight_nodes_per_domain`, `weight_fan_in`, `weight_fan_out` | weight | acima do limite declarado |
+| `weight_extreme` | weight | acima de `limits.extreme` (nível `block` por padrão) |
+| `test_failed` | executable | um teste falhou |
+| `adapter_error` | executable | o adaptador não respondeu como o protocolo pede |
+
+### Protocolo de adaptador (versão 1)
+
+O comando está em `adapter` no manifesto da engine e roda na pasta dela. Recebe uma linha na entrada padrão, `{"protocol":1,"action":"test","unit":"engine.x"}`, e devolve um JSON: `{"protocol":1,"skipped":"motivo opcional","tests":[{"id":"...","status":"passed|failed|skipped","reason":"..."}]}`.
+
 ## Campos de `case.json` (a partir do M1)
 
 `setup` lista comandos que preparam a pasta antes do comando avaliado. `files` lista arquivos que precisam existir depois. `repo/` é opcional (ausente = pasta vazia), e todo caso roda numa cópia.

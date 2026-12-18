@@ -4,5 +4,9 @@
   "kind": "engine",
   "purpose": "Contador de acessos em TypeScript sobre Redis.",
   "language": "typescript",
-  "shipped": false
+  "shipped": false,
+  "adapter": [
+    "node",
+    "adapter/test.mjs"
+  ]
 }

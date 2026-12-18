@@ -1,26 +1,66 @@
-// Package build verifica a instância em fases. Por enquanto só as fases de
-// estado e estrutural existem (M1); peso e execução entram no M3.
+// Package build verifica a instância em fases e aplica o nível escolhido pelo
+// dev a cada achado. Nada reprova por conta própria: o padrão é registrar.
 package build
 
 import (
-	"io/fs"
+	"os"
 	"path"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
 
+	"arch-lod/internal/adapter"
 	"arch-lod/internal/diag"
 	"arch-lod/internal/repo"
 )
 
+// Fases, na ordem de execução.
+const (
+	State      = "state"
+	Structural = "structural"
+	Weight     = "weight"
+	Executable = "executable"
+)
+
 // Situação de uma fase.
 const (
-	Passed         = "passed"
-	Failed         = "failed"
-	NotImplemented = "not_implemented"
+	Passed   = "passed"
+	Findings = "findings" // há achados, nenhum bloqueante
+	Failed   = "failed"
+	Skipped  = "skipped"
+	Disabled = "disabled"
 )
+
+// Níveis de reação (seção 5.4).
+const (
+	Record = "record"
+	Warn   = "warn"
+	Block  = "block"
+)
+
+const defaultTimeout = 120 * time.Second
 
 // Phase é o resultado de uma fase.
 type Phase struct {
 	ID     string `json:"id"`
 	Status string `json:"status"`
+}
+
+// Test é o resultado dos testes de uma engine.
+type Test struct {
+	Unit   string         `json:"unit"`
+	Status string         `json:"status"`
+	Reason string         `json:"reason,omitempty"`
+	Cases  []adapter.Case `json:"cases"`
+}
+
+// Unit é a saúde de uma unidade (seção 4.3).
+type Unit struct {
+	ID        string `json:"id"`
+	Lifecycle string `json:"lifecycle"`
+	Health    string `json:"health"` // unverified | verified | outdated | broken
 }
 
 // Report é o relatório da build.
@@ -29,30 +69,256 @@ type Report struct {
 	Phases      []Phase   `json:"phases"`
 	Diagnostics diag.List `json:"diagnostics"`
 	Warnings    diag.List `json:"warnings"`
+	Tests       []Test    `json:"tests"`
+	Units       []Unit    `json:"units"`
 }
 
-// Run verifica a instância na raiz de fsys. Não grava nada nem usa rede.
-func Run(fsys fs.FS) Report {
-	result := repo.Load(fsys)
-	state, structural := Passed, Passed
+var stateCodes = []string{"state_id_mismatch", "state_version_mismatch", "lock_outdated", "lock_unknown_unit"}
+
+func phaseOf(d diag.Diagnostic) string {
+	switch base := path.Base(d.Path); {
+	case slices.Contains(stateCodes, d.Code) || base == "state.json" || base == "lock.json":
+		return State
+	case strings.HasPrefix(d.Code, "weight_"):
+		return Weight
+	}
+	return Structural
+}
+
+// glob converte um padrão com * e ** em expressão regular.
+func glob(pattern string) *regexp.Regexp {
+	expr := regexp.QuoteMeta(pattern)
+	expr = strings.NewReplacer(`\*\*/`, `(.*/)?`, `\*\*`, `.*`, `\*`, `[^/]*`, `\?`, `[^/]`).Replace(expr)
+	return regexp.MustCompile("^" + expr + "$")
+}
+
+// levelOf aplica as regras do blueprint; a última que casar vence.
+func levelOf(levels repo.Levels, d diag.Diagnostic) string {
+	level := levels.Default
+	if level == "" {
+		level = Record
+	}
+	// O limite extremo foi declarado pelo dev justamente para bloquear.
+	if d.Code == "weight_extreme" {
+		level = Block
+	}
+	for _, rule := range levels.Areas {
+		if rule.Check != "" && rule.Check != d.Code && rule.Check != d.Phase {
+			continue
+		}
+		if rule.Area != "" && !glob(rule.Area).MatchString(d.Path) {
+			continue
+		}
+		level = rule.Level
+	}
+	return level
+}
+
+// unreadable indica que não há o que verificar, qualquer que seja o nível.
+func unreadable(d diag.Diagnostic) bool {
+	return d.Path == "blueprint.json" &&
+		slices.Contains([]string{"blueprint_missing", "json_invalid", "file_unreadable"}, d.Code)
+}
+
+type builder struct {
+	config repo.Config
+	report Report
+}
+
+// add classifica os achados de uma fase e diz se algum bloqueia.
+func (b *builder) add(phase string, found diag.List) (status string) {
+	status = Passed
+	for _, d := range found {
+		d.Phase = phase
+		d.Level = levelOf(b.config.Levels, d)
+		if unreadable(d) {
+			d.Level = Block
+		}
+		switch {
+		case d.Level == Block:
+			status, b.report.Passed = Failed, false
+		case status == Passed:
+			status = Findings
+		}
+		b.report.Diagnostics = append(b.report.Diagnostics, d)
+	}
+	return status
+}
+
+// Run verifica a instância em dir. Não grava nada; a única execução é a dos
+// adaptadores que as engines declaram.
+func Run(dir string) Report {
+	result := repo.Load(os.DirFS(dir))
+	b := &builder{config: result.Config, report: Report{
+		Passed: true, Diagnostics: diag.List{}, Warnings: result.Warnings, Tests: []Test{}, Units: []Unit{},
+	}}
+	failFast := b.config.Build.FailFast == nil || *b.config.Build.FailFast
+
+	byPhase := map[string]diag.List{}
 	for _, d := range result.Diagnostics {
-		if base := path.Base(d.Path); base == "state.json" || base == "lock.json" {
-			state = Failed
+		p := phaseOf(d)
+		byPhase[p] = append(byPhase[p], d)
+	}
+	byPhase[Weight] = weigh(result)
+
+	for _, id := range []string{State, Structural, Weight, Executable} {
+		var status string
+		switch {
+		case slices.Contains(b.config.Build.DisabledPhases, id) && !slices.ContainsFunc(byPhase[id], unreadable):
+			status = Disabled
+		// Estado e estrutura já foram lidos juntos: esconder um deles não ajudaria.
+		case failFast && !b.report.Passed && (id == Weight || id == Executable):
+			status = Skipped
+		case id == Executable:
+			status = b.execute(dir, result)
+		default:
+			status = b.add(id, byPhase[id])
+		}
+		b.report.Phases = append(b.report.Phases, Phase{id, status})
+	}
+
+	if result.Approved == 0 {
+		b.report.Warnings.Add("nothing_approved", "", "")
+	}
+	b.report.Units = health(result, b.report)
+	b.report.Diagnostics.Sort()
+	return b.report
+}
+
+func (b *builder) execute(dir string, result repo.Result) string {
+	timeout := defaultTimeout
+	if s := b.config.Build.TestTimeoutSeconds; s > 0 {
+		timeout = time.Duration(s) * time.Second
+	}
+	var found diag.List
+	ran := false
+	for _, u := range result.Units {
+		if u.Kind != "engine" {
+			continue
+		}
+		test := Test{Unit: u.ID, Status: Skipped, Cases: []adapter.Case{}}
+		file := path.Join(u.Dir, "manifest.json")
+		if len(u.Adapter) == 0 {
+			test.Reason = "engine sem adaptador"
+		} else if response, err := adapter.Run(filepath.Join(dir, filepath.FromSlash(u.Dir)), u.Adapter, u.ID, timeout); err != nil {
+			test.Status, test.Reason = Failed, err.Error()
+			found.Add("adapter_error", file, u.ID, err)
 		} else {
-			structural = Failed
+			test.Reason = response.Skipped
+			test.Cases = append(test.Cases, response.Tests...)
+			for _, c := range test.Cases {
+				switch c.Status {
+				case adapter.Failed:
+					test.Status = Failed
+					found.Add("test_failed", file, u.ID, c.ID, c.Reason)
+				case adapter.Passed:
+					if test.Status != Failed {
+						test.Status = Passed
+					}
+				}
+			}
+			if test.Status == Skipped && test.Reason == "" {
+				test.Reason = skipReason(test.Cases)
+			}
+		}
+		ran = ran || test.Status != Skipped
+		b.report.Tests = append(b.report.Tests, test)
+	}
+	status := b.add(Executable, found)
+	if status == Passed && !ran {
+		return Skipped
+	}
+	return status
+}
+
+func skipReason(cases []adapter.Case) string {
+	for _, c := range cases {
+		if c.Reason != "" {
+			return c.Reason
 		}
 	}
-	report := Report{
-		Passed:      result.Valid,
-		Diagnostics: result.Diagnostics,
-		Warnings:    result.Warnings,
-		Phases: []Phase{
-			{"state", state}, {"structural", structural},
-			{"weight", NotImplemented}, {"executable", NotImplemented},
-		},
+	return "nenhum teste executado"
+}
+
+// weigh sugere dividir unidades grandes demais, conforme os limites declarados.
+func weigh(result repo.Result) diag.List {
+	limits := result.Config.Limits
+	var found diag.List
+	rules, nodes, fanIn, fanOut := map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}
+	for _, e := range result.Graph.Edges {
+		switch {
+		case e.Type == "uses":
+			fanOut[e.From]++
+			fanIn[e.To]++
+		case e.Type == "contains" && strings.HasPrefix(e.From, "domain.") && strings.HasPrefix(e.To, "node."):
+			nodes[e.From]++
+		}
 	}
-	if result.Approved == 0 {
-		report.Warnings.Add("nothing_approved", "", "")
+	for _, u := range result.Units {
+		rules[u.ID] = len(u.Rules)
 	}
-	return report
+	for _, u := range result.Units {
+		file := path.Join(u.Dir, "manifest.json")
+		for _, m := range []struct {
+			code         string
+			value, limit int
+		}{
+			{"weight_rules_per_node", rules[u.ID], limits.RulesPerNode},
+			{"weight_nodes_per_domain", nodes[u.ID], limits.NodesPerDomain},
+			{"weight_fan_in", fanIn[u.ID], limits.FanIn},
+			{"weight_fan_out", fanOut[u.ID], limits.FanOut},
+		} {
+			if m.code == "weight_rules_per_node" && u.Kind != "node" {
+				continue
+			}
+			if m.limit > 0 && m.value > m.limit {
+				found.Add(m.code, file, u.ID, m.value, m.limit)
+			}
+			if limits.Extreme > 0 && m.value > limits.Extreme {
+				found.Add("weight_extreme", file, u.ID, m.value, limits.Extreme)
+			}
+		}
+	}
+	return found
+}
+
+func health(result repo.Result, report Report) []Unit {
+	broken, outdated, verified := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for _, d := range report.Diagnostics {
+		switch {
+		case d.Phase == Weight:
+		case d.Code == "tag_rev_mismatch" || d.Code == "state_version_mismatch" || d.Code == "lock_outdated":
+			outdated[d.Unit] = true
+		default:
+			broken[d.Unit] = true
+		}
+	}
+	for _, t := range report.Tests {
+		verified[t.Unit] = t.Status == Passed && !slices.ContainsFunc(t.Cases, func(c adapter.Case) bool { return c.Status != adapter.Passed })
+	}
+	// Um node é verificado quando tem engines e todas estão verificadas.
+	engines := map[string][]string{}
+	for _, e := range result.Graph.Edges {
+		if e.Type == "contains" && strings.HasPrefix(e.To, "engine.") {
+			engines[e.From] = append(engines[e.From], e.To)
+		}
+	}
+	for node, list := range engines {
+		verified[node] = !slices.ContainsFunc(list, func(id string) bool { return !verified[id] })
+	}
+	units := []Unit{}
+	for _, u := range result.Units {
+		state := "unverified"
+		switch {
+		case broken[u.ID]:
+			state = "broken"
+		case outdated[u.ID]:
+			state = "outdated"
+		case verified[u.ID]:
+			state = "verified"
+		}
+		units = append(units, Unit{u.ID, u.Lifecycle, state})
+	}
+	slices.SortFunc(units, func(a, b Unit) int { return strings.Compare(a.ID, b.ID) })
+	return units
 }

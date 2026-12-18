@@ -2,6 +2,7 @@
 package repo
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -25,8 +26,12 @@ type Unit struct {
 	Members []string         `json:"members"`
 	Rules   []Rule           `json:"rules"`
 	Catalog *catalog.Catalog `json:"catalog"`
+	Version string           `json:"version"`
+	Adapter []string         `json:"adapter"`
 
-	Dir string `json:"-"`
+	Dir             string `json:"-"`
+	Lifecycle       string `json:"-"`
+	ApprovedVersion string `json:"-"`
 }
 
 // Rule é a parte de uma regra usada nas checagens.
@@ -37,7 +42,35 @@ type Rule struct {
 	Events []string `json:"events"`
 }
 
+// Levels são os níveis de reação escolhidos pelo dev.
+type Levels struct {
+	Default string `json:"default"`
+	Areas   []struct {
+		Area  string `json:"area"`
+		Check string `json:"check"`
+		Level string `json:"level"`
+	} `json:"areas"`
+}
+
+// Config é a parte do blueprint que a build usa.
+type Config struct {
+	Levels Levels `json:"levels"`
+	Limits struct {
+		RulesPerNode   int `json:"rules_per_node"`
+		NodesPerDomain int `json:"nodes_per_domain"`
+		FanIn          int `json:"fan_in"`
+		FanOut         int `json:"fan_out"`
+		Extreme        int `json:"extreme"`
+	} `json:"limits"`
+	Build struct {
+		FailFast           *bool    `json:"fail_fast"`
+		DisabledPhases     []string `json:"disabled_phases"`
+		TestTimeoutSeconds int      `json:"test_timeout_seconds"`
+	} `json:"build"`
+}
+
 type blueprint struct {
+	Config
 	Markers map[string]string `json:"markers"`
 	Agents  []struct {
 		ID string `json:"id"`
@@ -57,6 +90,8 @@ type Result struct {
 	Graph       graph.Graph `json:"graph"`
 	Approved    int         `json:"-"` // unidades com ciclo de vida "approved"
 	Trace       Trace       `json:"-"`
+	Config      Config      `json:"-"`
+	Units       []*Unit     `json:"-"` // em ordem de pasta
 }
 
 type loader struct {
@@ -83,17 +118,21 @@ func Load(fsys fs.FS) Result {
 		edges = l.checkUnits()
 		links = l.checkTags(bp)
 		l.checkSatellites()
-		l.readJSON("lock.json", "lock", "", nil)
+		l.checkLock()
 		l.readJSON("governance/rulebook/policies.json", "policies", "", nil)
 	}
 	l.diags.Sort()
 	l.warnings.Sort()
 	ids := make([]string, 0, len(l.units))
-	for id := range l.units {
+	units := make([]*Unit, 0, len(l.units))
+	for id, u := range l.units {
 		ids = append(ids, id)
+		units = append(units, u)
 	}
+	slices.SortFunc(units, func(a, b *Unit) int { return strings.Compare(a.Dir, b.Dir) })
 	return Result{Valid: len(l.diags) == 0, Diagnostics: l.diags, Graph: graph.New(ids, edges), Approved: l.approved,
-		Warnings: l.warnings, Trace: links}
+		Warnings: l.warnings, Trace: links,
+		Config: bp.Config, Units: units}
 }
 
 type readStatus int
@@ -216,13 +255,44 @@ func (l *loader) visit(dir string) {
 	var state struct {
 		ID        string `json:"id"`
 		Lifecycle string `json:"lifecycle"`
+		Approved  struct {
+			Version string `json:"version"`
+		} `json:"approved"`
 	}
 	stateFile := path.Join(dir, "state.json")
 	if l.readJSON(stateFile, "state", unit.ID, &state) == ok && state.ID != "" && state.ID != unit.ID {
 		l.diags.Add("state_id_mismatch", stateFile, unit.ID, state.ID, unit.ID)
 	}
-	if state.Lifecycle == "approved" {
-		l.approved++
+	// Sem state.json, a unidade está em rascunho.
+	unit.Lifecycle = cmp.Or(state.Lifecycle, "draft")
+	if unit.Lifecycle != "approved" {
+		return
+	}
+	l.approved++
+	unit.ApprovedVersion = state.Approved.Version
+	if unit.Version != "" && unit.ApprovedVersion != "" && unit.Version != unit.ApprovedVersion {
+		l.diags.Add("state_version_mismatch", stateFile, unit.ID, unit.ApprovedVersion, unit.Version)
+	}
+}
+
+// checkLock confere o lock contra os manifestos. A revisão por hash é do M6.
+func (l *loader) checkLock() {
+	var lock struct {
+		Units map[string]struct {
+			Version string `json:"version"`
+		} `json:"units"`
+	}
+	const file = "lock.json"
+	if l.readJSON(file, "lock", "", &lock) != ok {
+		return
+	}
+	for id, locked := range lock.Units {
+		switch u := l.units[id]; {
+		case u == nil:
+			l.diags.Add("lock_unknown_unit", file, "", id)
+		case locked.Version != "" && u.Version != "" && locked.Version != u.Version:
+			l.diags.Add("lock_outdated", file, id, id, locked.Version, u.Version)
+		}
 	}
 }
 

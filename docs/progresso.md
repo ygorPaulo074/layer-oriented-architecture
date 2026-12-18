@@ -60,3 +60,26 @@
 
 ### Verificação adicional do M2 (2026-12-18)
 - A exportação specobject foi lida pelo OpenFastTrace 4.12.1, com o resultado esperado nos três casos (ver `validacao.md`).
+
+## M3 — Build fases 0 a 3: pronto (2026-12-18)
+
+**O que ficou pronto**
+- Fases estado, estrutural, peso e executável, com saída em texto e JSON e saúde por unidade.
+- Níveis `record`/`warn`/`block` por verificação e área.
+- Protocolo de adaptador e adaptador de testes do exemplo.
+- Conformidade: `build-record`, `build-block`, `build-weight`, `build-lock-outdated`.
+
+**Verificado:** no Windows, o exemplo passa na fase executável contra um Redis simulado, é ignorado com motivo sem Redis, e um defeito proposital aparece como `test_failed`.
+
+**Não verificado / não feito**
+- `build` do M3 contra Redis real e no Linux.
+- Cobertura por adaptador (ligação `strong`) e mutação (M8).
+- Gravação dos achados na trail (M5).
+- Saúde "em conflito" não é determinada.
+- A conformidade `init-yes` agora executa o Node, se existir, e usa o Redis local se houver um na porta 6379 (chaves com prefixo `arch-lod-demo:`, apagadas no fim).
+
+### Verificação adicional do M3 (2026-12-18, substitui o "não verificado" sobre Redis e Linux)
+- Exemplo com `build` contra Redis real no Windows (Node 24) e no Linux (contêiner `node:24-alpine`, projeto montado só para leitura): fase executável passa e não sobram chaves.
+- Todos os testes Go passam no Linux (Ubuntu no WSL2).
+- No Ubuntu sem Node, os testes do exemplo saem como ignorados com o motivo.
+- macOS continua não verificado.

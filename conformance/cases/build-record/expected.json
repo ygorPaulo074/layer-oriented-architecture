@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "phases": [
+    {
+      "id": "state",
+      "status": "passed"
+    },
+    {
+      "id": "structural",
+      "status": "findings"
+    },
+    {
+      "id": "weight",
+      "status": "passed"
+    },
+    {
+      "id": "executable",
+      "status": "skipped"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "tag_orphan",
+      "path": "core/domain/shop/node/cart/engine/ts/src/cart.ts",
+      "phase": "structural",
+      "level": "record",
+      "unit": "engine.cart.ts"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "nothing_approved"
+    }
+  ]
+}

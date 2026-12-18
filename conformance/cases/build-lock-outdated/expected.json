@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "phases": [
+    {
+      "id": "state",
+      "status": "findings"
+    },
+    {
+      "id": "structural",
+      "status": "passed"
+    },
+    {
+      "id": "weight",
+      "status": "passed"
+    },
+    {
+      "id": "executable",
+      "status": "skipped"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "state_version_mismatch",
+      "path": "core/domain/shop/node/cart/state.json",
+      "phase": "state",
+      "level": "record",
+      "unit": "node.cart"
+    },
+    {
+      "code": "lock_outdated",
+      "path": "lock.json",
+      "phase": "state",
+      "level": "record",
+      "unit": "node.cart"
+    }
+  ],
+  "warnings": []
+}

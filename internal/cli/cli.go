@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"arch-lod/internal/build"
 	"arch-lod/internal/detect"
@@ -169,17 +170,33 @@ func runCheck(c command) int {
 }
 
 func runBuild(c command) int {
-	report := build.Run(os.DirFS(c.dir))
+	report := build.Run(c.dir)
 	c.emit(report, func() {
 		for _, p := range report.Phases {
 			c.say("build_phase", p.ID, p.Status)
 		}
-		c.diagnostics(report.Diagnostics)
+		recorded := 0
+		for _, d := range report.Diagnostics {
+			c.say("build_finding", d.Level, d.Path, d.Code, d.Unit, strings.Join(strings.Fields(d.Message), " "))
+			if d.Level != build.Block {
+				recorded++
+			}
+		}
+		for _, t := range report.Tests {
+			status := t.Status
+			if t.Reason != "" {
+				status += " (" + t.Reason + ")"
+			}
+			c.say("build_test", t.Unit, status)
+		}
 		c.warnings(report.Warnings)
-		if report.Passed {
-			c.say("build_passed")
-		} else {
+		switch {
+		case !report.Passed:
 			c.say("build_failed")
+		case recorded > 0:
+			c.say("build_recorded", recorded)
+		default:
+			c.say("build_passed")
 		}
 	})
 	return exitFor(report.Passed)

@@ -1,33 +1,194 @@
 package build
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
-	"testing/fstest"
 )
 
-const bp = `{"schema_version":1,"name":"x","tool_version":"0.1.0","layers":[{"id":"intent","governance":"human"},{"id":"domain","governance":"human"},{"id":"node","governance":"reinforced"},{"id":"engine","governance":"agents"}],"markers":{"rule":"(?<id>a)(?<rev>1)"}}`
+type obj = map[string]any
 
-func statuses(r Report) (s []string) {
+// project cria uma instância mínima; extra altera o blueprint.
+func project(t *testing.T, extra obj, files map[string]any) string {
+	t.Helper()
+	dir := t.TempDir()
+	layer := func(id, g string) obj { return obj{"id": id, "governance": g} }
+	bp := obj{"schema_version": 1, "name": "x", "tool_version": "0.1.0",
+		"layers":  []obj{layer("intent", "human"), layer("domain", "human"), layer("node", "reinforced"), layer("engine", "agents")},
+		"markers": obj{"rule": `@rule (?<id>[\w.-]+)@(?<rev>\d+)`}}
+	for k, v := range extra {
+		bp[k] = v
+	}
+	all := map[string]any{"blueprint.json": bp}
+	for k, v := range files {
+		all[k] = v
+	}
+	for name, content := range all {
+		data, isText := content.(string)
+		if !isText {
+			b, err := json.Marshal(content)
+			if err != nil {
+				t.Fatal(err)
+			}
+			data = string(b)
+		}
+		full := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+const node = "core/domain/d/node/n"
+
+func manifest(id, kind string, extra obj) obj {
+	m := obj{"schema_version": 1, "id": id, "kind": kind, "purpose": "p"}
+	for k, v := range extra {
+		m[k] = v
+	}
+	return m
+}
+
+func tree(engineExtra obj) map[string]any {
+	engine := obj{"language": "x"}
+	for k, v := range engineExtra {
+		engine[k] = v
+	}
+	return map[string]any{
+		"core/domain/d/manifest.json":    manifest("domain.d", "domain", obj{"members": []string{"node.n"}}),
+		node + "/manifest.json":          manifest("node.n", "node", obj{"version": "1.0.0"}),
+		node + "/engine/e/manifest.json": manifest("engine.e", "engine", engine),
+	}
+}
+
+func phases(r Report) string {
+	var s []string
 	for _, p := range r.Phases {
 		s = append(s, p.ID+"="+p.Status)
+	}
+	return strings.Join(s, " ")
+}
+
+func codes(r Report) (s []string) {
+	for _, d := range r.Diagnostics {
+		s = append(s, d.Code+":"+d.Level)
 	}
 	return s
 }
 
+func broken() map[string]any {
+	files := tree(nil)
+	files[node+"/engine/e/src/a"] = "@rule r.ghost@1"
+	return files
+}
+
 func TestNothingApprovedIsOnlyAWarning(t *testing.T) {
-	r := Run(fstest.MapFS{"blueprint.json": {Data: []byte(bp)}})
+	r := Run(project(t, nil, nil))
 	if !r.Passed || len(r.Warnings) != 1 || r.Warnings[0].Code != "nothing_approved" {
-		t.Fatalf("relatório %+v", r)
+		t.Fatalf("%+v", r)
 	}
-	want := "[state=passed structural=passed weight=not_implemented executable=not_implemented]"
-	if got := statuses(r); len(got) != 4 || "["+got[0]+" "+got[1]+" "+got[2]+" "+got[3]+"]" != want {
-		t.Errorf("fases %v", got)
+	if got := phases(r); got != "state=passed structural=passed weight=passed executable=skipped" {
+		t.Errorf("fases %s", got)
 	}
 }
 
-func TestBrokenContractFails(t *testing.T) {
-	r := Run(fstest.MapFS{"blueprint.json": {Data: []byte("{}")}})
-	if r.Passed || len(r.Diagnostics) == 0 {
-		t.Fatalf("relatório %+v", r)
+func TestRecordIsTheDefaultAndNeverBlocks(t *testing.T) {
+	r := Run(project(t, nil, broken()))
+	if !r.Passed || !slices.Equal(codes(r), []string{"tag_orphan:record"}) {
+		t.Fatalf("passed=%v %v", r.Passed, codes(r))
+	}
+	if !strings.Contains(phases(r), "structural=findings") {
+		t.Errorf("fases %s", phases(r))
+	}
+}
+
+func TestBlockStopsLaterPhases(t *testing.T) {
+	levels := obj{"levels": obj{"areas": []obj{{"check": "structural", "level": "block"}}}}
+	r := Run(project(t, levels, broken()))
+	if r.Passed || phases(r) != "state=passed structural=failed weight=skipped executable=skipped" {
+		t.Fatalf("passed=%v %s", r.Passed, phases(r))
+	}
+	levels["build"] = obj{"fail_fast": false}
+	if r := Run(project(t, levels, broken())); r.Passed || !strings.Contains(phases(r), "weight=passed") {
+		t.Errorf("sem fail-fast: %s", phases(r))
+	}
+}
+
+func TestLevelByAreaLastWins(t *testing.T) {
+	levels := obj{"levels": obj{"default": "block", "areas": []obj{
+		{"area": "core/**", "level": "warn"},
+		{"area": "core/domain/*/node/**", "check": "tag_orphan", "level": "record"},
+	}}}
+	r := Run(project(t, levels, broken()))
+	if !r.Passed || !slices.Equal(codes(r), []string{"tag_orphan:record"}) {
+		t.Fatalf("%v %v", r.Passed, codes(r))
+	}
+}
+
+func TestBrokenBlueprintCannotPass(t *testing.T) {
+	for _, dir := range []string{t.TempDir(), project(t, nil, map[string]any{"blueprint.json": "{"})} {
+		if r := Run(dir); r.Passed {
+			t.Errorf("passou sem blueprint legível: %+v", r)
+		}
+	}
+}
+
+func TestWeight(t *testing.T) {
+	files := tree(nil)
+	files["core/domain/d/node/m/manifest.json"] = manifest("node.m", "node", obj{"version": "1.0.0", "uses": []string{"node.n"}})
+	files["core/domain/d/node/o/manifest.json"] = manifest("node.o", "node", obj{"version": "1.0.0", "uses": []string{"node.n", "node.m"}})
+
+	r := Run(project(t, obj{"limits": obj{"fan_in": 1, "fan_out": 1}}, files))
+	if !r.Passed || !slices.Equal(codes(r), []string{"weight_fan_in:record", "weight_fan_out:record"}) {
+		t.Fatalf("%v %v", r.Passed, codes(r))
+	}
+	// Acima do limite extremo, declarado pelo dev, reprova.
+	r = Run(project(t, obj{"limits": obj{"fan_in": 1, "extreme": 1}}, files))
+	if r.Passed || !slices.Contains(codes(r), "weight_extreme:block") {
+		t.Fatalf("%v %v", r.Passed, codes(r))
+	}
+}
+
+func TestMissingAdapterIsSkippedWithReason(t *testing.T) {
+	for _, extra := range []obj{nil, {"adapter": []string{"arch-lod-programa-inexistente"}}} {
+		r := Run(project(t, nil, tree(extra)))
+		if !r.Passed || len(r.Tests) != 1 || r.Tests[0].Status != "skipped" || r.Tests[0].Reason == "" {
+			t.Errorf("%+v", r.Tests)
+		}
+	}
+}
+
+func TestDisabledPhase(t *testing.T) {
+	r := Run(project(t, obj{"build": obj{"disabled_phases": []string{"executable"}}}, tree(obj{"adapter": []string{"x"}})))
+	if !strings.Contains(phases(r), "executable=disabled") || len(r.Tests) != 0 {
+		t.Errorf("%s %v", phases(r), r.Tests)
+	}
+}
+
+func TestStateAndLock(t *testing.T) {
+	files := tree(nil)
+	files[node+"/state.json"] = obj{"schema_version": 1, "id": "node.n", "lifecycle": "approved",
+		"approved": obj{"version": "0.9.0", "revision": "r", "decision": "d"}}
+	files["lock.json"] = obj{"schema_version": 1, "tool_version": "0.1.0", "units": obj{
+		"node.n": obj{"version": "0.9.0", "revision": "r"}, "node.gone": obj{"revision": "r"}}}
+	r := Run(project(t, nil, files))
+	want := []string{"state_version_mismatch:record", "lock_outdated:record", "lock_unknown_unit:record"}
+	got := codes(r)
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) || !strings.Contains(phases(r), "state=findings") {
+		t.Fatalf("%v %s", got, phases(r))
+	}
+	for _, u := range r.Units {
+		if u.ID == "node.n" && u.Health != "outdated" {
+			t.Errorf("saúde %+v", u)
+		}
 	}
 }

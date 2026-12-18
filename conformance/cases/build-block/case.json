@@ -1,0 +1,8 @@
+{
+  "description": "Nível block escolhido pelo dev: reprova e não segue para peso e execução.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 1
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "node.a",
+  "kind": "node",
+  "purpose": "a",
+  "version": "1.0.0"
+}

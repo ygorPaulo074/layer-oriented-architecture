@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "node.cart",
+  "kind": "node",
+  "purpose": "Carrinho.",
+  "version": "1.0.0",
+  "uses": [
+    "node.a",
+    "node.b",
+    "node.c"
+  ]
+}

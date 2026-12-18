@@ -65,3 +65,23 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D25. Comando `arch-lod trace [pasta] [--json | --oft]`.** `--oft` exporta specobject e é experimental.
 
 **D26. Fronteira pelo contrato.** A violação é detectada em `uses`. Importações no código não são analisadas.
+
+## 2026-12-18 — M3
+
+**D27. A build segue os níveis; substitui a D11.** Com o padrão `record`, contrato quebrado e teste falhando são registrados e a build sai com 0. Só `block` reprova. Exceção: `blueprint.json` ausente ou ilegível, porque não há o que verificar. `check` continua estrito (D02).
+
+**D28. Teste corrigido:** `TestBrokenContractFails` exigia reprovação com o nível padrão, o que contraria a seção 5.4. Virou `TestRecordIsTheDefaultAndNeverBlocks` e `TestBrokenBlueprintCannotPass`.
+
+**D29. Caso `build-weight` corrigido antes de entrar no repositório:** o esperado esquecia que o limite extremo também vale para nodes por domínio.
+
+**D30. Escolha do nível.** `levels.areas` é lido em ordem e a última entrada que casa vence. `check` aceita um código ou o nome de uma fase; `area` aceita `*` e `**`.
+
+**D31. Limite extremo.** Um único número, aplicado às quatro medidas, e `block` por padrão (seção 5.1: "só bloqueia acima de um limite extremo"). Sem `limits` no blueprint não há checagem de peso; o `init` não inventa valores. A sugestão de fundir unidades pequenas não foi feita.
+
+**D32. Fail-fast** pula peso e execução depois de um bloqueio. Estado e estrutura são lidos juntos e sempre aparecem. `build.fail_fast` e `build.disabled_phases` configuram.
+
+**D33. Adaptador de testes** declarado em `adapter` no manifesto da engine (protocolo no `conformance/README.md`). Sem adaptador, ou sem o programa, os testes são ignorados com o motivo. Tempo limite: 120 s (`build.test_timeout_seconds`). O exemplo traz um adaptador para o executor do Node.
+
+**D34. A build executa os comandos que o repositório declara,** como qualquer executor de testes. Rodar a build num repositório desconhecido roda código dele.
+
+**D35. Perfis** não entram na build: as fases são as mesmas em qualquer ambiente.

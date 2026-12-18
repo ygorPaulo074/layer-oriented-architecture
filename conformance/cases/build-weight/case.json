@@ -1,0 +1,8 @@
+{
+  "description": "Peso: sugestão registrada; acima do limite extremo, reprova.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 1
+}

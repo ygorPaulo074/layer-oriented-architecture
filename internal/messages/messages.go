@@ -30,6 +30,18 @@ var pt = map[string]string{
 	"catalog_state_unreachable": "estado inalcançável: %s",
 	"catalog_dead_end":          "beco sem saída no estado %s",
 
+	"state_version_mismatch":  "aprovada a versão %s, mas o manifesto está na %s",
+	"lock_outdated":           "o lock registra %s na versão %s, mas o manifesto está na %s",
+	"lock_unknown_unit":       "o lock cita %q, que não existe",
+	"weight_rules_per_node":   "%d regras no node (limite %d): considere dividir",
+	"weight_nodes_per_domain": "%d nodes no domínio (limite %d): considere dividir",
+	"weight_fan_in":           "%d unidades dependem desta (limite %d)",
+	"weight_fan_out":          "depende de %d unidades (limite %d): considere dividir",
+	"weight_extreme":          "%d ultrapassa o limite extremo de %d",
+	"test_failed":             "teste %q falhou: %s",
+	"adapter_error":           "o adaptador falhou: %v",
+	"adapter_missing":         "programa %q não encontrado",
+
 	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s version",
 	"nothing_approved": "nada aprovado ainda",
 
@@ -51,10 +63,13 @@ var pt = map[string]string{
 	"init_next":        "Próximo passo: %s build",
 	"init_failed":      "Não foi possível inicializar: %v",
 
-	"build_passed": "Build aprovada.",
-	"build_failed": "Build reprovada.",
-	"build_phase":  "fase %s: %s",
-	"build_warn":   "aviso: %s",
+	"build_passed":   "Build aprovada.",
+	"build_failed":   "Build reprovada.",
+	"build_phase":    "fase %s: %s",
+	"build_warn":     "aviso: %s",
+	"build_finding":  "%s %s: %s [%s] %s",
+	"build_test":     "testes de %s: %s",
+	"build_recorded": "Build NÃO bloqueada, mas há %d problema(s) registrado(s) acima.",
 
 	"trace_tag":  "%s:%d %s@%d (ligação %s)",
 	"trace_rule": "regra %s@%d: %s",

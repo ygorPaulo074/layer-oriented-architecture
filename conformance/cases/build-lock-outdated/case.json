@@ -1,0 +1,8 @@
+{
+  "description": "Lock e aprovação atrás do manifesto.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Nível padrão (record): o achado é registrado e a build passa; adaptador ausente é ignorado.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0
+}

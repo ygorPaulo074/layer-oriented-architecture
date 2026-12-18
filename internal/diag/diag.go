@@ -15,6 +15,8 @@ type Diagnostic struct {
 	Path    string `json:"path,omitempty"`
 	Unit    string `json:"unit,omitempty"`
 	Message string `json:"message"`
+	Phase   string `json:"phase,omitempty"` // só na build
+	Level   string `json:"level,omitempty"` // só na build
 }
 
 // List acumula diagnósticos.

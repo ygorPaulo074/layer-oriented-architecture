@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "name": "demo",
+  "tool_version": "0.1.0",
+  "layers": [
+    {
+      "id": "intent",
+      "governance": "human"
+    },
+    {
+      "id": "domain",
+      "governance": "human"
+    },
+    {
+      "id": "node",
+      "governance": "reinforced"
+    },
+    {
+      "id": "engine",
+      "governance": "agents"
+    }
+  ],
+  "markers": {
+    "rule": "@rule\\s+(?<id>[\\w.-]+)@(?<rev>\\d+)",
+    "infra": "@infra",
+    "file_header": "@engine\\s+(?<id>[\\w.-]+)"
+  },
+  "limits": {
+    "fan_out": 1,
+    "extreme": 2
+  }
+}

@@ -244,6 +244,14 @@
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         }
       ]
+    },
+    "adapter": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
     }
   },
   "additionalProperties": false,
@@ -458,6 +466,20 @@
               "external",
               "satellite"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "adapter"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "engine"
           }
         }
       }
