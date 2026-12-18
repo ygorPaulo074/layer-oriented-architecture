@@ -162,3 +162,13 @@
 **Não verificado / não feito**
 - Nenhuma release foi publicada: o download do GitHub nunca foi executado.
 - Download pelo wrapper no Linux (curl/wget) e tudo no macOS.
+
+## M10 — ui e mcp: pronto (2026-12-18)
+
+**O que ficou pronto:** `arch-lod ui` e `arch-lod mcp`.
+
+**Verificado:** testes no Windows e no Linux; com o binário no Windows, chamadas MCP por pipe e salvamento da `ui` por `curl`.
+
+**Não verificado / não feito**
+- `mcp` não foi ligado a um cliente MCP real.
+- A `ui` não foi usada num navegador.

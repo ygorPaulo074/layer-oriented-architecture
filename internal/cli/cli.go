@@ -52,6 +52,8 @@ type entry struct {
 func table() map[string]entry {
 	decide := []string{"--by", "--reason"}
 	return map[string]entry{
+		"ui":                    {run: runUI, flags: []string{"--port"}},
+		"mcp":                   {run: runMCP},
 		"vendor":                {run: runVendor},
 		"upgrade":               {run: runUpgrade, flags: []string{"--to"}},
 		"report":                {run: runReport, flags: []string{"--out"}},

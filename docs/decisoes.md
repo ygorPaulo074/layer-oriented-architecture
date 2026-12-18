@@ -161,3 +161,9 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D66. `vendor`** copia o binário em execução para `.arch-lod/bin/`, só para o sistema atual.
 
 **D67. `upgrade` sem migrações:** ainda só existe `schema_version` 1.
+
+## 2026-12-18 — M10
+
+**D68. `ui`** é o `blueprint.json` num campo de texto, com validação por schema; sem formulário por opção. Só `127.0.0.1`, com token na URL. Salvar grava um registro `event` na trail.
+
+**D69. `mcp`** oferece uma ferramenta por comando, com `args` livres, numa pasta fixada ao iniciar. Ficam de fora `init`, `approve`, `lock`, `vendor`, `upgrade` e `ui`. `--out` é recusado.
