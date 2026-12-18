@@ -54,7 +54,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           curl -fsSL https://download.redis.io/redis-stable.tar.gz | tar xz
-          make -C redis-stable -j4 >/dev/null
+          make -C redis-stable/src -j4 redis-server >/dev/null
           redis-stable/src/redis-server --daemonize yes
       - name: Example from scratch
         run: |
