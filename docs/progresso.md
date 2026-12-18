@@ -172,3 +172,14 @@
 **Não verificado / não feito**
 - `mcp` não foi ligado a um cliente MCP real.
 - A `ui` não foi usada num navegador.
+
+## Testes em outros sistemas (2026-12-18, GitHub Actions, commit fe73bb6)
+
+| Máquina | Testes e conformidade | Exemplo com Redis |
+|---|---|---|
+| Linux x86-64 e arm64 | passou | passou |
+| macOS arm64 | passou | passou |
+| macOS Intel | passou | não rodou (cancelado) |
+| Windows x86-64 e arm64 | passou | ignorado (sem Redis) |
+
+Defeito achado e corrigido: no Windows arm64 o wrapper `sh` pedia o binário x86-64.

@@ -46,8 +46,8 @@ M0 a M10 têm código e testes automatizados. Isto é o que **não** está garan
 
 ## Nunca executado
 
-- macOS, em nada (os binários só foram compilados).
-- Binários arm64.
+- macOS Intel: o exemplo com Redis (o Homebrew compila do zero e o job foi cancelado).
+- Exemplo com Redis no Windows pelo CI (os testes dele são ignorados lá).
 - Download do wrapper a partir do GitHub, e por `curl`/`wget` no Linux.
 - Assistente interativo do `init` num terminal real.
 - `mcp` ligado a um cliente real; `ui` num navegador.
