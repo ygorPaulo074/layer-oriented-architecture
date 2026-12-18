@@ -27,7 +27,7 @@ export function command(...args: string[]): Promise<Reply> {
     const socket = connect(options());
     let received = "";
     socket.setEncoding("utf8");
-    socket.setTimeout(1000, () => socket.destroy(new Error("tempo esgotado")));
+    socket.setTimeout(1000, () => socket.destroy(new Error("timed out")));
     socket.on("connect", () => socket.write(request));
     socket.on("error", reject);
     socket.on("close", () => reject(new Error("connection closed")));

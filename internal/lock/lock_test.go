@@ -103,7 +103,7 @@ func TestClassification(t *testing.T) {
 		{"new public rule", `"rules":[`, `"rules":[{"id":"r.new","text":"New.","criticality":"preference","visibility":"public","reason":"r","events":[],"verification":["scenarios"]},`, "minor"},
 		{"public text", "Public text.", "Other text.", "major"},
 		{"public rule removed", `"visibility":"public"`, `"visibility":"internal"`, "major"},
-		{"estado novo", `"states":["a"]`, `"states":["a","b"]`, "major"},
+		{"new state", `"states":["a"]`, `"states":["a","b"]`, "major"},
 	}
 	for _, c := range cases {
 		dir := project(t)
@@ -173,7 +173,7 @@ func TestEditorialKeepsRevAndDoesNotCascade(t *testing.T) {
 		t.Fatal(rev, err)
 	}
 	if read(t, dir, node) != before {
-		t.Error("manifesto alterado")
+		t.Error("manifest changed")
 	}
 	if got := findings(dir, today); len(got) != 0 {
 		t.Errorf("%v", got)
@@ -196,8 +196,8 @@ func TestCompatWindow(t *testing.T) {
 
 func TestBrokenLockIsNotOverwritten(t *testing.T) {
 	dir := project(t)
-	write(t, dir, "lock.json", "meu")
-	if _, err := Generate(dir); err == nil || read(t, dir, "lock.json") != "meu" {
+	write(t, dir, "lock.json", "mine")
+	if _, err := Generate(dir); err == nil || read(t, dir, "lock.json") != "mine" {
 		t.Error("an unreadable lock was overwritten")
 	}
 }

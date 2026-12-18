@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "domain.shop",
   "kind": "domain",
-  "purpose": "Loja.",
+  "purpose": "Shop.",
   "members": [
     "node.cart"
   ]

@@ -15,7 +15,7 @@ func TestCheck(t *testing.T) {
 		in   Catalog
 		want []Finding
 	}{
-		{"completo", Catalog{States: []string{"a"}, Initial: "a", Events: []string{"x"},
+		{"complete", Catalog{States: []string{"a"}, Initial: "a", Events: []string{"x"},
 			Transitions: []Transition{tr("a", "x", "a", true)}}, nil},
 		{"empty", Catalog{}, nil},
 		{"undeclared pair", Catalog{States: []string{"a"}, Initial: "a", Events: []string{"x", "y"},

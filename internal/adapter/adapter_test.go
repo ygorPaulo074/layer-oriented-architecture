@@ -25,7 +25,7 @@ func TestMain(m *testing.M) {
 	case "ok":
 		fmt.Print(`{"protocol":1,"tests":[{"id":"b","status":"skipped","reason":"no database"},{"id":"a","status":"passed"}]}`)
 	case "garbage":
-		fmt.Print("oi")
+		fmt.Print("hi")
 	case "crash":
 		fmt.Fprint(os.Stderr, "boom")
 		os.Exit(1)
@@ -65,8 +65,8 @@ func TestRun(t *testing.T) {
 }
 
 func TestMissingProgramIsNotAFailure(t *testing.T) {
-	got, err := Run(t.TempDir(), []string{"arch-lod-programa-inexistente"}, "engine.e", time.Second)
-	if err != nil || !strings.Contains(got.Skipped, "arch-lod-programa-inexistente") {
+	got, err := Run(t.TempDir(), []string{"arch-lod-missing-program"}, "engine.e", time.Second)
+	if err != nil || !strings.Contains(got.Skipped, "arch-lod-missing-program") {
 		t.Fatalf("%+v %v", got, err)
 	}
 }

@@ -112,7 +112,7 @@ func wrappers(dir string) map[string][]string {
 
 func TestWrapperDownloadsVerifiesAndCaches(t *testing.T) {
 	if testing.Short() {
-		t.Skip("compila e baixa")
+		t.Skip("builds and downloads")
 	}
 	for _, corrupt := range []bool{false, true} {
 		base := release(t, corrupt)

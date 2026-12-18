@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "domain.greeting",
   "kind": "node",
-  "purpose": "Saudar.",
+  "purpose": "Greet.",
   "version": "0.1.0",
   "uses": []
 }

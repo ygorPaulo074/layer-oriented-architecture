@@ -41,6 +41,22 @@ func load(dir string) (repo.Result, Report, error) {
 	return result, report, nil
 }
 
+// prepareOutput creates the output root, ignored by git, when there is one.
+// A folder that already exists keeps its own rules.
+func prepareOutput(dir, root string) error {
+	if root == "" {
+		return nil
+	}
+	full := filepath.Join(dir, filepath.FromSlash(root))
+	if _, err := os.Stat(full); !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if err := os.MkdirAll(full, 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(full, ".gitignore"), []byte("# Generated files are not versioned.\n*\n"), 0o644)
+}
+
 func hash(data []byte) string {
 	return fmt.Sprintf("sha256:%x", sha256.Sum256(data))
 }

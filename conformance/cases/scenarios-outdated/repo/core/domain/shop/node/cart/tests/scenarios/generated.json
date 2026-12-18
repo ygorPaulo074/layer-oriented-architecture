@@ -1,8 +1,8 @@
 {
   "origin": "generated",
   "node": "node.cart",
-  "source_hash": "sha256:antigo",
-  "content_hash": "sha256:antigo",
+  "source_hash": "sha256:old",
+  "content_hash": "sha256:old",
   "scenarios": [
     {
       "id": "s.t.add",

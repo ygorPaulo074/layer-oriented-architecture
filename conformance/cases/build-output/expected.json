@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "phases": [
+    {"id": "state", "status": "passed"},
+    {"id": "structural", "status": "findings"},
+    {"id": "weight", "status": "passed"},
+    {"id": "executable", "status": "disabled"},
+    {"id": "mutation", "status": "disabled"},
+    {"id": "report", "status": "passed"}
+  ]
+}

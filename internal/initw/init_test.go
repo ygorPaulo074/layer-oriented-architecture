@@ -79,10 +79,10 @@ func TestDefaultsCreateValidProjectWithExample(t *testing.T) {
 		t.Errorf("name %q, version %q", b.Name, b.ToolVersion)
 	}
 	if want := `@rule\s+(?<id>[\w.-]+)@(?<rev>\d+)`; b.Markers["rule"] != want {
-		t.Errorf("marcador %q", b.Markers["rule"])
+		t.Errorf("marker %q", b.Markers["rule"])
 	}
 	if len(b.Agents) != 1 || !slices.Contains(b.Agents[0].Areas, "core/**/engine/**") {
-		t.Errorf("agentes %v", b.Agents)
+		t.Errorf("agents %v", b.Agents)
 	}
 	for _, f := range []string{
 		".git", "governance/rulebook/policies.json", "governance/rulebook/RULEBOOK.md",
@@ -111,7 +111,7 @@ func TestDefaultsCreateValidProjectWithExample(t *testing.T) {
 func TestRerunChangesNothing(t *testing.T) {
 	dir := project(t)
 	apply(t, dir, initw.Defaults(dir))
-	write(t, dir, "blueprint.json", "meu\n")
+	write(t, dir, "blueprint.json", "mine\n")
 	if err := os.Remove(filepath.Join(dir, ".gitignore")); err != nil {
 		t.Fatal(err)
 	}
@@ -120,8 +120,8 @@ func TestRerunChangesNothing(t *testing.T) {
 	if !r.AlreadyInitialized || len(r.Created) != 0 {
 		t.Errorf("report %+v", r)
 	}
-	if read(t, dir, "blueprint.json") != "meu\n" {
-		t.Error("blueprint.json foi sobrescrito")
+	if read(t, dir, "blueprint.json") != "mine\n" {
+		t.Error("blueprint.json was overwritten")
 	}
 	if _, err := os.Stat(filepath.Join(dir, ".gitignore")); err == nil {
 		t.Error("running again created a file")
@@ -134,10 +134,10 @@ func TestExistingFilesArePreserved(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "core/intent"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	write(t, dir, "core/intent/manifest.json", "meu\n")
+	write(t, dir, "core/intent/manifest.json", "mine\n")
 
 	r := apply(t, dir, initw.Defaults(dir))
-	if read(t, dir, "core/intent/manifest.json") != "meu\n" || !slices.Contains(r.Kept, "core/intent/manifest.json") {
+	if read(t, dir, "core/intent/manifest.json") != "mine\n" || !slices.Contains(r.Kept, "core/intent/manifest.json") {
 		t.Error("an existing file was changed or not reported")
 	}
 	if got := read(t, dir, ".gitignore"); !strings.HasPrefix(got, "secret.env\n") || !strings.Contains(got, "SPECS.md\n") {
@@ -171,10 +171,10 @@ func TestCustomAnswers(t *testing.T) {
 		t.Errorf("blueprint %+v", b)
 	}
 	if want := `//\s+@req\s+(?<id>[\w.-]+)#(?<rev>\d+)`; b.Markers["rule"] != want {
-		t.Errorf("marcador %q", b.Markers["rule"])
+		t.Errorf("marker %q", b.Markers["rule"])
 	}
 	if _, err := os.Stat(filepath.Join(dir, "core/domain/demo")); err == nil {
-		t.Error("exemplo criado mesmo recusado")
+		t.Error("example created even though declined")
 	}
 	if _, err := os.Stat(filepath.Join(dir, "logs")); err != nil {
 		t.Error("trail folder not created")

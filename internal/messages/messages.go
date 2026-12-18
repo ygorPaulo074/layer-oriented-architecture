@@ -59,6 +59,8 @@ var en = map[string]string{
 
 	"rule_rev_stale":            "the text of %q changed and the rev is still %d",
 	"version_bump_insufficient": "the change suggests %s (%s), but the version is %s",
+	"report_failed":             "the report phase could not generate %s: %v",
+	"report_kept":               "kept: it was edited by hand",
 	"compat_expired":            "the compatibility window of %s expired on %s",
 	"lock_written":              "lock.json written.",
 	"lock_change":               "%s: %s -> %s (suggestion: %s)",

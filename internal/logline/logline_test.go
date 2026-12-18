@@ -54,13 +54,13 @@ func TestAppendOnlyLayout(t *testing.T) {
 func TestPerformanceGoesToItsOwnFileAndIdentityIsStamped(t *testing.T) {
 	root := t.TempDir()
 	w := Writer{Root: root, Now: func() time.Time { return at }, Agents: []string{"bot"}}
-	r, err := w.Write(Record{Type: "metric", Env: "local", Source: "api", Agent: "bot", Identity: "forjada"})
+	r, err := w.Write(Record{Type: "metric", Env: "local", Source: "api", Agent: "bot", Identity: "forged"})
 	if err != nil || r.Class != Performance || r.Identity != "declared" {
 		t.Fatalf("%+v %v", r, err)
 	}
 	lines(t, filepath.Join(root, "local", "api", "2026-12-18", "metric.performance.jsonl"))
-	if r, _ := w.Write(Record{Type: "agent", Env: "local", Source: "api", Agent: "estranho"}); r.Identity != "undeclared" {
-		t.Errorf("identidade %q", r.Identity)
+	if r, _ := w.Write(Record{Type: "agent", Env: "local", Source: "api", Agent: "stranger"}); r.Identity != "undeclared" {
+		t.Errorf("identity %q", r.Identity)
 	}
 }
 
@@ -74,7 +74,7 @@ func TestRejectsBadRecords(t *testing.T) {
 		{Type: "event", Env: "local", Source: "api", Class: "temp"},
 	} {
 		if _, err := w.Write(r); err == nil {
-			t.Errorf("aceitou %+v", r)
+			t.Errorf("accepted %+v", r)
 		}
 	}
 }
@@ -92,7 +92,7 @@ func TestConcurrentWritesKeepWholeLines(t *testing.T) {
 	}
 	group.Wait()
 	if n := len(lines(t, filepath.Join(root, "local", "api", "2026-12-18", "event.jsonl"))); n != 50 {
-		t.Errorf("%d linhas", n)
+		t.Errorf("%d lines", n)
 	}
 }
 

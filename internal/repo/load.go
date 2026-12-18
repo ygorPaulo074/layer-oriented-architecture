@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"path"
 	"regexp"
@@ -109,7 +110,25 @@ type Config struct {
 		FailFast           *bool    `json:"fail_fast"`
 		DisabledPhases     []string `json:"disabled_phases"`
 		TestTimeoutSeconds int      `json:"test_timeout_seconds"`
+		Report             []string `json:"report"` // what the report phase generates, in order
+		Output             string   `json:"output"` // folder for generated files; empty = default places
 	} `json:"build"`
+}
+
+// OutputRoot is the folder that receives generated files, or "" for the default
+// places. It must stay inside the instance and away from sources and history.
+func (c Config) OutputRoot() (string, error) {
+	if c.Build.Output == "" {
+		return "", nil
+	}
+	root := path.Clean(c.Build.Output)
+	first, _, _ := strings.Cut(root, "/")
+	forbidden := []string{".", ".git", ".arch-lod", "core", "periphery", "governance", "trail"}
+	if !fs.ValidPath(root) || strings.ContainsAny(root, `\:`) ||
+		slices.ContainsFunc(forbidden, func(name string) bool { return strings.EqualFold(name, first) }) {
+		return "", fmt.Errorf("build.output %q is not allowed", c.Build.Output)
+	}
+	return root, nil
 }
 
 type blueprint struct {

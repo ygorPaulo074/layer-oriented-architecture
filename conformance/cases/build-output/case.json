@@ -1,0 +1,14 @@
+{
+  "description": "The report phase writes what was requested into the output root.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0,
+  "volatile": true,
+  "files": [
+    "generated/specs/core/domain/shop/node/cart/SPECS.md",
+    "generated/DIGEST.md",
+    "generated/.gitignore"
+  ]
+}

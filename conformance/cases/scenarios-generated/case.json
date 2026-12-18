@@ -1,5 +1,5 @@
 {
-  "description": "Depois de `test generate`, os ids ficam cobertos e em dia.",
+  "description": "After `test generate`, the ids are covered and up to date.",
   "setup": [
     [
       "test",

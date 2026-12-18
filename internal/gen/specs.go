@@ -17,6 +17,17 @@ func Specs(dir string) (Report, error) {
 	if err != nil {
 		return report, err
 	}
+	root, err := result.Config.OutputRoot()
+	if err == nil {
+		err = prepareOutput(dir, root)
+	}
+	if err != nil {
+		return report, err
+	}
+	specs := ""
+	if root != "" {
+		specs = path.Join(root, "specs")
+	}
 	lock := "no lock.json"
 	if data, err := fs.ReadFile(os.DirFS(dir), "lock.json"); err == nil {
 		lock = hash(data)
@@ -33,7 +44,7 @@ func Specs(dir string) (Report, error) {
 	}
 	for _, u := range result.Units {
 		body := spec(u, parent[u.ID], units, lock)
-		if err := report.write(dir, path.Join(u.Dir, "SPECS.md"), document(body), generatedDocument); err != nil {
+		if err := report.write(dir, path.Join(specs, u.Dir, "SPECS.md"), document(body), generatedDocument); err != nil {
 			return report, err
 		}
 	}
@@ -55,14 +66,14 @@ func contract(b *strings.Builder, u *repo.Unit, publicOnly bool) {
 	if c == nil {
 		return
 	}
-	fmt.Fprintf(b, "\nEstados: %s (inicial: %s). Eventos: %s.\n", strings.Join(c.States, ", "), c.Initial, strings.Join(c.Events, ", "))
+	fmt.Fprintf(b, "\nStates: %s (initial: %s). Events: %s.\n", strings.Join(c.States, ", "), c.Initial, strings.Join(c.Events, ", "))
 	if publicOnly {
 		return
 	}
 	for _, t := range c.Transitions {
 		to := "→ " + t.To
 		if !t.Allowed {
-			to = "proibida"
+			to = "forbidden"
 		}
 		fmt.Fprintf(b, "- %s: %s + %s %s\n", t.ID, t.From, t.Event, to)
 	}
@@ -79,7 +90,7 @@ func spec(u, parent *repo.Unit, units map[string]*repo.Unit, lock string) string
 		fmt.Fprintf(&b, "- Version: %s\n", u.Version)
 	}
 	if len(u.Rules) > 0 || u.Catalog != nil {
-		b.WriteString("\n## Contrato\n\n")
+		b.WriteString("\n## Contract\n\n")
 		contract(&b, u, false)
 	}
 

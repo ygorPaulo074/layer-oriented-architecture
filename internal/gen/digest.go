@@ -68,7 +68,7 @@ func Digest(dir string) (Report, error) {
 		fmt.Fprintf(&b, "- %s %s: `%s`\n", d.ID, d.Decision, oneLine(d.Reason))
 	}
 	b.WriteString("\n## Semantic verification\n\n")
-	fmt.Fprintf(&b, "- %d chamada(s); custo informado: %.4f\n", calls, spent)
+	fmt.Fprintf(&b, "- %d call(s); reported cost: %.4f\n", calls, spent)
 	b.WriteString("\n## Versions\n\n")
 	for _, u := range result.Units {
 		if u.Version != "" {
@@ -86,7 +86,7 @@ func Digest(dir string) (Report, error) {
 	}
 	section("Records by type", types, "- %s: %d\n")
 	section("Records by source", sources, "- `%s`: %d\n")
-	b.WriteString("\n## Erros agrupados\n\n")
+	b.WriteString("\n## Grouped errors\n\n")
 	if len(failures) == 0 {
 		b.WriteString("- none\n")
 	}
@@ -108,6 +108,13 @@ func Digest(dir string) (Report, error) {
 		fmt.Fprintf(&b, "- `%s`: %.1f ms\n", name, slowest[name])
 	}
 	b.WriteString("\n## Not available yet\n\nChanges since the previous period.\n")
-	err = report.write(dir, path.Join(trail, "DIGEST.md"), document(b.String()), generatedDocument)
+	output, err := result.Config.OutputRoot()
+	if err == nil {
+		err = prepareOutput(dir, output)
+	}
+	if err != nil {
+		return report, err
+	}
+	err = report.write(dir, path.Join(cmp.Or(output, trail), "DIGEST.md"), document(b.String()), generatedDocument)
 	return report, err
 }

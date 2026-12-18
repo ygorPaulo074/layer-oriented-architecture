@@ -68,7 +68,7 @@ func Parse(data []byte) (any, error) {
 func Validate(name string, value any) error {
 	s, ok := compiled[name]
 	if !ok {
-		return fmt.Errorf("schema desconhecido: %s", name)
+		return fmt.Errorf("unknown schema: %s", name)
 	}
 	return s.Validate(value)
 }

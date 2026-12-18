@@ -35,7 +35,7 @@ if (run.error) answer({ skipped: `claude client unavailable (${run.error.code})`
 
 try {
   const output = JSON.parse(run.stdout);
-  if (output.is_error) answer({ skipped: `o cliente claude falhou: ${String(output.result).slice(0, 200)}` });
+  if (output.is_error) answer({ skipped: `the claude client failed: ${String(output.result).slice(0, 200)}` });
   const verdict = JSON.parse(output.result.match(/\{[\s\S]*\}/)[0]);
   answer({
     verdict: verdict.verdict,

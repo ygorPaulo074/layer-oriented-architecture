@@ -144,7 +144,7 @@ func TestConformance(t *testing.T) {
 				if !reflect.DeepEqual(got[key], want[key]) {
 					g, _ := json.MarshalIndent(got[key], "", " ")
 					w, _ := json.MarshalIndent(want[key], "", " ")
-					t.Errorf("%q\nobtido: %s\nesperado: %s", key, g, w)
+					t.Errorf("%q\ngot: %s\nwant: %s", key, g, w)
 				}
 			}
 			if code != c.ExitCode {

@@ -54,7 +54,7 @@
     },
     {
       "id": "r.hit-counter.increment-by-one",
-      "text": "Incrementar soma 1.",
+      "text": "Increment adds 1.",
       "criticality": "business_rule",
       "visibility": "public",
       "reason": "Each hit counts once.",

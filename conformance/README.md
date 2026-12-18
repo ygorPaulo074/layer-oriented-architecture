@@ -45,3 +45,7 @@ The command in `adapter` of the engine manifest runs in the engine folder. It re
 
 - `{"protocol":1,"action":"test","unit":"engine.x"}` → `{"protocol":1,"skipped":"optional reason","tests":[{"id":"...","status":"passed|failed|skipped","reason":"..."}]}`
 - `{"protocol":1,"action":"mutate","unit":"engine.x","rules":[{"id":"r","locations":[{"file":"src/a","line":3}]}]}` → `{"protocol":1,"mutants":[{"rule":"r","id":"...","status":"killed|survived|skipped"}]}`
+
+## Report phase
+
+`build.report` in the blueprint lists what `build` generates at the end, in order: `summarize`, `specs`, `digest`, `html`. `build.output` is the folder that receives the files (`specs/<unit>/SPECS.md`, `DIGEST.md`, `report.html`). The phase `report` only appears when requested and never blocks: `report_failed` and `report_kept` are warnings.

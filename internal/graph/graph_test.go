@@ -13,7 +13,7 @@ func TestCycles(t *testing.T) {
 	}{
 		{"acyclic", map[string][]string{"a": {"b", "c"}, "b": {"c"}}, nil},
 		{"self loop", map[string][]string{"a": {"a"}}, [][]string{{"a"}}},
-		{"dois ciclos", map[string][]string{"d": {"c"}, "c": {"d"}, "b": {"a"}, "a": {"b", "c"}}, [][]string{{"a", "b"}, {"c", "d"}}},
+		{"two cycles", map[string][]string{"d": {"c"}, "c": {"d"}, "b": {"a"}, "a": {"b", "c"}}, [][]string{{"a", "b"}, {"c", "d"}}},
 	}
 	for _, c := range cases {
 		if got := Cycles(c.in); !reflect.DeepEqual(got, c.want) {

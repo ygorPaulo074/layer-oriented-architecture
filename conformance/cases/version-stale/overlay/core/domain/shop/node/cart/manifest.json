@@ -2,12 +2,12 @@
   "schema_version": 1,
   "id": "node.cart",
   "kind": "node",
-  "purpose": "Carrinho.",
+  "purpose": "Cart.",
   "version": "1.0.0",
   "rules": [
     {
       "id": "r.add",
-      "text": "Adicionar soma dois itens.",
+      "text": "Adding adds two items.",
       "criticality": "business_rule",
       "visibility": "public",
       "reason": "m",

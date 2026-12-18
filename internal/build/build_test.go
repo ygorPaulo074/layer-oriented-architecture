@@ -95,7 +95,7 @@ func TestNothingApprovedIsOnlyAWarning(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 	if got := phases(r); got != "state=passed structural=passed weight=passed executable=skipped mutation=skipped" {
-		t.Errorf("fases %s", got)
+		t.Errorf("phases %s", got)
 	}
 }
 
@@ -105,7 +105,7 @@ func TestRecordIsTheDefaultAndNeverBlocks(t *testing.T) {
 		t.Fatalf("passed=%v %v", r.Passed, codes(r))
 	}
 	if !strings.Contains(phases(r), "structural=findings") {
-		t.Errorf("fases %s", phases(r))
+		t.Errorf("phases %s", phases(r))
 	}
 }
 
@@ -157,7 +157,7 @@ func TestWeight(t *testing.T) {
 }
 
 func TestMissingAdapterIsSkippedWithReason(t *testing.T) {
-	for _, extra := range []obj{nil, {"adapter": []string{"arch-lod-programa-inexistente"}}} {
+	for _, extra := range []obj{nil, {"adapter": []string{"arch-lod-missing-program"}}} {
 		r := Run(project(t, nil, tree(extra)))
 		if !r.Passed || len(r.Tests) != 1 || r.Tests[0].Status != "skipped" || r.Tests[0].Reason == "" {
 			t.Errorf("%+v", r.Tests)

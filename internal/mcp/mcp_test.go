@@ -30,7 +30,7 @@ func TestServe(t *testing.T) {
 		`garbage`,
 	}, "\n") + "\n"
 	var out strings.Builder
-	if err := Serve(strings.NewReader(input), &out, "projeto", run); err != nil {
+	if err := Serve(strings.NewReader(input), &out, "project", run); err != nil {
 		t.Fatal(err)
 	}
 	var replies []map[string]any
@@ -43,7 +43,7 @@ func TestServe(t *testing.T) {
 	}
 	// A notification has no response.
 	if len(replies) != 8 {
-		t.Fatalf("%d respostas: %s", len(replies), out.String())
+		t.Fatalf("%d replies: %s", len(replies), out.String())
 	}
 	text := out.String()
 	for _, part := range []string{`"protocolVersion":"2025-06-18"`, `"name":"build"`, `"name":"proposal_list"`, `"isError":true`, `-32601`, `-32700`} {
@@ -55,8 +55,8 @@ func TestServe(t *testing.T) {
 		t.Error("approve is not offered to agents")
 	}
 	want := [][]string{
-		{"build", "projeto", "--json"},
-		{"proposal", "apply", "p1", "projeto", "--by", "a", "--reason", "b", "--json"},
+		{"build", "project", "--json"},
+		{"proposal", "apply", "p1", "project", "--by", "a", "--reason", "b", "--json"},
 	}
 	if !slices.EqualFunc(calls, want, slices.Equal) {
 		t.Errorf("%q", calls)

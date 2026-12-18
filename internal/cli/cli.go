@@ -259,6 +259,7 @@ func runCheck(c command) int {
 func runBuild(c command) int {
 	report := build.RunSemantic(c.dir, c.recordVerdict)
 	c.recordBuild(report)
+	c.generate(&report)
 	c.emit(report, func() {
 		for _, p := range report.Phases {
 			c.say("build_phase", p.ID, p.Status)
@@ -338,8 +339,8 @@ func runInit(c command) int {
 func runReport(c command) int {
 	page, err := report.HTML(c.dir)
 	name := c.values["--out"]
-	if name == "" {
-		name = filepath.Join(c.dir, "dist", "report.html")
+	if name == "" && err == nil {
+		name, err = c.reportFile()
 	}
 	if err == nil {
 		err = os.MkdirAll(filepath.Dir(name), 0o755)

@@ -69,9 +69,14 @@ small{color:#666}
 
 // HTML builds the report of the instance in dir.
 func HTML(dir string) ([]byte, error) {
+	return Page(dir, build.Run(dir))
+}
+
+// Page builds the report from a build already run.
+func Page(dir string, run build.Report) ([]byte, error) {
 	fsys := os.DirFS(dir)
 	result := repo.Load(fsys)
-	p := page{Build: build.Run(dir), Proposals: gov.Open(dir), Decisions: gov.Decisions(fsys)}
+	p := page{Build: run, Proposals: gov.Open(dir), Decisions: gov.Decisions(fsys)}
 
 	health := map[string]build.Unit{}
 	for _, u := range p.Build.Units {
@@ -134,6 +139,9 @@ func HTML(dir string) ([]byte, error) {
 			trail = path.Clean(d.Path)
 			break
 		}
+	}
+	if root, err := result.Config.OutputRoot(); err == nil && root != "" {
+		trail = root
 	}
 	if data, err := fs.ReadFile(fsys, path.Join(trail, "DIGEST.md")); err == nil {
 		p.Digest = string(data)

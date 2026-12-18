@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "satellite.analyzer",
   "kind": "satellite",
-  "purpose": "Analisa logs.",
+  "purpose": "Analyzes logs.",
   "uses": [
     "node.cart"
   ]

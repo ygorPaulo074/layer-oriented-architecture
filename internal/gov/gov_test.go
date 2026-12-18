@@ -64,7 +64,7 @@ func TestNewRuleAllocatesIds(t *testing.T) {
 
 func open(t *testing.T, dir string, files ...File) string {
 	t.Helper()
-	p, err := Propose(dir, Proposal{Author: "bot", Summary: "mudar", Reason: "porque", Files: files})
+	p, err := Propose(dir, Proposal{Author: "bot", Summary: "change", Reason: "because", Files: files})
 	if err != nil || p.Status != "open" {
 		t.Fatal(p, err)
 	}
@@ -73,22 +73,22 @@ func open(t *testing.T, dir string, files ...File) string {
 
 func TestApplyRecordsDecision(t *testing.T) {
 	dir := project(t)
-	id := open(t, dir, File{Path: "core/domain/d/nota.txt", Content: "oi\n"})
+	id := open(t, dir, File{Path: "core/domain/d/note.txt", Content: "hi\n"})
 	if len(Open(dir)) != 1 {
 		t.Fatal("proposal not listed")
 	}
 	if _, err := Decide(dir, id, "approved", "", "ok"); err == nil {
 		t.Fatal("decision without an author")
 	}
-	d, err := Decide(dir, id, "approved", "master_ai", "faz sentido")
+	d, err := Decide(dir, id, "approved", "master_ai", "makes sense")
 	if err != nil || d.Communicated != "pending" {
 		t.Fatal(d, err)
 	}
-	if read(t, dir, "core/domain/d/nota.txt") != "oi\n" || len(Open(dir)) != 0 {
+	if read(t, dir, "core/domain/d/note.txt") != "hi\n" || len(Open(dir)) != 0 {
 		t.Error("did not apply")
 	}
-	if _, err := Decide(dir, id, "rejected", "dev", "tarde"); err == nil {
-		t.Error("decidiu duas vezes")
+	if _, err := Decide(dir, id, "rejected", "dev", "late"); err == nil {
+		t.Error("decided twice")
 	}
 	if got := Uncommunicated(dir); len(got) != 1 || got[0].ID != d.ID {
 		t.Fatalf("%+v", got)
@@ -113,11 +113,11 @@ func TestRejectChangesNothingAndUnsafePathsFail(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "core/a.txt")); err == nil {
-		t.Error("rejeitada foi aplicada")
+		t.Error("a rejected proposal was applied")
 	}
-	for _, path := range []string{"../fora", "trail/x", "governance/decisions/decisions.jsonl", ".git/config", "Trail/x", "governance/./decisions/x"} {
+	for _, path := range []string{"../outside", "trail/x", "governance/decisions/decisions.jsonl", ".git/config", "Trail/x", "governance/./decisions/x"} {
 		if _, err := Propose(dir, Proposal{Author: "bot", Summary: "s", Reason: "r", Files: []File{{Path: path}}}); err == nil {
-			t.Errorf("aceitou path %q", path)
+			t.Errorf("accepted path %q", path)
 		}
 	}
 }
@@ -133,7 +133,7 @@ func TestDecisionMissing(t *testing.T) {
 
 func TestApproveWritesStateAndDecision(t *testing.T) {
 	dir := project(t)
-	d, err := Approve(dir, "node.pay", "dev", "pronto")
+	d, err := Approve(dir, "node.pay", "dev", "ready")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -158,7 +158,7 @@ func TestChangelogAndDiaryOnlyAppend(t *testing.T) {
 	if err != nil || e.TaskOrigin != "self_declared" || e.LockHashEnd == "" {
 		t.Fatal(e, err)
 	}
-	if err := Diary(dir, "bot", "primeiro"); err != nil {
+	if err := Diary(dir, "bot", "first"); err != nil {
 		t.Fatal(err)
 	}
 	log := read(t, dir, "trail/agents/bot/changelog.jsonl")
@@ -166,13 +166,13 @@ func TestChangelogAndDiaryOnlyAppend(t *testing.T) {
 	if _, err := Changelog(dir, Entry{Agent: "bot", Changes: []string{"b"}}); err != nil {
 		t.Fatal(err)
 	}
-	if err := Diary(dir, "bot", "segundo"); err != nil {
+	if err := Diary(dir, "bot", "second"); err != nil {
 		t.Fatal(err)
 	}
 	if got := read(t, dir, "trail/agents/bot/changelog.jsonl"); !strings.HasPrefix(got, log) || strings.Count(got, "\n") != 2 {
-		t.Error("changelog reescrito")
+		t.Error("changelog rewritten")
 	}
-	if got := read(t, dir, "trail/agents/bot/diary.md"); !strings.HasPrefix(got, diary) || !slices.Contains(strings.Split(got, "\n"), "segundo") {
+	if got := read(t, dir, "trail/agents/bot/diary.md"); !strings.HasPrefix(got, diary) || !slices.Contains(strings.Split(got, "\n"), "second") {
 		t.Error("diary rewritten")
 	}
 	if _, err := Changelog(dir, Entry{Agent: "../x"}); err == nil {
