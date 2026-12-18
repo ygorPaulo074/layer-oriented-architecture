@@ -2,18 +2,14 @@ package gen
 
 import (
 	"cmp"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"io/fs"
 	"maps"
-	"os"
 	"path"
 	"path/filepath"
 	"slices"
 	"strings"
 
-	"arch-lod/internal/schema"
+	"arch-lod/internal/logline"
 )
 
 // Digest resume a trail ao lado dos dados. É porta de entrada, não prova.
@@ -22,58 +18,32 @@ func Digest(dir string) (Report, error) {
 	if err != nil {
 		return report, err
 	}
-	trail := "trail"
-	for _, d := range result.Config.Trail.Destinations {
-		if d.Type == "folder" && d.Path != "" {
-			if !filepath.IsLocal(d.Path) {
-				return report, fmt.Errorf("pasta da trail fora do projeto: %q", d.Path)
-			}
-			trail = path.Clean(filepath.ToSlash(d.Path))
-			break
-		}
+	writers, _, err := logline.Writers(dir, result.Config)
+	if err != nil {
+		return report, err
 	}
+	root := writers[0].Root
+	relative, err := filepath.Rel(dir, root)
+	if err != nil {
+		return report, err
+	}
+	trail := filepath.ToSlash(relative)
 
 	types, sources, failures := map[string]int{}, map[string]int{}, map[string]int{}
-	invalid := 0
-	fsys := os.DirFS(dir)
-	err = fs.WalkDir(fsys, trail, func(file string, d fs.DirEntry, err error) error {
-		if err != nil {
-			if file == trail && errors.Is(err, fs.ErrNotExist) {
-				return nil
-			}
-			return err
+	slowest := map[string]float64{}
+	summaries := 0
+	invalid, err := logline.Read(root, func(r logline.Record) {
+		types[r.Type]++
+		sources[oneLine(r.Source)]++
+		if r.Type == "error" {
+			message, _ := r.Data["message"].(string)
+			failures[oneLine(cmp.Or(message, "(sem mensagem)"))]++
 		}
-		if d.IsDir() || path.Ext(file) != ".jsonl" || !d.Type().IsRegular() {
-			return nil
+		if p95, isSummary := r.Data["p95"].(float64); isSummary && r.Type == "metric" && r.Class == logline.Audit {
+			name, _ := r.Data["name"].(string)
+			summaries++
+			slowest[oneLine(name)] = max(slowest[oneLine(name)], p95)
 		}
-		data, err := fs.ReadFile(fsys, file)
-		if err != nil {
-			return err
-		}
-		for _, line := range strings.Split(string(data), "\n") {
-			if strings.TrimSpace(line) == "" {
-				continue
-			}
-			value, err := schema.Parse([]byte(line))
-			if err == nil {
-				err = schema.Validate("trail-record", value)
-			}
-			var record struct {
-				Type, Source string
-				Data         map[string]any
-			}
-			if err != nil || json.Unmarshal([]byte(line), &record) != nil {
-				invalid++
-				continue
-			}
-			types[record.Type]++
-			sources[oneLine(record.Source)]++
-			if record.Type == "error" {
-				message, _ := record.Data["message"].(string)
-				failures[oneLine(cmp.Or(message, "(sem mensagem)"))]++
-			}
-		}
-		return nil
 	})
 	if err != nil {
 		return report, err
@@ -109,7 +79,16 @@ func Digest(dir string) (Report, error) {
 	if invalid > 0 {
 		fmt.Fprintf(&b, "\n%d linha(s) inválida(s) na trail foram ignoradas.\n", invalid)
 	}
-	b.WriteString("\n## Ainda indisponível\n\nUnidades mais lentas, resumos de janela e mudanças desde o período anterior dependem da gravação da trail (M5); decisões não comunicadas, da governança (M7).\n")
+	fmt.Fprintf(&b, "\n## Mais lentas (maior p95 em %d resumo(s) de janela)\n\n", summaries)
+	names := slices.Collect(maps.Keys(slowest))
+	slices.SortFunc(names, func(a, c string) int { return cmp.Or(cmp.Compare(slowest[c], slowest[a]), cmp.Compare(a, c)) })
+	if len(names) == 0 {
+		b.WriteString("- nenhum resumo ainda (`trail summarize`)\n")
+	}
+	for _, name := range names[:min(len(names), 5)] {
+		fmt.Fprintf(&b, "- `%s`: %.1f ms\n", name, slowest[name])
+	}
+	b.WriteString("\n## Ainda indisponível\n\nMudanças desde o período anterior; decisões não comunicadas, da governança (M7).\n")
 	err = report.write(dir, path.Join(trail, "DIGEST.md"), document(b.String()), generatedDocument)
 	return report, err
 }

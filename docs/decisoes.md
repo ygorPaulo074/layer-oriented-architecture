@@ -99,3 +99,19 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D40. Teste ligado a um evento** é o `covers` de um cenário em `tests/scenarios/`. Só a `build` cobra, não o `check`.
 
 **D41. `DIGEST.md` parcial:** versões, contagens e erros agrupados. O resto depende do M5 e do M7 e aparece como indisponível.
+
+## 2026-12-18 — M5
+
+**D42. Comandos** `arch-lod log` e `arch-lod trail summarize`. A `build` anota um registro `build` com as fases e uma assinatura por falha (seção 9.2). Falhar em anotar não muda o resultado da build. Substitui, para a linha de comando, o "a build não grava nada".
+
+**D43. Identidade.** Vem de `--agent` ou `ARCH_LOD_AGENT` e é carimbada como `declared`, `undeclared` ou `unknown`. É autodeclarada: a identidade forte é a da plataforma (seção 9.3). Nada é recusado por identidade.
+
+**D44. Desempenho em arquivo próprio** (`<tipo>.performance.jsonl`), para poder expirar sem tocar os de auditoria.
+
+**D45. Janelas** de 5 min a cada 30 s por padrão, alinhadas ao intervalo. `summarize` só resume janelas fechadas e não repete resumo. Percentil pelo posto mais próximo.
+
+**D46. Nada apaga a trail.** A expiração dos registros de desempenho não foi implementada: apagar é irreversível e a especificação não diz o prazo.
+
+**D47. Só o destino `folder`.** `database` e `collector` geram aviso; se forem os únicos, `log` falha.
+
+**D48. Sem detecção de alteração na trail.** Proposta uma verificação contra o git (`trail_rewritten`); o dev preferiu seguir as instruções atuais. A limitação fica: a ferramenta só acrescenta, mas não percebe se outro programa alterar os arquivos.

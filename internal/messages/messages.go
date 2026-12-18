@@ -52,7 +52,12 @@ var pt = map[string]string{
 	"gen_done":           "%d arquivo(s) gravado(s).",
 	"gen_failed":         "Não foi possível gerar: %v",
 
-	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s specs|digest [pasta] [--json]\n     %[1]s test generate [pasta] [--json]\n     %[1]s version",
+	"log_failed":     "Não foi possível registrar: %v",
+	"log_done":       "registrado: %s",
+	"log_skipped":    "destino ainda não implementado: %s",
+	"log_summarized": "%d resumo(s) gravado(s).",
+
+	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s specs|digest [pasta] [--json]\n     %[1]s test generate [pasta] [--json]\n     %[1]s log [pasta] --type t --source s [--env e] [--agent a] [--class c] [--corrects id] [--data json]\n     %[1]s trail summarize [pasta] [--json]\n     %[1]s version",
 	"nothing_approved": "nada aprovado ainda",
 
 	"ask_name":         "Nome do projeto",

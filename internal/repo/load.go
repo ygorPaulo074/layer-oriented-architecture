@@ -59,11 +59,16 @@ type Levels struct {
 
 // Config é a parte do blueprint que a build usa.
 type Config struct {
+	Agents []struct {
+		ID string `json:"id"`
+	} `json:"agents"`
 	Trail struct {
 		Destinations []struct {
 			Type string `json:"type"`
 			Path string `json:"path"`
 		} `json:"destinations"`
+		WindowSeconds         int `json:"window_seconds"`
+		WindowIntervalSeconds int `json:"window_interval_seconds"`
 	} `json:"trail"`
 	Levels Levels `json:"levels"`
 	Limits struct {
@@ -82,10 +87,7 @@ type Config struct {
 
 type blueprint struct {
 	Config
-	Markers map[string]string `json:"markers"`
-	Agents  []struct {
-		ID string `json:"id"`
-	} `json:"agents"`
+	Markers     map[string]string `json:"markers"`
 	Deployables []struct {
 		ID        string   `json:"id"`
 		Engines   []string `json:"engines"`

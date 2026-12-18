@@ -97,3 +97,19 @@
 - DIGEST: unidades mais lentas, resumos de janela, mudanças desde o período anterior (M5) e decisões (M7). Só testado com registros escritos pelo teste.
 - O ganho do `SPECS.md` frente a ler o JSON continua estimativa (seção 17).
 - A execução dos cenários de dados depende de cada driver; o exemplo os pula.
+
+## M5 — Trail: pronto para o destino pasta (2026-12-18)
+
+**O que ficou pronto**
+- Gravação só de acréscimo, JSON Lines validado por schema, classes `audit` e `performance`, janelas com p50/p95.
+- `log`, `trail summarize`; a `build` anota na trail; o DIGEST mostra as operações mais lentas.
+- Conformidade: `trail-log`.
+
+**Verificado:** testes no Windows e no Linux, incluindo 50 gravações simultâneas no mesmo arquivo; ciclo `init` → `build` → `log` → `summarize` → `digest` no Windows.
+
+**Não verificado / não feito**
+- Gravações simultâneas vindas de processos diferentes.
+- Destinos banco e coletor; OpenTelemetry (não validado).
+- Expiração dos registros de desempenho.
+- "Agentes não escrevem na trail" não é imposto: é a política; o sistema de arquivos permite.
+- Módulo de registro da trail para o software em execução (seção 12).

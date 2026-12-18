@@ -1,0 +1,17 @@
+{
+  "description": "`log` carimba identidade, classe e horário.",
+  "args": [
+    "log",
+    "--type",
+    "agent",
+    "--source",
+    "api",
+    "--agent",
+    "bot",
+    "--data",
+    "{\"a\":1}",
+    "--json"
+  ],
+  "exit_code": 0,
+  "volatile": true
+}

@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"arch-lod/internal/build"
@@ -31,6 +32,7 @@ type command struct {
 	dir         string
 	json, yes   bool
 	oft         bool
+	values      map[string]string
 	in          io.Reader
 	out, errOut io.Writer
 }
@@ -55,7 +57,14 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		args = args[1:]
 	}
+	if name == "trail" {
+		if len(args) < 2 || args[1] != "summarize" {
+			return usage()
+		}
+		args = args[1:]
+	}
 	run, found := map[string]func(command) int{
+		"log": runLog, "trail": runSummarize,
 		"specs": runGen(gen.Specs), "digest": runGen(gen.Digest), "test": runGen(gen.Scenarios),
 		"init": runInit, "check": runCheck, "build": runBuild, "detect": runDetect, "trace": runTrace,
 	}[name]
@@ -63,9 +72,20 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return usage()
 	}
 
-	c := command{in: stdin, out: stdout, errOut: stderr}
-	for _, a := range args[1:] {
+	c := command{in: stdin, out: stdout, errOut: stderr, values: map[string]string{}}
+	accepted := map[string][]string{
+		"log":   {"--type", "--source", "--env", "--agent", "--class", "--corrects", "--data"},
+		"build": {"--env", "--agent"},
+	}[name]
+	for i := 1; i < len(args); i++ {
+		a := args[i]
 		switch {
+		case slices.Contains(accepted, a):
+			if i+1 == len(args) {
+				return usage()
+			}
+			i++
+			c.values[a] = args[i]
 		case a == "--oft" && name == "trace":
 			c.oft = true
 		case a == "--json":
@@ -201,6 +221,7 @@ func runCheck(c command) int {
 
 func runBuild(c command) int {
 	report := build.Run(c.dir)
+	c.recordBuild(report)
 	c.emit(report, func() {
 		for _, p := range report.Phases {
 			c.say("build_phase", p.ID, p.Status)

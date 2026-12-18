@@ -20,7 +20,8 @@ type caseFile struct {
 	Setup    [][]string `json:"setup"` // comandos que preparam a pasta
 	Args     []string   `json:"args"`
 	ExitCode int        `json:"exit_code"`
-	Files    []string   `json:"files"` // arquivos que precisam existir depois
+	Files    []string   `json:"files"`    // arquivos que precisam existir depois
+	Volatile bool       `json:"volatile"` // a saída tem identificador e horário
 }
 
 func exists(path string) bool {
@@ -135,7 +136,7 @@ func TestConformance(t *testing.T) {
 			// Determinismo: outra cópia nova dá a mesma saída e os mesmos arquivos.
 			twin := prepare(t, dir, c)
 			again, _ := execute(t, twin, c.Args)
-			if os.Getenv("ARCH_LOD_BIN") == "" && !bytes.Equal(out, again) {
+			if !c.Volatile && os.Getenv("ARCH_LOD_BIN") == "" && !bytes.Equal(out, again) {
 				t.Errorf("saída não determinística:\n%s\n%s", out, again)
 			}
 			for _, f := range c.Files {

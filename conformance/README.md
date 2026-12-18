@@ -72,6 +72,10 @@ O comando está em `adapter` no manifesto da engine e roda na pasta dela. Recebe
 | `event_untested` | id de transição ou limite sem cenário (um por id) |
 | `scenarios_outdated` | cenários gerados de um catálogo ou schema anterior |
 
+## Trail (M5)
+
+`log` devolve o registro gravado. `volatile: true` em `case.json` dispensa a comparação entre duas execuções (há identificador e horário).
+
 ## Campos de `case.json` (a partir do M1)
 
 `setup` lista comandos que preparam a pasta antes do comando avaliado. `files` lista arquivos que precisam existir depois. `repo/` é opcional (ausente = pasta vazia), e todo caso roda numa cópia.

@@ -52,6 +52,13 @@
     },
     "data": {
       "type": "object"
+    },
+    "identity": {
+      "enum": [
+        "declared",
+        "undeclared",
+        "unknown"
+      ]
     }
   },
   "additionalProperties": false,

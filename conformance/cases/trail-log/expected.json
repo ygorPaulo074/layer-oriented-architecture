@@ -1,0 +1,11 @@
+{
+  "type": "agent",
+  "class": "audit",
+  "env": "local",
+  "source": "api",
+  "agent": "bot",
+  "identity": "declared",
+  "data": {
+    "a": 1
+  }
+}
