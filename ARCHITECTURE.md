@@ -277,7 +277,7 @@ An instance is the unit of LOD: a folder with one `blueprint.json`, one `lock.js
 | `reason` | Why the rule exists. Mandatory. |
 | `events` | Ids of related events. |
 | `executable` | The form and reference that check the rule. |
-| `revision` | Hash of the rule, computed by the build. |
+| `revision` | Number of the rule, starting at 1 and raised by the tool when the rule changes. Markers cite it. |
 
 A rule declares an executable form and a `ref` to the artifact that checks it. A rule MAY declare several forms, and passes only if all pass. A rule with no form, or with a missing `ref`, is `unverified`.
 
@@ -307,7 +307,7 @@ Every event id MUST have a linked test. The structural phase MUST verify that ev
 
 - `state.json` holds the approved baseline: lifecycle stage, approved version and revision, and a reference to the approval decision. It changes only through the approval command.
 - Lifecycle: `draft` → `defined` → `implementing` → `approved` → `deprecated`.
-- Health is not stored. It is a build output: `unverified`, `verified`, `outdated`, `conflicting` or `broken`.
+- Health is not stored. It is a build output: `unverified`, `verified`, `outdated` or `broken`.
 
 ---
 
@@ -493,7 +493,7 @@ A marker proves nothing by itself. A link from a rule to code is **strong** only
 
 ## 10.1 Versions
 
-A node has a semantic version. Each rule has a revision hash. The build suggests the version bump and the developer decides. The suggestion is recorded.
+A node has a semantic version. Each rule has a revision number. The build suggests the version bump and the developer decides. The suggestion is recorded.
 
 | Change | Suggested bump |
 |---|---|
@@ -908,7 +908,7 @@ Illustrative values. Limits are examples, not recommended defaults.
   "reason": "Prevents paying out more than was collected.",
   "events": ["T05"],
   "executable": {"form": "property", "ref": "tests/manual/refund-sum.property.ts"},
-  "revision": "a91f3c"
+  "revision": 3
 }
 ```
 

@@ -52,8 +52,8 @@ Work needed to close the gaps with `ARCHITECTURE.md` (groups 2 to 5). Section an
 ### T07. External acknowledgment
 - Spec: §13.1 (lines 624–628). A unit depending on an external with `verified_against_real: never` requires explicit acknowledgment by the developer, recorded.
 
-### T08. `conflicting` health
-- Spec: §6.3 (lines 306–312). The specification does not define when a unit is conflicting: propose a definition to the developer before coding.
+### T08. Removed
+`conflicting` health was removed from the specification (D82).
 
 ### T09. Split and merge suggestions
 - Spec: §7.2 (lines 332–348). Above a limit: suggestion. Above limit × `extreme_factor`: violation.

@@ -10,7 +10,6 @@ Found by reading schemas and code; "missing" means it was not found, not that ea
 | §12.1 trail data must not be committed | the generated `.gitignore` does not exclude it |
 | §11.1 enforced policies; §11.3 conformance checking | every policy is guidance |
 | §13.1 acknowledgment for externals marked `never` | missing |
-| §6.3 `conflicting` health | never set |
 | §7.2 suggestion above a limit; violation at limit × `extreme_factor` | `extreme` is one absolute number |
 
 ## Incompatible formats
