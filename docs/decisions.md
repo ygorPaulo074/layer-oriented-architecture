@@ -113,3 +113,4 @@ Append-only log: to correct an entry, write a new one citing it. On 2026-12-18 t
 - **D77** (developer) The two bootstrap guides were deleted.
 - **D78** (developer) `build.report` chains generation at the end of `build` (phase `report`, never blocks) and `build.output` sets a root for generated files, also used by `specs`, `digest` and `report`. Only the tool's own generators, not shell commands. The root is git-ignored and may not be a source or history folder.
 - **D79** (developer) `CAVEATS.md` removed, `CLAUDE.md` rewritten for the current project, large Go files split, `site/` created for GitHub Pages (not published yet).
+- **D80** (developer) Layers follow section 4.1: `author` and `approval` replace `governance`. They describe the normal flow and are not enforced. No migration: nothing was released.

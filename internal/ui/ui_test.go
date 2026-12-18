@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-const valid = `{"schema_version":1,"name":"store","tool_version":"0.1.0","layers":[{"id":"intent","governance":"human"},{"id":"domain","governance":"human"},{"id":"node","governance":"reinforced"},{"id":"engine","governance":"agents"}],"markers":{"rule":"@rule (?<id>[\\w.-]+)@(?<rev>\\d+)"}}`
+const valid = `{"schema_version":1,"name":"store","tool_version":"0.1.0","layers":[{"id":"intent","author": "human", "approval": "human"},{"id":"domain","author": "human", "approval": "human"},{"id":"node","author": "any", "approval": "proposal"},{"id":"engine","author": "ai", "approval": "none"}],"markers":{"rule":"@rule (?<id>[\\w.-]+)@(?<rev>\\d+)"}}`
 
 func TestSaveOnlyValidBlueprintFromTheOwnPage(t *testing.T) {
 	dir := t.TempDir()

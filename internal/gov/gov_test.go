@@ -36,7 +36,7 @@ func read(t *testing.T, dir, name string) string {
 func project(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	write(t, dir, "blueprint.json", `{"schema_version":1,"name":"x","tool_version":"0.1.0","layers":[{"id":"intent","governance":"human"},{"id":"domain","governance":"human"},{"id":"node","governance":"reinforced"},{"id":"engine","governance":"agents"}],"markers":{"rule":"@rule (?<id>[\\w.-]+)@(?<rev>\\d+)"},"agents":[{"id":"bot","areas":["core/**"]}]}`)
+	write(t, dir, "blueprint.json", `{"schema_version":1,"name":"x","tool_version":"0.1.0","layers":[{"id":"intent","author": "human", "approval": "human"},{"id":"domain","author": "human", "approval": "human"},{"id":"node","author": "any", "approval": "proposal"},{"id":"engine","author": "ai", "approval": "none"}],"markers":{"rule":"@rule (?<id>[\\w.-]+)@(?<rev>\\d+)"},"agents":[{"id":"bot","areas":["core/**"]}]}`)
 	write(t, dir, "core/domain/d/manifest.json", `{"schema_version":1,"id":"domain.d","kind":"domain","purpose":"d","members":["node.pay"]}`)
 	write(t, dir, node, `{"schema_version":1,"id":"node.pay","kind":"node","purpose":"p","version":"1.0.0"}`+"\n")
 	return dir

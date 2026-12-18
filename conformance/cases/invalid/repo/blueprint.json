@@ -5,19 +5,23 @@
   "layers": [
     {
       "id": "intent",
-      "governance": "human"
+      "author": "human",
+      "approval": "human"
     },
     {
       "id": "domain",
-      "governance": "human"
+      "author": "human",
+      "approval": "human"
     },
     {
       "id": "node",
-      "governance": "reinforced"
+      "author": "any",
+      "approval": "proposal"
     },
     {
       "id": "engine",
-      "governance": "agents"
+      "author": "ai",
+      "approval": "none"
     }
   ],
   "markers": {

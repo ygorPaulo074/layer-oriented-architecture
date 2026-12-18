@@ -27,17 +27,25 @@
             "id": {
               "const": "intent"
             },
-            "governance": {
+            "author": {
               "enum": [
                 "human",
-                "reinforced",
-                "agents"
+                "ai",
+                "any"
+              ]
+            },
+            "approval": {
+              "enum": [
+                "none",
+                "proposal",
+                "human"
               ]
             }
           },
           "required": [
             "id",
-            "governance"
+            "author",
+            "approval"
           ],
           "additionalProperties": false
         },
@@ -47,17 +55,25 @@
             "id": {
               "const": "domain"
             },
-            "governance": {
+            "author": {
               "enum": [
                 "human",
-                "reinforced",
-                "agents"
+                "ai",
+                "any"
+              ]
+            },
+            "approval": {
+              "enum": [
+                "none",
+                "proposal",
+                "human"
               ]
             }
           },
           "required": [
             "id",
-            "governance"
+            "author",
+            "approval"
           ],
           "additionalProperties": false
         },
@@ -67,17 +83,25 @@
             "id": {
               "const": "node"
             },
-            "governance": {
+            "author": {
               "enum": [
                 "human",
-                "reinforced",
-                "agents"
+                "ai",
+                "any"
+              ]
+            },
+            "approval": {
+              "enum": [
+                "none",
+                "proposal",
+                "human"
               ]
             }
           },
           "required": [
             "id",
-            "governance"
+            "author",
+            "approval"
           ],
           "additionalProperties": false
         },
@@ -87,17 +111,25 @@
             "id": {
               "const": "engine"
             },
-            "governance": {
+            "author": {
               "enum": [
                 "human",
-                "reinforced",
-                "agents"
+                "ai",
+                "any"
+              ]
+            },
+            "approval": {
+              "enum": [
+                "none",
+                "proposal",
+                "human"
               ]
             }
           },
           "required": [
             "id",
-            "governance"
+            "author",
+            "approval"
           ],
           "additionalProperties": false
         }

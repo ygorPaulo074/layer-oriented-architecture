@@ -42,7 +42,7 @@ const base = `{"schema_version":1,"id":"node.n","kind":"node","purpose":"n","ver
 func project(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	write(t, dir, "blueprint.json", `{"schema_version":1,"name":"x","tool_version":"0.1.0","layers":[{"id":"intent","governance":"human"},{"id":"domain","governance":"human"},{"id":"node","governance":"reinforced"},{"id":"engine","governance":"agents"}],"markers":{"rule":"@rule (?<id>[\\w.-]+)@(?<rev>\\d+)"}}`)
+	write(t, dir, "blueprint.json", `{"schema_version":1,"name":"x","tool_version":"0.1.0","layers":[{"id":"intent","author": "human", "approval": "human"},{"id":"domain","author": "human", "approval": "human"},{"id":"node","author": "any", "approval": "proposal"},{"id":"engine","author": "ai", "approval": "none"}],"markers":{"rule":"@rule (?<id>[\\w.-]+)@(?<rev>\\d+)"}}`)
 	write(t, dir, "core/domain/d/manifest.json", `{"schema_version":1,"id":"domain.d","kind":"domain","purpose":"d","members":["node.n","node.u"]}`)
 	write(t, dir, node, base)
 	write(t, dir, user, `{"schema_version":1,"id":"node.u","kind":"node","purpose":"u","version":"1.0.0","uses":["node.n"]}`)

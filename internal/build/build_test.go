@@ -15,9 +15,9 @@ type obj = map[string]any
 func project(t *testing.T, extra obj, files map[string]any) string {
 	t.Helper()
 	dir := t.TempDir()
-	layer := func(id, g string) obj { return obj{"id": id, "governance": g} }
+	layer := func(id, author, approval string) obj { return obj{"id": id, "author": author, "approval": approval} }
 	bp := obj{"schema_version": 1, "name": "x", "tool_version": "0.1.0",
-		"layers":  []obj{layer("intent", "human"), layer("domain", "human"), layer("node", "reinforced"), layer("engine", "agents")},
+		"layers":  []obj{layer("intent", "human", "human"), layer("domain", "human", "human"), layer("node", "any", "proposal"), layer("engine", "ai", "none")},
 		"markers": obj{"rule": `@rule (?<id>[\w.-]+)@(?<rev>\d+)`}}
 	for k, v := range extra {
 		bp[k] = v

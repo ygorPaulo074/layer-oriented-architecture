@@ -95,15 +95,17 @@ func blueprint(a Answers) ([]byte, error) {
 			semantic["adapter"] = []string{"node", "build/semantic/client.mjs"}
 		}
 	}
-	layer := func(id, governance string) object { return object{"id": id, "governance": governance} }
+	layer := func(id, author, approval string) object {
+		return object{"id": id, "author": author, "approval": approval}
+	}
 	return encode(blueprintFile{
 		SchemaVersion: 1,
 		Name:          a.Name,
 		ToolVersion:   cmp.Or(a.ToolVersion, meta.Version),
 		Subjects:      a.Subjects,
 		Layers: []object{
-			layer("intent", "human"), layer("domain", "human"),
-			layer("node", "reinforced"), layer("engine", "agents"),
+			layer("intent", "human", "human"), layer("domain", "human", "human"),
+			layer("node", "any", "proposal"), layer("engine", "ai", "none"),
 		},
 		Markers:      object{"rule": rule, "infra": "@infra", "file_header": `@engine\s+(?<id>[\w.-]+)`},
 		Agents:       []object{{"id": a.AgentID, "areas": a.AgentAreas}},

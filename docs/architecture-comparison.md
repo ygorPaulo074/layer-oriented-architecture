@@ -17,7 +17,6 @@ Found by reading schemas and code; "missing" means it was not found, not that ea
 
 | Item | Specification | Tool |
 |---|---|---|
-| Layers | `author` + `approval` | `governance` |
 | Reactions | `reactions.default` / `overrides[scope]` | `levels.default` / `areas[area, check]` |
 | Rule | `executable {form, ref}`, `revision` | `verification` list, no `ref` |
 | Agents | `propose_only` | rejected by the schema |
