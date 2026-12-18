@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"arch-lod/internal/detect"
+	"arch-lod/internal/gen"
 	"arch-lod/internal/meta"
 	"arch-lod/templates"
 )
@@ -244,6 +245,12 @@ func Apply(dir string, a Answers) (Report, error) {
 		return r, err
 	}
 	r.Git = gitInit(dir)
-	// Por último: se algo falhar antes, o init pode ser repetido.
-	return r, r.create(dir, "blueprint.json", config)
+	// Se algo falhar antes do blueprint, o init pode ser repetido.
+	if err := r.create(dir, "blueprint.json", config); err != nil {
+		return r, err
+	}
+	scenarios, err := gen.Scenarios(dir)
+	r.Created = append(r.Created, scenarios.Written...)
+	r.Kept = append(r.Kept, scenarios.Kept...)
+	return r, err
 }

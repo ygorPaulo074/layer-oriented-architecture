@@ -61,6 +61,27 @@ func execute(t *testing.T, repo string, args []string) ([]byte, int) {
 	return stdout.Bytes(), code
 }
 
+// prepare copia o caso para uma pasta nova, para nunca alterar a suíte, e roda
+// os comandos de preparação. "repo" é opcional.
+func prepare(t *testing.T, dir string, c caseFile) string {
+	t.Helper()
+	work := filepath.Join(t.TempDir(), "repo")
+	if err := os.MkdirAll(work, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if source := filepath.Join(dir, "repo"); exists(source) {
+		if err := os.CopyFS(work, os.DirFS(source)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, args := range c.Setup {
+		if out, code := execute(t, work, args); code != 0 {
+			t.Fatalf("preparação %v saiu com %d\n%s", args, code, out)
+		}
+	}
+	return work
+}
+
 func TestConformance(t *testing.T) {
 	root, err := filepath.Abs("../../conformance/cases")
 	if err != nil {
@@ -81,22 +102,7 @@ func TestConformance(t *testing.T) {
 			var want map[string]any
 			readJSON(t, filepath.Join(dir, "expected.json"), &want)
 
-			// O caso roda numa cópia, para nunca alterar a suíte. "repo" é opcional.
-			work := filepath.Join(t.TempDir(), "repo")
-			if err := os.MkdirAll(work, 0o755); err != nil {
-				t.Fatal(err)
-			}
-			if source := filepath.Join(dir, "repo"); exists(source) {
-				if err := os.CopyFS(work, os.DirFS(source)); err != nil {
-					t.Fatal(err)
-				}
-			}
-			for _, args := range c.Setup {
-				if out, code := execute(t, work, args); code != 0 {
-					t.Fatalf("preparação %v saiu com %d\n%s", args, code, out)
-				}
-			}
-
+			work := prepare(t, dir, c)
 			out, code := execute(t, work, c.Args)
 			var got map[string]any
 			if err := json.Unmarshal(out, &got); err != nil {
@@ -126,9 +132,21 @@ func TestConformance(t *testing.T) {
 				}
 			}
 
-			again, _ := execute(t, ".", c.Args)
+			// Determinismo: outra cópia nova dá a mesma saída e os mesmos arquivos.
+			twin := prepare(t, dir, c)
+			again, _ := execute(t, twin, c.Args)
 			if os.Getenv("ARCH_LOD_BIN") == "" && !bytes.Equal(out, again) {
-				t.Error("saída não determinística")
+				t.Errorf("saída não determinística:\n%s\n%s", out, again)
+			}
+			for _, f := range c.Files {
+				if f == ".gitignore" {
+					continue
+				}
+				first, _ := os.ReadFile(filepath.Join(work, f))
+				second, _ := os.ReadFile(filepath.Join(twin, f))
+				if !bytes.Equal(first, second) {
+					t.Errorf("arquivo não determinístico: %s", f)
+				}
 			}
 		})
 	}

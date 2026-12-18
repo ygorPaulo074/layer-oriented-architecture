@@ -1,0 +1,8 @@
+{
+  "description": "Todo id de transição e de limite exige cenário.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0
+}

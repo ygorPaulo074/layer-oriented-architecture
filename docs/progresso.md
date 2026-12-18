@@ -83,3 +83,17 @@
 - Todos os testes Go passam no Linux (Ubuntu no WSL2).
 - No Ubuntu sem Node, os testes do exemplo saem como ignorados com o motivo.
 - macOS continua não verificado.
+
+## M4 — Geradores: pronto, com DIGEST parcial (2026-12-18)
+
+**O que ficou pronto**
+- `specs`, `digest` e `test generate`; a build acusa evento sem cenário e cenário desatualizado.
+- O exemplo executa os cenários gerados.
+- Conformidade: `scenarios-missing`, `scenarios-generated`, `scenarios-outdated`, `specs`.
+
+**Verificado:** testes Go no Windows e no Linux; exemplo recém-criado passa na build nos dois, contra Redis real.
+
+**Não verificado / não feito**
+- DIGEST: unidades mais lentas, resumos de janela, mudanças desde o período anterior (M5) e decisões (M7). Só testado com registros escritos pelo teste.
+- O ganho do `SPECS.md` frente a ler o JSON continua estimativa (seção 17).
+- A execução dos cenários de dados depende de cada driver; o exemplo os pula.

@@ -13,6 +13,7 @@ import (
 
 	"arch-lod/internal/adapter"
 	"arch-lod/internal/diag"
+	"arch-lod/internal/gen"
 	"arch-lod/internal/repo"
 )
 
@@ -160,6 +161,7 @@ func Run(dir string) Report {
 		byPhase[p] = append(byPhase[p], d)
 	}
 	byPhase[Weight] = weigh(result)
+	byPhase[Structural] = append(byPhase[Structural], gen.Check(os.DirFS(dir), result.Units)...)
 
 	for _, id := range []string{State, Structural, Weight, Executable} {
 		var status string
@@ -287,7 +289,7 @@ func health(result repo.Result, report Report) []Unit {
 	for _, d := range report.Diagnostics {
 		switch {
 		case d.Phase == Weight:
-		case d.Code == "tag_rev_mismatch" || d.Code == "state_version_mismatch" || d.Code == "lock_outdated":
+		case d.Code == "tag_rev_mismatch" || d.Code == "state_version_mismatch" || d.Code == "lock_outdated" || d.Code == "scenarios_outdated":
 			outdated[d.Unit] = true
 		default:
 			broken[d.Unit] = true

@@ -85,3 +85,17 @@ Registro só de acréscimo: para corrigir, escreva uma entrada nova citando a an
 **D34. A build executa os comandos que o repositório declara,** como qualquer executor de testes. Rodar a build num repositório desconhecido roda código dele.
 
 **D35. Perfis** não entram na build: as fases são as mesmas em qualquer ambiente.
+
+## 2026-12-18 — M4
+
+**D36. Verificador de determinismo corrigido:** rodava o comando duas vezes na mesma pasta, o que não vale para comandos que gravam. Agora compara duas cópias novas, saída e arquivos.
+
+**D37. Comandos** `arch-lod specs`, `arch-lod digest` e `arch-lod test generate`. O `init` já gera os cenários; `SPECS.md` fica para o dev pedir.
+
+**D38. Cenários gerados** ficam em `tests/scenarios/generated.json` do node, com `origin`, hash da fonte e do conteúdo. Os escritos à mão do exemplo passaram a `manual.json`. Arquivo gerado e editado à mão é mantido; `SPECS.md` e `DIGEST.md` sem o marcador de gerado nunca são sobrescritos.
+
+**D39. O que se gera:** um cenário por transição (com o caminho até o estado) e por limite, mais bordas do `data/schema.json` (mínimo, máximo, comprimento, enum, obrigatórios). Valores de resultado não são inventados.
+
+**D40. Teste ligado a um evento** é o `covers` de um cenário em `tests/scenarios/`. Só a `build` cobra, não o `check`.
+
+**D41. `DIGEST.md` parcial:** versões, contagens e erros agrupados. O resto depende do M5 e do M7 e aparece como indisponível.

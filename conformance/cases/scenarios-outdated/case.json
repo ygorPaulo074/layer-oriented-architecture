@@ -1,0 +1,8 @@
+{
+  "description": "Cenários gerados a partir de um catálogo anterior.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0
+}

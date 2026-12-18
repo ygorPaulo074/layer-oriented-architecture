@@ -1,0 +1,17 @@
+{
+  "origin": "generated",
+  "node": "node.cart",
+  "source_hash": "sha256:antigo",
+  "content_hash": "sha256:antigo",
+  "scenarios": [
+    {
+      "id": "s.t.add",
+      "kind": "transition",
+      "covers": [
+        "t.add",
+        "l.empty"
+      ],
+      "expect": {}
+    }
+  ]
+}

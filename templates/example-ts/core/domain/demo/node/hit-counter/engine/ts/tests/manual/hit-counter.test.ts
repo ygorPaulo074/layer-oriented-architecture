@@ -5,8 +5,11 @@ import { test } from "node:test";
 import { increment, read, reset } from "../../src/hit-counter.ts";
 import { command } from "../../src/redis.ts";
 
-const file = new URL("../../../../tests/scenarios/scenarios.json", import.meta.url);
-const { scenarios } = JSON.parse(readFileSync(file, "utf8"));
+const load = (name: string) =>
+  JSON.parse(readFileSync(new URL(`../../../../tests/scenarios/${name}`, import.meta.url), "utf8")).scenarios;
+// Os escritos à mão têm passos com valores; os gerados vêm do catálogo do node.
+const scenarios = load("manual.json");
+const generated = load("generated.json");
 
 // Sem Redis os testes são ignorados com o motivo, nunca reprovados.
 const skip = await command("PING").then(
@@ -35,6 +38,31 @@ for (const scenario of scenarios) {
       }
     } finally {
       for (const key of used) await reset(key);
+    }
+  });
+}
+
+// Entrada concreta de cada limite do catálogo.
+const limits: Record<string, string> = { "l.empty-key": "" };
+
+for (const scenario of generated) {
+  // Cenários de dados não se aplicam: a engine não grava um valor qualquer.
+  if (scenario.kind === "data") continue;
+  test(scenario.id, { skip }, async () => {
+    if (scenario.kind === "limit") {
+      const input = limits[scenario.covers[0]];
+      assert.notEqual(input, undefined, `falta a entrada do limite ${scenario.covers[0]}`);
+      await assert.rejects(async () => increment(input), { message: scenario.expect.error });
+      return;
+    }
+    const key = `${scenario.id}:${process.pid}`;
+    try {
+      for (const event of scenario.setup ?? []) await actions[event](key);
+      await actions[scenario.event](key);
+      // @rule r.hit-counter.non-negative@1
+      assert.ok((await read(key)) >= 0);
+    } finally {
+      await reset(key);
     }
   });
 }

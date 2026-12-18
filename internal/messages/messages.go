@@ -1,7 +1,10 @@
 // Package messages isola os textos mostrados ao usuário, para permitir outros idiomas.
 package messages
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 var pt = map[string]string{
 	"blueprint_missing":      "blueprint.json não encontrado",
@@ -42,7 +45,14 @@ var pt = map[string]string{
 	"adapter_error":           "o adaptador falhou: %v",
 	"adapter_missing":         "programa %q não encontrado",
 
-	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s version",
+	"event_untested":     "o evento %q não tem cenário de teste",
+	"scenarios_outdated": "cenários gerados estão desatualizados",
+	"gen_written":        "gravado: %s",
+	"gen_kept":           "mantido (editado à mão): %s",
+	"gen_done":           "%d arquivo(s) gravado(s).",
+	"gen_failed":         "Não foi possível gerar: %v",
+
+	"cli_usage":        "uso: %[1]s init [pasta] [--yes] [--json]\n     %[1]s check|build|detect [pasta] [--json]\n     %[1]s trace [pasta] [--json | --oft]\n     %[1]s specs|digest [pasta] [--json]\n     %[1]s test generate [pasta] [--json]\n     %[1]s version",
 	"nothing_approved": "nada aprovado ainda",
 
 	"ask_name":         "Nome do projeto",
@@ -84,6 +94,9 @@ func Format(code string, args ...any) string {
 	text, ok := pt[code]
 	if !ok {
 		return code
+	}
+	if !strings.Contains(text, "%") {
+		return text
 	}
 	return fmt.Sprintf(text, args...)
 }

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "diagnostics": [
+    {
+      "code": "scenarios_outdated",
+      "path": "core/domain/shop/node/cart/tests/scenarios/generated.json",
+      "phase": "structural",
+      "level": "record",
+      "unit": "node.cart"
+    }
+  ]
+}

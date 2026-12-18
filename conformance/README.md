@@ -65,6 +65,13 @@ Cada achado da build traz `phase` e `level`. Sai com 1 só quando algum achado t
 
 O comando está em `adapter` no manifesto da engine e roda na pasta dela. Recebe uma linha na entrada padrão, `{"protocol":1,"action":"test","unit":"engine.x"}`, e devolve um JSON: `{"protocol":1,"skipped":"motivo opcional","tests":[{"id":"...","status":"passed|failed|skipped","reason":"..."}]}`.
 
+## Geradores (M4)
+
+| Código | Quando |
+|---|---|
+| `event_untested` | id de transição ou limite sem cenário (um por id) |
+| `scenarios_outdated` | cenários gerados de um catálogo ou schema anterior |
+
 ## Campos de `case.json` (a partir do M1)
 
 `setup` lista comandos que preparam a pasta antes do comando avaliado. `files` lista arquivos que precisam existir depois. `repo/` é opcional (ausente = pasta vazia), e todo caso roda numa cópia.

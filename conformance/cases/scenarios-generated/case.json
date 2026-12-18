@@ -1,0 +1,17 @@
+{
+  "description": "Depois de `test generate`, os ids ficam cobertos e em dia.",
+  "setup": [
+    [
+      "test",
+      "generate"
+    ]
+  ],
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 0,
+  "files": [
+    "core/domain/shop/node/cart/tests/scenarios/generated.json"
+  ]
+}

@@ -28,7 +28,9 @@ type Catalog struct {
 	Events      []string     `json:"events"`
 	Transitions []Transition `json:"transitions"`
 	Limits      []struct {
-		ID string `json:"id"`
+		ID    string `json:"id"`
+		Input string `json:"input"`
+		Error string `json:"error"`
 	} `json:"limits"`
 }
 

@@ -1,0 +1,12 @@
+{
+  "description": "`specs` grava o SPECS.md de cada unidade.",
+  "args": [
+    "specs",
+    "--json"
+  ],
+  "exit_code": 0,
+  "files": [
+    "core/domain/shop/node/cart/SPECS.md",
+    "core/domain/shop/SPECS.md"
+  ]
+}

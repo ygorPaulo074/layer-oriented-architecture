@@ -12,6 +12,7 @@ import (
 	"arch-lod/internal/build"
 	"arch-lod/internal/detect"
 	"arch-lod/internal/diag"
+	"arch-lod/internal/gen"
 	"arch-lod/internal/initw"
 	"arch-lod/internal/messages"
 	"arch-lod/internal/meta"
@@ -48,7 +49,14 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, messages.Format("cli_version", meta.CommandName, meta.Version))
 		return ExitOK
 	}
+	if name == "test" {
+		if len(args) < 2 || args[1] != "generate" {
+			return usage()
+		}
+		args = args[1:]
+	}
 	run, found := map[string]func(command) int{
+		"specs": runGen(gen.Specs), "digest": runGen(gen.Digest), "test": runGen(gen.Scenarios),
 		"init": runInit, "check": runCheck, "build": runBuild, "detect": runDetect, "trace": runTrace,
 	}[name]
 	if !found {
@@ -146,6 +154,28 @@ func runTrace(c command) int {
 		c.diagnostics(result.Diagnostics)
 	})
 	return exitFor(result.Valid)
+}
+
+func runGen(generate func(string) (gen.Report, error)) func(command) int {
+	return func(c command) int {
+		report, err := generate(c.dir)
+		if err != nil {
+			c.diagnostics(report.Diagnostics)
+			fmt.Fprintln(c.errOut, messages.Format("gen_failed", err))
+			return ExitInvalid
+		}
+		c.emit(report, func() {
+			for _, f := range report.Written {
+				c.say("gen_written", f)
+			}
+			for _, f := range report.Kept {
+				c.say("gen_kept", f)
+			}
+			c.diagnostics(report.Diagnostics)
+			c.say("gen_done", len(report.Written))
+		})
+		return ExitOK
+	}
 }
 
 func exitFor(ok bool) int {

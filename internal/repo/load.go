@@ -25,6 +25,7 @@ type Unit struct {
 	Uses    []string         `json:"uses"`
 	Members []string         `json:"members"`
 	Rules   []Rule           `json:"rules"`
+	Purpose string           `json:"purpose"`
 	Catalog *catalog.Catalog `json:"catalog"`
 	Version string           `json:"version"`
 	Adapter []string         `json:"adapter"`
@@ -36,10 +37,14 @@ type Unit struct {
 
 // Rule é a parte de uma regra usada nas checagens.
 type Rule struct {
-	ID     string   `json:"id"`
-	Rev    int      `json:"rev"`
-	Text   string   `json:"text"`
-	Events []string `json:"events"`
+	ID           string   `json:"id"`
+	Rev          int      `json:"rev"`
+	Text         string   `json:"text"`
+	Events       []string `json:"events"`
+	Criticality  string   `json:"criticality"`
+	Visibility   string   `json:"visibility"`
+	Reason       string   `json:"reason"`
+	Verification []string `json:"verification"`
 }
 
 // Levels são os níveis de reação escolhidos pelo dev.
@@ -54,6 +59,12 @@ type Levels struct {
 
 // Config é a parte do blueprint que a build usa.
 type Config struct {
+	Trail struct {
+		Destinations []struct {
+			Type string `json:"type"`
+			Path string `json:"path"`
+		} `json:"destinations"`
+	} `json:"trail"`
 	Levels Levels `json:"levels"`
 	Limits struct {
 		RulesPerNode   int `json:"rules_per_node"`

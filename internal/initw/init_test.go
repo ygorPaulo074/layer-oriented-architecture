@@ -86,7 +86,7 @@ func TestDefaultsCreateValidProjectWithExample(t *testing.T) {
 	}
 	for _, f := range []string{
 		".git", "governance/rulebook/policies.json", "governance/rulebook/RULEBOOK.md",
-		"core/intent/manifest.json", "core/domain/demo/node/hit-counter/tests/scenarios/scenarios.json",
+		"core/intent/manifest.json", "core/domain/demo/node/hit-counter/tests/scenarios/generated.json",
 		"core/domain/demo/node/hit-counter/engine/ts/src/hit-counter.ts",
 	} {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
