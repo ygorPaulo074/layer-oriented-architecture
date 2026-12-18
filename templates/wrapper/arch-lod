@@ -19,6 +19,9 @@ case "$(uname -m)" in
   aarch64 | arm64) arch=arm64 ;;
   *) echo "arch-lod: arquitetura não suportada" >&2; exit 1 ;;
 esac
+# No Windows arm64 o shell pode rodar emulado e responder x86_64; o nome do
+# sistema termina em -ARM64.
+case "$(uname -s)" in *-ARM64) arch=arm64 ;; esac
 asset="arch-lod-$os-$arch$ext"
 
 vendored="$project/.arch-lod/bin/$version/$asset"
