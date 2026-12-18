@@ -1,0 +1,389 @@
+// Package repo lê uma instância (pasta com blueprint.json) e valida o que declara.
+package repo
+
+import (
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"path"
+	"regexp"
+	"slices"
+	"strings"
+
+	"arch-lod/internal/diag"
+	"arch-lod/internal/graph"
+	"arch-lod/internal/schema"
+)
+
+// Unit é uma unidade declarada por um manifesto.
+type Unit struct {
+	ID      string   `json:"id"`
+	Kind    string   `json:"kind"`
+	Uses    []string `json:"uses"`
+	Members []string `json:"members"`
+	Rules   []Rule   `json:"rules"`
+	Catalog *Catalog `json:"catalog"`
+
+	Dir string `json:"-"`
+}
+
+// Rule é a parte de uma regra usada nas checagens de referência.
+type Rule struct {
+	ID     string   `json:"id"`
+	Events []string `json:"events"`
+}
+
+// Catalog é o catálogo de eventos de uma unidade.
+type Catalog struct {
+	States      []string `json:"states"`
+	Initial     string   `json:"initial"`
+	Final       []string `json:"final"`
+	Events      []string `json:"events"`
+	Transitions []struct {
+		ID    string `json:"id"`
+		From  string `json:"from"`
+		Event string `json:"event"`
+		To    string `json:"to"`
+	} `json:"transitions"`
+	Limits []struct {
+		ID string `json:"id"`
+	} `json:"limits"`
+}
+
+type blueprint struct {
+	Markers map[string]string `json:"markers"`
+	Agents  []struct {
+		ID string `json:"id"`
+	} `json:"agents"`
+	Deployables []struct {
+		ID        string   `json:"id"`
+		Engines   []string `json:"engines"`
+		DependsOn []string `json:"depends_on"`
+	} `json:"deployables"`
+}
+
+// Result é o resultado da leitura.
+type Result struct {
+	Valid       bool        `json:"valid"`
+	Diagnostics diag.List   `json:"diagnostics"`
+	Graph       graph.Graph `json:"graph"`
+}
+
+type loader struct {
+	fsys  fs.FS
+	diags diag.List
+	units map[string]*Unit
+}
+
+// Load lê a instância na raiz de fsys. Nada é gravado.
+func Load(fsys fs.FS) Result {
+	l := &loader{fsys: fsys, diags: diag.List{}, units: map[string]*Unit{}}
+	var edges []graph.Edge
+	var bp blueprint
+	switch l.readJSON("blueprint.json", "blueprint", "", &bp) {
+	case missing:
+		l.diags.Add("blueprint_missing", "blueprint.json", "")
+	default:
+		l.discover("core")
+		l.discover("periphery")
+		l.checkBlueprint(bp)
+		edges = l.checkUnits()
+		l.readJSON("lock.json", "lock", "", nil)
+		l.readJSON("governance/rulebook/policies.json", "policies", "", nil)
+	}
+	l.diags.Sort()
+	ids := make([]string, 0, len(l.units))
+	for id := range l.units {
+		ids = append(ids, id)
+	}
+	return Result{Valid: len(l.diags) == 0, Diagnostics: l.diags, Graph: graph.New(ids, edges)}
+}
+
+type readStatus int
+
+const (
+	ok      readStatus = iota // lido (pode haver diagnóstico de schema)
+	missing                   // arquivo não existe
+	broken                    // ilegível ou JSON inválido
+)
+
+func (l *loader) readJSON(file, schemaName, unit string, into any) readStatus {
+	data, err := fs.ReadFile(l.fsys, file)
+	if errors.Is(err, fs.ErrNotExist) {
+		return missing
+	}
+	if err != nil {
+		l.diags.Add("file_unreadable", file, unit, err)
+		return broken
+	}
+	value, err := schema.Parse(data)
+	if err != nil {
+		l.diags.Add("json_invalid", file, unit, err)
+		return broken
+	}
+	if unit == "" && schemaName == "manifest" {
+		if m, isObject := value.(map[string]any); isObject {
+			unit, _ = m["id"].(string)
+		}
+	}
+	if err := schema.Validate(schemaName, value); err != nil {
+		l.diags.Add("schema_invalid", file, unit, err)
+	}
+	if into != nil {
+		// Erros de tipo já foram apontados pelo schema; o que couber é aproveitado.
+		_ = json.Unmarshal(schema.Clean(data), into)
+	}
+	return ok
+}
+
+// location diz que tipo de unidade a pasta representa e se o manifesto é obrigatório.
+func location(dir string) (kind string, required bool) {
+	p := strings.Split(dir, "/")
+	switch {
+	case len(p) >= 2 && p[0] == "core" && p[1] == "intent":
+		return "intent", false
+	case len(p) == 3 && p[0] == "core" && p[1] == "domain":
+		return "domain", true
+	case len(p) == 5 && p[0] == "core" && p[1] == "domain" && (p[3] == "node" || p[3] == "flow"):
+		return p[3], true
+	case len(p) == 7 && p[0] == "core" && p[1] == "domain" && p[3] == "node" && p[5] == "engine":
+		return "engine", true
+	case len(p) == 3 && p[0] == "periphery" && p[1] == "externals":
+		return "external", true
+	case len(p) == 3 && p[0] == "periphery" && p[1] == "satellites":
+		return "satellite", false
+	}
+	return "", false
+}
+
+// discover percorre a árvore em ordem lexical, o que torna o resultado determinístico.
+func (l *loader) discover(root string) {
+	err := fs.WalkDir(l.fsys, root, func(dir string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if dir == root && errors.Is(err, fs.ErrNotExist) {
+				return nil
+			}
+			l.diags.Add("file_unreadable", dir, "", err)
+			return nil
+		}
+		if !d.IsDir() {
+			return nil
+		}
+		if name := d.Name(); name == "node_modules" || name == ".git" {
+			return fs.SkipDir
+		}
+		if name := d.Name(); name == "src" || name == "tests" {
+			// Código e testes de uma unidade não contêm outras unidades.
+			if parent, _ := location(path.Dir(dir)); parent == "node" || parent == "flow" || parent == "engine" {
+				return fs.SkipDir
+			}
+		}
+		l.visit(dir)
+		return nil
+	})
+	if err != nil {
+		l.diags.Add("file_unreadable", root, "", err)
+	}
+}
+
+func (l *loader) visit(dir string) {
+	kind, required := location(dir)
+	file := path.Join(dir, "manifest.json")
+	unit := &Unit{Dir: dir}
+	switch l.readJSON(file, "manifest", "", unit) {
+	case missing:
+		if required {
+			l.diags.Add("manifest_missing", dir, "")
+		}
+		return
+	case broken:
+		return
+	}
+	if kind == "" || (unit.Kind != "" && unit.Kind != kind) {
+		l.diags.Add("manifest_misplaced", file, "", unit.Kind)
+		return
+	}
+	if unit.ID == "" {
+		return
+	}
+	if !strings.HasPrefix(unit.ID, kind+".") {
+		l.diags.Add("id_kind_mismatch", file, unit.ID, unit.ID, kind)
+	}
+	unit.Kind = kind
+	if first, dup := l.units[unit.ID]; dup {
+		l.diags.Add("id_duplicate", file, unit.ID, unit.ID, first.Dir)
+		return
+	}
+	l.units[unit.ID] = unit
+
+	var state struct {
+		ID string `json:"id"`
+	}
+	stateFile := path.Join(dir, "state.json")
+	if l.readJSON(stateFile, "state", unit.ID, &state) == ok && state.ID != "" && state.ID != unit.ID {
+		l.diags.Add("state_id_mismatch", stateFile, unit.ID, state.ID, unit.ID)
+	}
+}
+
+func (l *loader) checkBlueprint(bp blueprint) {
+	const file = "blueprint.json"
+	groups := map[string][]string{"rule": {"id", "rev"}, "file_header": {"id"}, "infra": nil}
+	for _, name := range []string{"rule", "infra", "file_header"} {
+		expr, declared := bp.Markers[name]
+		if !declared || expr == "" {
+			continue
+		}
+		re, err := regexp.Compile(expr)
+		if err != nil {
+			l.diags.Add("marker_invalid", file, "", name, err)
+			continue
+		}
+		for _, g := range groups[name] {
+			if re.SubexpIndex(g) < 0 {
+				l.diags.Add("marker_invalid", file, "", name, "falta o grupo nomeado "+g)
+				break
+			}
+		}
+	}
+
+	agents := map[string]bool{}
+	for _, a := range bp.Agents {
+		if agents[a.ID] {
+			l.diags.Add("id_duplicate", file, "", a.ID, file)
+		}
+		agents[a.ID] = true
+	}
+
+	deployables := map[string][]string{}
+	for _, d := range bp.Deployables {
+		if _, dup := deployables[d.ID]; dup {
+			l.diags.Add("id_duplicate", file, "", d.ID, file)
+		}
+		deployables[d.ID] = d.DependsOn
+		for _, id := range d.Engines {
+			switch u := l.units[id]; {
+			case u == nil:
+				l.diags.Add("reference_unknown", file, "", id)
+			case u.Kind != "engine":
+				l.diags.Add("reference_kind_invalid", file, "", id)
+			}
+		}
+	}
+	for _, d := range bp.Deployables {
+		for _, dep := range d.DependsOn {
+			if _, found := deployables[dep]; !found {
+				l.diags.Add("reference_unknown", file, "", dep)
+			}
+		}
+	}
+	for _, cycle := range graph.Cycles(deployables) {
+		l.diags.Add("dependency_cycle", file, "", strings.Join(cycle, ", "))
+	}
+}
+
+// checkUnits confere as referências entre unidades e devolve as ligações do grafo.
+func (l *loader) checkUnits() []graph.Edge {
+	var edges []graph.Edge
+	uses := map[string][]string{}
+	rules := map[string]string{}
+	byDir := map[string]string{}
+	ids := make([]string, 0, len(l.units))
+	for id, u := range l.units {
+		ids = append(ids, id)
+		byDir[u.Dir] = id
+	}
+	slices.SortFunc(ids, func(a, b string) int { return strings.Compare(l.units[a].Dir, l.units[b].Dir) })
+
+	for _, id := range ids {
+		u := l.units[id]
+		file := path.Join(u.Dir, "manifest.json")
+
+		// A contenção vem do caminho: o ancestral mais próximo que é unidade.
+		for dir := path.Dir(u.Dir); dir != "."; dir = path.Dir(dir) {
+			if parent, found := byDir[dir]; found {
+				edges = append(edges, graph.Edge{From: parent, To: id, Type: graph.Contains})
+				break
+			}
+		}
+
+		for _, target := range u.Uses {
+			switch t := l.units[target]; {
+			case t == nil:
+				l.diags.Add("reference_unknown", file, id, target)
+			case t.Kind != "node" && t.Kind != "flow" && t.Kind != "external":
+				l.diags.Add("reference_kind_invalid", file, id, target)
+			default:
+				uses[id] = append(uses[id], target)
+				edges = append(edges, graph.Edge{From: id, To: target, Type: graph.Uses})
+			}
+		}
+
+		for _, member := range u.Members {
+			switch m := l.units[member]; {
+			case m == nil:
+				l.diags.Add("reference_unknown", file, id, member)
+			case m.Kind != "node" && !(m.Kind == "flow" && u.Kind == "domain"):
+				l.diags.Add("reference_kind_invalid", file, id, member)
+			case u.Kind == "domain" && !strings.HasPrefix(m.Dir, u.Dir+"/"):
+				l.diags.Add("member_outside", file, id, member)
+			default:
+				edges = append(edges, graph.Edge{From: id, To: member, Type: graph.Member})
+			}
+		}
+
+		events := l.checkCatalog(u, file)
+		for _, r := range u.Rules {
+			if first, dup := rules[r.ID]; dup {
+				l.diags.Add("rule_id_duplicate", file, id, r.ID, first)
+			} else {
+				rules[r.ID] = file
+			}
+			for _, e := range r.Events {
+				if !events[e] {
+					l.diags.Add("reference_unknown", file, id, e)
+				}
+			}
+		}
+	}
+
+	for _, cycle := range graph.Cycles(uses) {
+		first := cycle[0]
+		l.diags.Add("dependency_cycle", path.Join(l.units[first].Dir, "manifest.json"), first, strings.Join(cycle, ", "))
+	}
+	return edges
+}
+
+// checkCatalog confere só as referências internas. As checagens algorítmicas
+// (pares estado × evento, inalcançáveis, becos sem saída) são do marco M2.
+func (l *loader) checkCatalog(u *Unit, file string) map[string]bool {
+	ids := map[string]bool{}
+	c := u.Catalog
+	if c == nil {
+		return ids
+	}
+	known := func(list []string, value string) {
+		if value != "" && !slices.Contains(list, value) {
+			l.diags.Add("reference_unknown", file, u.ID, value)
+		}
+	}
+	declare := func(id string) {
+		if ids[id] {
+			l.diags.Add("id_duplicate", file, u.ID, id, file)
+		}
+		ids[id] = true
+	}
+	known(c.States, c.Initial)
+	for _, s := range c.Final {
+		known(c.States, s)
+	}
+	for _, t := range c.Transitions {
+		declare(t.ID)
+		known(c.States, t.From)
+		known(c.States, t.To)
+		known(c.Events, t.Event)
+	}
+	for _, limit := range c.Limits {
+		declare(limit.ID)
+	}
+	return ids
+}

@@ -1,0 +1,9 @@
+{
+  "valid": false,
+  "diagnostics": [
+    {
+      "code": "blueprint_missing",
+      "path": "blueprint.json"
+    }
+  ]
+}

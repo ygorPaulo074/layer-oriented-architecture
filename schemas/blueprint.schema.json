@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arch-lod.invalid/schemas/blueprint.schema.json",
+  "title": "blueprint",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tool_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "layers": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "intent"
+            },
+            "governance": {
+              "enum": [
+                "human",
+                "reinforced",
+                "agents"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "governance"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "domain"
+            },
+            "governance": {
+              "enum": [
+                "human",
+                "reinforced",
+                "agents"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "governance"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "node"
+            },
+            "governance": {
+              "enum": [
+                "human",
+                "reinforced",
+                "agents"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "governance"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "engine"
+            },
+            "governance": {
+              "enum": [
+                "human",
+                "reinforced",
+                "agents"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "governance"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 4
+    },
+    "markers": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "infra": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file_header": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rule"
+      ]
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "areas"
+        ]
+      }
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "rules_per_node": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "nodes_per_domain": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fan_in": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fan_out": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "extreme": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "environments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profile": {
+            "enum": [
+              "staging",
+              "production"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "profile"
+        ]
+      }
+    },
+    "trail": {
+      "type": "object",
+      "properties": {
+        "destinations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "folder",
+                  "database",
+                  "collector"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "env_var": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ]
+          },
+          "minItems": 1
+        },
+        "window_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "window_interval_seconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "levels": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "enum": [
+            "record",
+            "warn",
+            "block"
+          ]
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "type": "string",
+                "minLength": 1
+              },
+              "check": {
+                "type": "string",
+                "minLength": 1
+              },
+              "level": {
+                "enum": [
+                  "record",
+                  "warn",
+                  "block"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "level"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "approver": {
+      "enum": [
+        "master_ai",
+        "dev"
+      ]
+    },
+    "bonus": {
+      "type": "object",
+      "properties": {
+        "mcp": {
+          "type": "boolean"
+        },
+        "ui": {
+          "type": "boolean"
+        },
+        "audit_report": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "deployables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "engines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(intent|domain|flow|node|engine|external|satellite)\\.[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+            },
+            "minItems": 1
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "engines",
+          "artifact",
+          "target"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "tool_version",
+    "layers",
+    "markers"
+  ]
+}

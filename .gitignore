@@ -1,0 +1,4 @@
+dist/
+*.exe
+SPECS.md
+DIGEST.md

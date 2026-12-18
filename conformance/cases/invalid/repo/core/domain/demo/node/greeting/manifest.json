@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "node.greeting",
+  "kind": "node",
+  "purpose": "Saudar.",
+  "version": "0.1.0",
+  "uses": [
+    "node.hit-counter",
+    "node.ghost",
+    "engine.hit-counter.ts"
+  ]
+}

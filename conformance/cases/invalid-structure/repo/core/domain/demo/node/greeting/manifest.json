@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "domain.greeting",
+  "kind": "node",
+  "purpose": "Saudar.",
+  "version": "0.1.0",
+  "uses": []
+}

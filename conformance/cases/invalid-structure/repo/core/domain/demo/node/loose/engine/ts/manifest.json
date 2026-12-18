@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "engine.loose.ts",
+  "kind": "engine",
+  "purpose": "Node sem manifesto.",
+  "language": "typescript"
+}

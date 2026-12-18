@@ -1,0 +1,52 @@
+{
+  "valid": false,
+  "diagnostics": [
+    {
+      "code": "marker_invalid",
+      "path": "blueprint.json"
+    },
+    {
+      "code": "reference_unknown",
+      "path": "blueprint.json"
+    },
+    {
+      "code": "dependency_cycle",
+      "path": "core/domain/demo/node/greeting/manifest.json",
+      "unit": "node.greeting"
+    },
+    {
+      "code": "reference_kind_invalid",
+      "path": "core/domain/demo/node/greeting/manifest.json",
+      "unit": "node.greeting"
+    },
+    {
+      "code": "reference_unknown",
+      "path": "core/domain/demo/node/greeting/manifest.json",
+      "unit": "node.greeting"
+    },
+    {
+      "code": "id_duplicate",
+      "path": "core/domain/demo/node/hit-counter/engine/ts/manifest.json",
+      "unit": "engine.hit-counter.ts"
+    },
+    {
+      "code": "reference_unknown",
+      "path": "core/domain/demo/node/hit-counter/manifest.json",
+      "unit": "node.hit-counter"
+    },
+    {
+      "code": "state_id_mismatch",
+      "path": "core/domain/demo/node/hit-counter/state.json",
+      "unit": "node.hit-counter"
+    },
+    {
+      "code": "json_invalid",
+      "path": "core/intent/manifest.json"
+    },
+    {
+      "code": "schema_invalid",
+      "path": "periphery/externals/redis/manifest.json",
+      "unit": "external.redis"
+    }
+  ]
+}

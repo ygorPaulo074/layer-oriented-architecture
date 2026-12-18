@@ -1,0 +1,51 @@
+{
+  "valid": true,
+  "diagnostics": [],
+  "graph": {
+    "units": [
+      "domain.demo",
+      "engine.hit-counter.ts",
+      "external.redis",
+      "intent.demo",
+      "node.greeting",
+      "node.hit-counter"
+    ],
+    "edges": [
+      {
+        "from": "domain.demo",
+        "to": "node.greeting",
+        "type": "contains"
+      },
+      {
+        "from": "domain.demo",
+        "to": "node.greeting",
+        "type": "member"
+      },
+      {
+        "from": "domain.demo",
+        "to": "node.hit-counter",
+        "type": "contains"
+      },
+      {
+        "from": "domain.demo",
+        "to": "node.hit-counter",
+        "type": "member"
+      },
+      {
+        "from": "node.greeting",
+        "to": "node.hit-counter",
+        "type": "uses"
+      },
+      {
+        "from": "node.hit-counter",
+        "to": "engine.hit-counter.ts",
+        "type": "contains"
+      },
+      {
+        "from": "node.hit-counter",
+        "to": "external.redis",
+        "type": "uses"
+      }
+    ]
+  }
+}

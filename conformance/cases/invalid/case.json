@@ -1,0 +1,8 @@
+{
+  "description": "Repositório inválido com erros conhecidos.",
+  "args": [
+    "check",
+    "--json"
+  ],
+  "exit_code": 1
+}

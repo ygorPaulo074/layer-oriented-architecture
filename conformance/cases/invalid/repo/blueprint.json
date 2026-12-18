@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "name": "demo",
+  "tool_version": "0.1.0",
+  "layers": [
+    {
+      "id": "intent",
+      "governance": "human"
+    },
+    {
+      "id": "domain",
+      "governance": "human"
+    },
+    {
+      "id": "node",
+      "governance": "reinforced"
+    },
+    {
+      "id": "engine",
+      "governance": "agents"
+    }
+  ],
+  "markers": {
+    "rule": "@rule (?<id>\\w+)",
+    "infra": "@infra",
+    "file_header": "@engine\\s+(?<id>[\\w.-]+)"
+  },
+  "agents": [
+    {
+      "id": "agent-demo",
+      "areas": [
+        "core/domain/demo/**/engine/**"
+      ]
+    }
+  ],
+  "deployables": [
+    {
+      "id": "demo-api",
+      "engines": [
+        "engine.ghost"
+      ],
+      "artifact": "docker-image",
+      "target": "docker-host"
+    }
+  ]
+}

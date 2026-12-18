@@ -1,0 +1,8 @@
+{
+  "description": "Erros de localização: manifesto ausente, id que não combina com o tipo, pasta não reconhecida.",
+  "args": [
+    "check",
+    "--json"
+  ],
+  "exit_code": 1
+}

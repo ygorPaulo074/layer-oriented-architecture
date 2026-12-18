@@ -1,0 +1,18 @@
+{
+  "valid": false,
+  "diagnostics": [
+    {
+      "code": "id_kind_mismatch",
+      "path": "core/domain/demo/node/greeting/manifest.json",
+      "unit": "domain.greeting"
+    },
+    {
+      "code": "manifest_missing",
+      "path": "core/domain/demo/node/loose"
+    },
+    {
+      "code": "manifest_misplaced",
+      "path": "core/stray/manifest.json"
+    }
+  ]
+}

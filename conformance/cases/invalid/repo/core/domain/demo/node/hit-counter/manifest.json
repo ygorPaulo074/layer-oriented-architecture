@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "node.hit-counter",
+  "kind": "node",
+  "purpose": "Contar acessos por chave.",
+  "version": "0.1.0",
+  "uses": [
+    "external.redis",
+    "node.greeting"
+  ],
+  "catalog": {
+    "states": [
+      "counting"
+    ],
+    "initial": "counting",
+    "events": [
+      "increment",
+      "reset"
+    ],
+    "transitions": [
+      {
+        "id": "t.increment",
+        "from": "counting",
+        "event": "increment",
+        "to": "counting",
+        "allowed": true
+      },
+      {
+        "id": "t.reset",
+        "from": "counting",
+        "event": "reset",
+        "to": "counting",
+        "allowed": true
+      }
+    ],
+    "limits": [
+      {
+        "id": "l.empty-key",
+        "input": "key = \"\"",
+        "error": "INVALID_KEY"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "r.non-negative",
+      "text": "O contador nunca é negativo.",
+      "criticality": "invariant",
+      "visibility": "public",
+      "reason": "Contagem não admite valor negativo.",
+      "events": [
+        "t.ghost"
+      ],
+      "verification": [
+        "property"
+      ]
+    }
+  ]
+}

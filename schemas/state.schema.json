@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arch-lod.invalid/schemas/state.schema.json",
+  "title": "state",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(intent|domain|flow|node|engine|external|satellite)\\.[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+    },
+    "lifecycle": {
+      "enum": [
+        "draft",
+        "defined",
+        "implementing",
+        "approved",
+        "deprecated"
+      ]
+    },
+    "approved": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "revision",
+        "decision"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "lifecycle"
+  ],
+  "if": {
+    "properties": {
+      "lifecycle": {
+        "const": "approved"
+      }
+    },
+    "required": [
+      "lifecycle"
+    ]
+  },
+  "then": {
+    "required": [
+      "approved"
+    ]
+  }
+}

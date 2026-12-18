@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "engine.hit-counter.ts",
+  "kind": "engine",
+  "purpose": "Id repetido.",
+  "language": "typescript"
+}

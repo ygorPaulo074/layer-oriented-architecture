@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arch-lod.invalid/schemas/changelog-entry.schema.json",
+  "title": "changelog-entry",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rules_covered": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "lock_hash_start": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lock_hash_end": {
+      "type": "string",
+      "minLength": 1
+    },
+    "not_done": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "not_verified": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "task_origin": {
+      "enum": [
+        "orchestrator",
+        "self_declared"
+      ]
+    },
+    "corrects": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "agent",
+    "changes",
+    "rules_covered",
+    "lock_hash_start",
+    "lock_hash_end",
+    "not_done",
+    "not_verified",
+    "task_origin"
+  ]
+}

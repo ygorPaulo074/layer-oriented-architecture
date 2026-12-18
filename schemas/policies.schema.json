@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arch-lod.invalid/schemas/policies.schema.json",
+  "title": "policies",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "policies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enforcement": {
+            "enum": [
+              "enforced",
+              "guidance"
+            ]
+          },
+          "level": {
+            "enum": [
+              "record",
+              "warn",
+              "block"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "enforcement"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policies"
+  ]
+}

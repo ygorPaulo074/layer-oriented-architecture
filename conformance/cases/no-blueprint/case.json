@@ -1,0 +1,8 @@
+{
+  "description": "Pasta sem blueprint.json.",
+  "args": [
+    "check",
+    "--json"
+  ],
+  "exit_code": 1
+}

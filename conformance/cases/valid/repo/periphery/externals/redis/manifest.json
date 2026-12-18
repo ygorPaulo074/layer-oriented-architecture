@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "external.redis",
+  "kind": "external",
+  "purpose": "Armazenamento chave-valor.",
+  "verified_against_real": "never"
+}

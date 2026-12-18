@@ -1,0 +1,8 @@
+{
+  "description": "Repositório válido: sem diagnósticos e com o grafo derivado.",
+  "args": [
+    "check",
+    "--json"
+  ],
+  "exit_code": 0
+}
