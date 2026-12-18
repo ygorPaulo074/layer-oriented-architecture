@@ -1,0 +1,60 @@
+# Roda os testes, a conformidade e o exemplo nos sistemas e arquiteturas
+# suportados.
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: go env GOOS GOARCH
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+      - name: Conformidade com o binário compilado
+        run: |
+          go build -o "$RUNNER_TEMP/arch-lod$(go env GOEXE)" ./cmd/arch-lod
+          ARCH_LOD_BIN="$RUNNER_TEMP/arch-lod$(go env GOEXE)" go test -count=1 ./internal/cli
+      # O Redis entra só depois: os casos de conformidade contam sem ele.
+      - name: Redis (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y redis-server
+          sudo systemctl start redis-server
+      - name: Redis (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install redis
+          brew services start redis
+      - name: Exemplo do zero
+        run: |
+          tool="$RUNNER_TEMP/arch-lod$(go env GOEXE)"
+          "$tool" init "$RUNNER_TEMP/demo" --yes
+          "$tool" build "$RUNNER_TEMP/demo" | tee "$RUNNER_TEMP/build.txt"
+          # Onde há Redis, os testes do exemplo têm que passar, não ser ignorados.
+          if [ "$RUNNER_OS" != Windows ]; then
+            grep -q 'testes de engine.hit-counter.ts: passed' "$RUNNER_TEMP/build.txt"
+            grep -q 'fase mutation: passed' "$RUNNER_TEMP/build.txt"
+          fi
