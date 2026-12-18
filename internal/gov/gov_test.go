@@ -139,12 +139,15 @@ func TestApproveWritesStateAndDecision(t *testing.T) {
 	}
 	var s struct {
 		Lifecycle string `json:"lifecycle"`
-		Approved  struct{ Version, Revision, Decision string }
+		Approved  struct {
+			Version, Decision string
+			Revision          int
+		}
 	}
 	if err := json.Unmarshal([]byte(read(t, dir, "core/domain/d/node/pay/state.json")), &s); err != nil {
 		t.Fatal(err)
 	}
-	if s.Lifecycle != "approved" || s.Approved.Version != "1.0.0" || s.Approved.Decision != d.ID || s.Approved.Revision == "" {
+	if s.Lifecycle != "approved" || s.Approved.Version != "1.0.0" || s.Approved.Decision != d.ID || s.Approved.Revision < 1 {
 		t.Errorf("%+v", s)
 	}
 	if result := repo.Load(os.DirFS(dir)); !result.Valid || result.Approved != 1 {

@@ -36,7 +36,7 @@ const base = `{"schema_version":1,"id":"node.n","kind":"node","purpose":"n","ver
   "catalog":{"states":["a"],"initial":"a","events":["x"],"transitions":[{"id":"t.x","from":"a","event":"x","to":"a","allowed":true}]},
   "rules":[
     {"id":"r.pub","text":"Public text.","criticality":"business_rule","visibility":"public","reason":"r","events":[],"verification":["scenarios"]},
-    {"id":"r.int","rev":3,"text":"Internal text.","criticality":"business_rule","visibility":"internal","reason":"r","events":[],"verification":["scenarios"]}]}
+    {"id":"r.int","revision":3,"text":"Internal text.","criticality":"business_rule","visibility":"internal","reason":"r","events":[],"verification":["scenarios"]}]}
 `
 
 func project(t *testing.T) string {
@@ -147,14 +147,14 @@ func TestReviseChangesOnlyTheRev(t *testing.T) {
 	if rev, err := Revise(dir, "r.int", nil); err != nil || rev != 4 {
 		t.Fatal(rev, err)
 	}
-	if want := strings.Replace(before, `"rev":3`, `"rev":4`, 1); read(t, dir, node) != want {
+	if want := strings.Replace(before, `"revision":3`, `"revision":4`, 1); read(t, dir, node) != want {
 		t.Errorf("%s", read(t, dir, node))
 	}
 	before = read(t, dir, node)
 	if rev, err := Revise(dir, "r.pub", nil); err != nil || rev != 2 {
 		t.Fatal(rev, err)
 	}
-	if want := strings.Replace(before, `"id":"r.pub"`, `"id":"r.pub", "rev": 2`, 1); read(t, dir, node) != want {
+	if want := strings.Replace(before, `"id":"r.pub"`, `"id":"r.pub", "revision": 2`, 1); read(t, dir, node) != want {
 		t.Errorf("%s", read(t, dir, node))
 	}
 	if _, err := Revise(dir, "r.missing", nil); err == nil {

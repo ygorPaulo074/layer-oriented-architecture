@@ -116,3 +116,4 @@ Append-only log: to correct an entry, write a new one citing it. On 2026-12-18 t
 - **D80** (developer) Layers follow section 4.1: `author` and `approval` replace `governance`. They describe the normal flow and are not enforced. No migration: nothing was released.
 - **D81** (developer) The gaps of groups 2 to 5 are written as agent tasks in `docs/agent-tasks.md`.
 - **D82** (developer) A rule `revision` is a number, not a hash; `conflicting` health is removed. `ARCHITECTURE.md` sections 6.1, 6.3, 10.1 and Appendix B updated. Confirms D20 and supersedes D07 and the manifest name `rev`.
+- **D83** (developer) Unit revisions in `lock.json` and `state.json` are numbers, raised when the contract picture changes; the manifest rule field is `revision`. Trail data is ignored by git, keeping `agents/` and `module/`.

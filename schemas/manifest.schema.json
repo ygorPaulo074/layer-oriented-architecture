@@ -84,7 +84,7 @@
             "minItems": 1,
             "uniqueItems": true
           },
-          "rev": {
+          "revision": {
             "type": "integer",
             "minimum": 1
           }

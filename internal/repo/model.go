@@ -32,7 +32,7 @@ type Unit struct {
 // Rule is the part of a rule used by the checks.
 type Rule struct {
 	ID           string   `json:"id"`
-	Rev          int      `json:"rev"`
+	Rev          int      `json:"revision"`
 	Text         string   `json:"text"`
 	Events       []string `json:"events"`
 	Criticality  string   `json:"criticality"`

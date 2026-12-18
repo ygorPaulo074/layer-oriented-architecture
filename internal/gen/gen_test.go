@@ -40,7 +40,7 @@ func project(t *testing.T) string {
 	 "catalog":{"states":["new","paid"],"initial":"new","final":["paid"],"events":["pay"],
 	  "transitions":[{"id":"t.pay","from":"new","event":"pay","to":"paid","allowed":true},{"id":"t.again","from":"paid","event":"pay","allowed":false}],
 	  "limits":[{"id":"l.zero","input":"amount = 0","error":"INVALID"}]},
-	 "rules":[{"id":"r.one","rev":2,"text":"Pays once.","criticality":"invariant","visibility":"internal","reason":"r","events":["t.again"],"verification":["property"]}]}`)
+	 "rules":[{"id":"r.one","revision":2,"text":"Pays once.","criticality":"invariant","visibility":"internal","reason":"r","events":["t.again"],"verification":["property"]}]}`)
 	write(t, dir, node+"/data/schema.json", `{"type":"object","required":["amount"],"properties":{"amount":{"type":"integer","minimum":1}}}`)
 	write(t, dir, node+"/engine/e/manifest.json", `{"schema_version":1,"id":"engine.e","kind":"engine","purpose":"e","language":"x"}`)
 	write(t, dir, "core/domain/d/node/o/manifest.json", `{"schema_version":1,"id":"node.o","kind":"node","purpose":"Inventory.","version":"2.0.0",

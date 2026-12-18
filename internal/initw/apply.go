@@ -63,6 +63,15 @@ type blueprintFile struct {
 	Semantic      object   `json:"semantic,omitempty"`
 }
 
+// trailIgnore keeps trail data out of git, but not agent notes or the module.
+func trailIgnore(trail string) []string {
+	trail = strings.Trim(path.Clean(filepath.ToSlash(trail)), "/")
+	if trail == "" || !fs.ValidPath(trail) || trail == "." {
+		return nil
+	}
+	return []string{trail + "/*", "!" + trail + "/agents/", "!" + trail + "/module/"}
+}
+
 func blueprint(a Answers) ([]byte, error) {
 	rule, valid := ruleRegexp(a.RuleSyntax)
 	if !valid {
@@ -212,18 +221,19 @@ func (r *Report) create(dir, name string, data []byte) error {
 }
 
 // gitignore creates the file or appends only the missing lines.
-func (r *Report) gitignore(dir string) error {
+func (r *Report) gitignore(dir, trail string) error {
+	lines := append(slices.Clone(ignored), trailIgnore(trail)...)
 	full := filepath.Join(dir, ".gitignore")
 	old, err := os.ReadFile(full)
 	if errors.Is(err, fs.ErrNotExist) {
-		return r.create(dir, ".gitignore", []byte(strings.Join(ignored, "\n")+"\n"))
+		return r.create(dir, ".gitignore", []byte(strings.Join(lines, "\n")+"\n"))
 	}
 	if err != nil {
 		return err
 	}
 	present := strings.Split(strings.ReplaceAll(string(old), "\r\n", "\n"), "\n")
 	added := ""
-	for _, line := range ignored {
+	for _, line := range lines {
 		if !slices.Contains(present, line) {
 			added += line + "\n"
 		}
@@ -285,7 +295,7 @@ func Apply(dir string, a Answers) (Report, error) {
 			return r, err
 		}
 	}
-	if err := r.gitignore(dir); err != nil {
+	if err := r.gitignore(dir, a.TrailPath); err != nil {
 		return r, err
 	}
 	r.Git = gitInit(dir)

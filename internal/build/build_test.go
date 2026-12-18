@@ -175,9 +175,9 @@ func TestDisabledPhase(t *testing.T) {
 func TestStateAndLock(t *testing.T) {
 	files := tree(nil)
 	files[node+"/state.json"] = obj{"schema_version": 1, "id": "node.n", "lifecycle": "approved",
-		"approved": obj{"version": "0.9.0", "revision": "r", "decision": "d"}}
+		"approved": obj{"version": "0.9.0", "revision": 1, "decision": "d"}}
 	files["lock.json"] = obj{"schema_version": 1, "tool_version": "0.1.0", "units": obj{
-		"node.n": obj{"version": "0.9.0", "revision": "r"}, "node.gone": obj{"revision": "r"}}}
+		"node.n": obj{"version": "0.9.0", "revision": 1}, "node.gone": obj{"revision": 1}}}
 	r := Run(project(t, nil, files))
 	want := []string{"state_version_mismatch:record", "lock_outdated:record", "lock_unknown_unit:record"}
 	got := codes(r)

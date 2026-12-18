@@ -20,8 +20,8 @@ func TestSchemas(t *testing.T) {
 	}{
 		{"state", `{"schema_version":1,"id":"node.a","lifecycle":"draft"}`, true},
 		{"state", `{"schema_version":1,"id":"node.a","lifecycle":"approved"}`, false},
-		{"lock", `{"schema_version":1,"tool_version":"0.1.0","units":{"node.a":{"revision":"abc"}}}`, true},
-		{"lock", `{"schema_version":1,"tool_version":"0.1.0","units":{"a":{"revision":"abc"}}}`, false},
+		{"lock", `{"schema_version":1,"tool_version":"0.1.0","units":{"node.a":{"revision":1}}}`, true},
+		{"lock", `{"schema_version":1,"tool_version":"0.1.0","units":{"a":{"revision":1}}}`, false},
 		{"policies", `{"schema_version":1,"policies":[{"id":"p","text":"t","enforcement":"guidance"}]}`, true},
 		{"policies", `{"schema_version":1,"policies":[{"id":"p","text":"t","enforcement":"guidance","level":"deny"}]}`, false},
 		{"trail-record", `{"schema_version":1,"id":"1","timestamp":"2026-12-18T10:00:00Z","type":"build","class":"audit","env":"staging","source":"arch-lod","data":{}}`, true},

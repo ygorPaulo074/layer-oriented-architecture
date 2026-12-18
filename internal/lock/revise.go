@@ -56,7 +56,7 @@ func find(list []span, key string) (span, bool) {
 	return span{}, false
 }
 
-// bumpRev adds 1 to the "rev" of the rule, changing only those bytes of the manifest.
+// bumpRev adds 1 to the "revision" of the rule, changing only those bytes of the manifest.
 func bumpRev(data []byte, id string, rev int) ([]byte, error) {
 	top, err := members(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")))
 	if err != nil {
@@ -83,11 +83,11 @@ func bumpRev(data []byte, id string, rev int) ([]byte, error) {
 			continue
 		}
 		next := strconv.Itoa(rev + 1)
-		if r, has := find(fields, "rev"); has {
+		if r, has := find(fields, "revision"); has {
 			return bytes.Join([][]byte{data[:at+r.start], []byte(next), data[at+r.end:]}, nil), nil
 		}
 		end := at + idSpan.end
-		return bytes.Join([][]byte{data[:end], []byte(`, "rev": ` + next), data[end:]}, nil), nil
+		return bytes.Join([][]byte{data[:end], []byte(`, "revision": ` + next), data[end:]}, nil), nil
 	}
 	return nil, fmt.Errorf("rule %q not found in the manifest", id)
 }
@@ -166,13 +166,17 @@ func RuleIDs(fsys fs.FS) map[string]bool {
 	return ids
 }
 
-// Revision is the hash of the current contract of a unit.
-func Revision(dir, unit string) (string, error) {
+// Revision is the number of the current contract of a unit.
+func Revision(dir, unit string) (int, error) {
 	fsys := os.DirFS(dir)
+	previous, err := readLock(fsys)
+	if err != nil {
+		return 0, err
+	}
 	for _, u := range repo.Load(fsys).Units {
 		if u.ID == unit {
-			return hash(surfaceOf(fsys, u)), nil
+			return revisionOf(previous, unit, surfaceOf(fsys, u)), nil
 		}
 	}
-	return "", fmt.Errorf("unit %q does not exist", unit)
+	return 0, fmt.Errorf("unit %q does not exist", unit)
 }

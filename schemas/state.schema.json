@@ -31,8 +31,8 @@
           "pattern": "^\\d+\\.\\d+\\.\\d+$"
         },
         "revision": {
-          "type": "string",
-          "minLength": 1
+          "type": "integer",
+          "minimum": 1
         },
         "decision": {
           "type": "string",

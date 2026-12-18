@@ -29,12 +29,24 @@ const (
 
 var rank = map[string]int{"": 0, Patch: 1, Minor: 2, Major: 3}
 
+// revisionOf starts at 1 and rises when the picture of the contract changes.
+func revisionOf(previous file, unit string, surface Surface) int {
+	old, locked := previous.Units[unit]
+	switch {
+	case !locked:
+		return 1
+	case hash(old.Surface) == hash(surface):
+		return old.Revision
+	}
+	return old.Revision + 1
+}
+
 // Entry is one unit in lock.json.
 type Entry struct {
 	Version         string  `json:"version,omitempty"`
 	PreviousVersion string  `json:"previous_version,omitempty"`
 	Suggestion      string  `json:"suggestion,omitempty"` // the developer decides the version
-	Revision        string  `json:"revision"`
+	Revision        int     `json:"revision"`
 	Surface         Surface `json:"surface"`
 }
 
@@ -277,7 +289,7 @@ func Generate(dir string) ([]Change, error) {
 	next := file{SchemaVersion: 1, ToolVersion: meta.Version, Units: map[string]Entry{}}
 	for _, u := range result.Units {
 		surface := surfaceOf(fsys, u)
-		entry := Entry{Version: u.Version, Surface: surface, Revision: hash(surface)}
+		entry := Entry{Version: u.Version, Surface: surface, Revision: revisionOf(previous, u.ID, surface)}
 		old := previous.Units[u.ID]
 		if c, changed := suggestions[u.ID]; changed {
 			entry.Suggestion, entry.PreviousVersion = c.Suggestion, c.Locked

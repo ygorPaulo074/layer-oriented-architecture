@@ -53,7 +53,7 @@ func NewRule(dir, unitID string, spec RuleSpec) (string, error) {
 	for n := 1; id == "" || used[id]; n++ {
 		id = fmt.Sprintf("r.%s.%d", short, n)
 	}
-	encoded, err := json.Marshal(map[string]any{"id": id, "rev": 1, "text": spec.Text, "criticality": spec.Criticality,
+	encoded, err := json.Marshal(map[string]any{"id": id, "revision": 1, "text": spec.Text, "criticality": spec.Criticality,
 		"visibility": spec.Visibility, "reason": spec.Reason, "events": []string{}, "verification": []string{"scenarios"}})
 	if err != nil {
 		return "", err

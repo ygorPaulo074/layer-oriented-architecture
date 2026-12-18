@@ -42,7 +42,7 @@ func (l *loader) checkTags(bp blueprint) Trace {
 	for id, u := range l.units {
 		byDir[u.Dir] = id
 		for _, r := range u.Rules {
-			// A rule without "rev" is at the first one.
+			// A rule without "revision" is at the first one.
 			rules[r.ID] = trace.Rule{ID: r.ID, Rev: max(r.Rev, 1), Text: r.Text, Unit: id}
 		}
 	}

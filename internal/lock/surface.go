@@ -19,7 +19,7 @@ import (
 
 // Rule is what the lock keeps about a rule.
 type Rule struct {
-	Rev        int    `json:"rev"`
+	Rev        int    `json:"revision"`
 	TextHash   string `json:"text_hash"`
 	Hash       string `json:"hash"` // everything but text and rev
 	Visibility string `json:"visibility"`
