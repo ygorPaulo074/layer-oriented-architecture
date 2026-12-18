@@ -33,10 +33,6 @@ This was going to be the next large step, because other items depend on it and n
 |---|---|---|---|
 | Rules | §6.1: `executable {form, ref}`; no form or missing `ref` means `unverified` | `verification` list | Accept one object or a list, since a rule may declare several forms but the example shows one |
 | Profiles | §7.3, Appendix A | `environments[{id, profile}]` | Replace with `profiles`; `init`, the wizard and `log --env` are affected |
-| Agents | §11.2 `propose_only` | refused by the schema | Accept it; enforcement belongs to the verifier |
-| Proposals | Appendix A `proposals {approver, report_to_dev}` | `approver` | Replace |
-| Tooling | §13.3 `tooling` | `bonus` | Rename |
-| Version | Appendix A `arch_version` | `tool_version` | Keep both: §16.2 needs the pinned tool version |
 | Decisions | Appendix B: `outcome`, `dec.0042`, `prop.0017`, `master-ai`, `ts` | `decision`, `d1`, `p1`, `master_ai` | Follow the appendix |
 | Trail settings | Appendix A: `destinations[{id, rotation, connection}]`, `classes`, top-level `windows` | `window_seconds`, `env_var` | Do it together with the trail work |
 | Deployables | §15.3 and Appendix A | close to the appendix | Compare field by field |
@@ -59,7 +55,7 @@ A verifier that compares the git diff with each agent's `areas` and `propose_onl
 
 ## Missing commands
 
-`consult` (§5.4), `package` with `version.json` (§14) and `mcp config --client` (§13.4), plus the "changes since the previous period" section of the DIGEST (§12).
+`consult` (§5.4) and `package` with `version.json` (§14), plus the "changes since the previous period" section of the DIGEST (§12).
 
 An agent had started these before being stopped. Its **uncommitted and untested** draft is in `.claude/worktrees/agent-a5982d2efde7b5555/` on the developer's machine (branch `worktree-agent-a5982d2efde7b5555`): `internal/pack/`, `internal/gen/consult.go` and `changes.go`, `internal/mcp/config.go`, `internal/cli/access.go`, and conformance cases. It is based on commit `0a542d9`, before the latest format changes. Another worktree (`agent-ab83b4f62a85db37c`) holds only trail tests.
 

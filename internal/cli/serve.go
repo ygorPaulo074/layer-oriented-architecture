@@ -8,7 +8,9 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"arch-lod/internal/logline"
@@ -23,6 +25,25 @@ func runMCP(c command) int {
 	if err := mcp.Serve(c.in, c.out, c.dir, Run); err != nil {
 		return c.govFailed(err)
 	}
+	return ExitOK
+}
+
+// runMCPConfig prints what to add to a client; it never writes (section 13.4).
+func runMCPConfig(c command) int {
+	absolute, err := filepath.Abs(c.dir)
+	if err != nil {
+		return c.govFailed(err)
+	}
+	configs := mcp.Config(c.values["--client"], filepath.ToSlash(c.dir), filepath.ToSlash(absolute))
+	if len(configs) == 0 {
+		fmt.Fprintln(c.errOut, messages.Format("mcp_clients", strings.Join(mcp.Clients(), ", ")))
+		return ExitUsage
+	}
+	c.emit(map[string]any{"clients": configs}, func() {
+		for _, item := range configs {
+			fmt.Fprintf(c.out, "# %s: %s\n%s\n\n", item.Client, item.File, item.Content)
+		}
+	})
 	return ExitOK
 }
 

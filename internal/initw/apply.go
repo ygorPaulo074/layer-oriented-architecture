@@ -58,8 +58,8 @@ type blueprintFile struct {
 	Environments  []object `json:"environments"`
 	Trail         object   `json:"trail"`
 	Reactions     object   `json:"reactions"`
-	Approver      string   `json:"approver"`
-	Bonus         object   `json:"bonus"`
+	Proposals     object   `json:"proposals"`
+	Tooling       object   `json:"tooling"`
 	Semantic      object   `json:"semantic,omitempty"`
 }
 
@@ -122,8 +122,8 @@ func blueprint(a Answers) ([]byte, error) {
 		Trail:        object{"destinations": []object{{"type": "folder", "path": a.TrailPath}}},
 		Reactions:    object{"default": "record"},
 		Semantic:     semantic,
-		Approver:     "master_ai",
-		Bonus:        object{"mcp": true, "ui": true, "audit_report": true},
+		Proposals:    object{"approver": "master", "report_to_dev": true},
+		Tooling:      object{"mcp": true, "ui": true, "audit_report": true},
 	}), nil
 }
 

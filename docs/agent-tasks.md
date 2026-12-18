@@ -80,7 +80,7 @@ Work needed to close the gaps with `ARCHITECTURE.md` (groups 2 to 5). Section an
 - Spec: §14 (lines 664–678). Allowlist; tests run against the assembled package; engines marked as not shipped and the example stay out. Includes the trail recording module (`trail/module/`), which does not exist yet and may be split into its own task.
 - Never deploys (§15.3).
 
-### T16. `mcp config --client`
+### T16. `mcp config --client` (done, D85)
 - Spec: §13.4 (lines 652–662). Print the configuration for one client or `all`. Never change a client's configuration without confirmation.
 
 ## Suggested order

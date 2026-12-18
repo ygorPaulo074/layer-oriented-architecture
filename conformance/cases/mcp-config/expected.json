@@ -1,0 +1,10 @@
+{
+  "clients": [
+    {
+      "client": "claude-code",
+      "file": ".mcp.json",
+      "format": "json",
+      "content": "{\n  \"mcpServers\": {\n    \"arch-lod\": {\n      \"args\": [\n        \"mcp\"\n      ],\n      \"command\": \"arch-lod\"\n    }\n  }\n}"
+    }
+  ]
+}

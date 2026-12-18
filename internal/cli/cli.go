@@ -46,6 +46,7 @@ func table() map[string]entry {
 	return map[string]entry{
 		"ui":                    {run: runUI, flags: []string{"--port"}},
 		"mcp":                   {run: runMCP},
+		"mcp config":            {run: runMCPConfig, flags: []string{"--client"}},
 		"vendor":                {run: runVendor},
 		"upgrade":               {run: runUpgrade, flags: []string{"--to"}},
 		"report":                {run: runReport, flags: []string{"--out"}},

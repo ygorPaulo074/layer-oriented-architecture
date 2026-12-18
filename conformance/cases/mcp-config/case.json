@@ -1,0 +1,11 @@
+{
+  "description": "`mcp config` only prints the configuration of a client.",
+  "args": [
+    "mcp",
+    "config",
+    "--client",
+    "claude-code",
+    "--json"
+  ],
+  "exit_code": 0
+}
