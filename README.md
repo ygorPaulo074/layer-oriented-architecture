@@ -16,6 +16,14 @@ No Go is needed: [GoReleaser](https://goreleaser.com) builds ready binaries for 
 
 The scripts find the latest release of your system, verify its SHA-256 and install for the current user only. Set `VERSION` to a version such as `v1.2.3` to choose another one. They work once the first release of your system is listed in [GitHub Releases](https://github.com/ygorPaulo074/layer-oriented-architecture/releases).
 
+Files of version 0.1.0:
+
+| System | amd64 (x86-64, Intel) | arm64 (Apple silicon) |
+|---|---|---|
+| Windows | `arch-lod_0.1.0_windows_amd64.zip` | `arch-lod_0.1.0_windows_arm64.zip` |
+| Linux | `arch-lod_0.1.0_linux_amd64.tar.gz` | `arch-lod_0.1.0_linux_arm64.tar.gz` |
+| macOS | `arch-lod_0.1.0_darwin_amd64.tar.gz` | `arch-lod_0.1.0_darwin_arm64.tar.gz` |
+
 ### Manual download
 
 From the release of your system, download `checksums.txt` and the archive `arch-lod_<version>_<os>_<arch>`, `.zip` on Windows and `.tar.gz` elsewhere. Compare the SHA-256 of the archive with its line in `checksums.txt`, extract it and put `arch-lod` (`arch-lod.exe`) in a folder on `PATH`.
@@ -56,7 +64,7 @@ The generated example is in TypeScript. Its tests need Node 22.18+ and Redis (`d
 | `vendor`, `upgrade` | distribution |
 | `ui`, `mcp` | local configuration page; MCP server |
 
-Run `arch-lod --help` for the full syntax.
+Run `arch-lod --help` for the full syntax. See also the references of [commands](docs/cli.md) and [configuration](docs/configuration.md).
 
 ## Reaction levels
 
@@ -104,7 +112,7 @@ Run the Go checks and tests:
 go vet ./... && go test ./...
 ```
 
-See [CLAUDE.md](CLAUDE.md) for the layout and rules, [conformance/](conformance/README.md) for the language-independent test suite, and [docs/](docs/) for decisions and progress.
+See [CLAUDE.md](CLAUDE.md) for the layout and rules, [conformance/](conformance/README.md) for the language-independent test suite, [docs/](docs/README.md) for all documents and the [roadmap](docs/roadmap.md) for open work.
 
 ### Releasing
 

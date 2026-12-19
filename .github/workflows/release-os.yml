@@ -57,6 +57,19 @@ jobs:
             exit 0
           fi
           shopt -s nullglob
+          link="https://github.com/$GITHUB_REPOSITORY"
+          {
+            echo "arch-lod ${GITHUB_REF_NAME#v} for $NAME. [Installation]($link/blob/$GITHUB_REF_NAME/README.md#install) · [Changes]($link/blob/$GITHUB_REF_NAME/CHANGELOG.md)"
+            echo
+            echo "| Processor | File |"
+            echo "|---|---|"
+            for file in dist/*.tar.gz dist/*.zip; do
+              case "$file" in *arm64*) arch=arm64 ;; *) arch="amd64 (x86-64)" ;; esac
+              echo "| $arch | [$(basename "$file")]($link/releases/download/$tag/$(basename "$file")) |"
+            done
+            echo
+            echo "SHA-256 in \`checksums.txt\`. Each system has its own release: [all releases]($link/releases)."
+          } > "$RUNNER_TEMP/notes.md"
           gh release create "$tag" dist/*.tar.gz dist/*.zip dist/checksums.txt \
             --target "$GITHUB_SHA" --title "arch-lod $GITHUB_REF_NAME for $NAME" \
-            --notes "Binaries for $NAME (amd64 and arm64). Installation: see the README. Changes: see CHANGELOG.md."
+            --notes-file "$RUNNER_TEMP/notes.md"

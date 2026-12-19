@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0 (not published yet)
+## 0.1.0 (2026-12-18)
+
+First release, for Windows, Linux and macOS on amd64 and arm64.
 
 - One GitHub release per operating system, tagged `<os>-v<version>`.
 - `verify` checks a change of an agent against its areas, propose-only paths, versions, tests, trail, changelog and attempt ceiling.

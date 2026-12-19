@@ -39,6 +39,11 @@ Run against this implementation with `go test ./...`, or against another with `A
 | `mutant_survived`, `mutation_missing` | mutation |
 | `trail_broken`, `trail_missing` | trail chain or checkpoint; always `block` (`trail_unavailable` is only a warning) |
 | `rule_unverified`, `rule_pending_review` | warnings: rule without executable form, or waiting for a person |
+| `rule_unlinked` | warning: rule without a marker in the code |
+| `semantic_inconsistent`, `semantic_unclear`, `semantic_skipped`, `semantic_privacy`, `semantic_variable_missing` | optional AI verification |
+| `agent_undeclared`, `outside_area`, `proposal_required`, `version_changed`, `test_weakened`, `changelog_missing`, `lock_hash_stale`, `attempt_ceiling` | `verify`: change of an agent; each follows its policy in `policies.json` |
+| `trail_modified`, `history_rewritten` | `verify`: history changed; always `block` |
+| `test_baseline_unavailable` | `verify`, warning: the tests of the base version did not run |
 
 Each build finding carries `phase` and `level`; the build exits 1 only when a finding is `block`.
 

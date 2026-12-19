@@ -44,7 +44,7 @@ type group struct {
 }
 
 // WriteSpecObjects writes the OpenFastTrace specobject format: rules as type
-// "rule" and tags as type "impl". Experimental (see docs/validation.md).
+// "rule" and tags as type "impl". Experimental (see docs/progress.md).
 func WriteSpecObjects(w io.Writer, rules []Rule, tags []Tag) error {
 	doc := struct {
 		XMLName xml.Name `xml:"specdocument"`

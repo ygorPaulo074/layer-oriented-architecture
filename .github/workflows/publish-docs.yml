@@ -60,6 +60,7 @@ jobs:
           index = pathlib.Path("site/index.html")
           html, count = re.subn(r'(<strong id="release-version">).*?(</strong>)', lambda m: m.group(1) + tag + m.group(2), index.read_text(encoding="utf-8"), count=1)
           if count != 1: raise SystemExit("release version marker is missing")
+          html = html.replace("/blob/main/", f"/blob/{tag}/")
           index.write_text(html, encoding="utf-8")
           release = {"version": tag, "source": source, "release_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/tree/{tag}"}
           pathlib.Path("site/release.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
