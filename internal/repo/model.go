@@ -24,6 +24,7 @@ type Unit struct {
 	} `json:"compat"`
 	ToleratesNewStates  []string `json:"tolerates_new_states"`
 	VerifiedAgainstReal string   `json:"verified_against_real"`
+	Shipped             *bool    `json:"shipped"` // nil = the default of the kind (chapter 14)
 
 	Dir             string `json:"-"`
 	Lifecycle       string `json:"-"`

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "node.stock",
+  "kind": "node",
+  "purpose": "Stock.",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "stock.floor",
+      "text": "Stock never goes below zero.",
+      "criticality": "invariant",
+      "visibility": "public",
+      "reason": "Oversell.",
+      "events": [],
+      "executable": {"form": "property"}
+    },
+    {
+      "id": "stock.code",
+      "text": "The warehouse code is internal.",
+      "criticality": "business_rule",
+      "visibility": "internal",
+      "reason": "Detail.",
+      "events": [],
+      "executable": {"form": "scenarios"}
+    }
+  ]
+}

@@ -28,7 +28,7 @@ var tools = []struct {
 	{"rule_new", true}, {"rule_revise", true},
 	{"proposal_new", false}, {"proposal_list", false}, {"proposal_apply", true}, {"proposal_reject", true},
 	{"decision_list", false}, {"decision_ack", true}, {"decision_communicated", true},
-	{"log", false}, {"trail_summarize", false}, {"changelog_add", false}, {"diary_add", false},
+	{"consult", true}, {"log", false}, {"trail_summarize", false}, {"changelog_add", false}, {"diary_add", false},
 }
 
 type message struct {

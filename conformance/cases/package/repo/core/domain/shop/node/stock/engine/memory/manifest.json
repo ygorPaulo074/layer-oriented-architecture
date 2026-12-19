@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "engine.stock.memory",
+  "kind": "engine",
+  "purpose": "Test double.",
+  "language": "text",
+  "shipped": false
+}

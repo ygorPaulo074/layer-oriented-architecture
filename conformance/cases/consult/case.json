@@ -1,0 +1,9 @@
+{
+  "description": "`consult` returns the public surface of a unit and records the use.",
+  "args": [
+    "consult",
+    "node.stock",
+    "--json"
+  ],
+  "exit_code": 0
+}

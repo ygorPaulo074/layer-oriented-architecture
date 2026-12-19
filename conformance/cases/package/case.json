@@ -1,0 +1,18 @@
+{
+  "description": "`package` assembles dist/ from an allowlist; engines marked as not shipped stay out.",
+  "args": [
+    "package",
+    "--json"
+  ],
+  "exit_code": 0,
+  "files": [
+    "dist/version.json",
+    "dist/core/domain/shop/node/stock/engine/main/src/stock.txt"
+  ],
+  "absent": [
+    "dist/blueprint.json",
+    "dist/core/domain/shop/node/stock/engine/main/manifest.json",
+    "dist/core/domain/shop/node/stock/engine/main/tests",
+    "dist/core/domain/shop/node/stock/engine/memory"
+  ]
+}

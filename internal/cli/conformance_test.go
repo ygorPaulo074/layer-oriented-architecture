@@ -22,6 +22,7 @@ type caseFile struct {
 	Args     []string   `json:"args"`
 	ExitCode int        `json:"exit_code"`
 	Files    []string   `json:"files"`    // files that must exist afterwards
+	Absent   []string   `json:"absent"`   // files that must not exist afterwards
 	Volatile bool       `json:"volatile"` // the output has an id and a time
 }
 
@@ -154,6 +155,12 @@ func TestConformance(t *testing.T) {
 			for _, f := range c.Files {
 				if !exists(filepath.Join(work, f)) {
 					t.Errorf("missing file %s", f)
+				}
+			}
+
+			for _, f := range c.Absent {
+				if exists(filepath.Join(work, f)) {
+					t.Errorf("file should not exist: %s", f)
 				}
 			}
 

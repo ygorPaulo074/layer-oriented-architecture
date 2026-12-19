@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "files": [
+    "core/domain/shop/node/stock/engine/main/src/stock.txt",
+    "version.json"
+  ],
+  "excluded": [],
+  "tests": [
+    {
+      "unit": "engine.stock",
+      "status": "skipped",
+      "reason": "engine without an adapter",
+      "cases": []
+    }
+  ]
+}

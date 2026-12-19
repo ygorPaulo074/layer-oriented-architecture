@@ -5,7 +5,7 @@ Each folder in `cases/` is a case independent of the implementation language:
 | File | Content |
 |---|---|
 | `repo/` | example instance (the command runs inside it); optional, absent means an empty folder |
-| `case.json` | `args`, expected `exit_code`, `setup` commands run first, `files` that must exist afterwards, `volatile` |
+| `case.json` | `args`, expected `exit_code`, `setup` commands run first, `files` that must exist and `absent` files that must not, `volatile` |
 | `overlay/` | files replaced after `setup`, to simulate a change |
 | `expected.json` | keys of the JSON output that must be equal |
 

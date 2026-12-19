@@ -1,0 +1,15 @@
+{
+  "unit": "node.stock",
+  "kind": "node",
+  "version": "1.0.0",
+  "lifecycle": "draft",
+  "purpose": "Stock.",
+  "rules": [
+    {
+      "id": "stock.floor",
+      "revision": 1,
+      "criticality": "invariant",
+      "text": "Stock never goes below zero."
+    }
+  ]
+}
