@@ -1,4 +1,4 @@
-# A v<version> tag publishes one release per system. Each depends only on its own
+# A v<version> tag on the release branch publishes one release per system. Each depends only on its own
 # tests: if one fails, the others are published, and "Re-run failed jobs" retries it.
 name: Release
 
@@ -17,8 +17,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: The tag must match the first version in the VERSION file
         run: test "$GITHUB_REF_NAME" = "v$(awk '!/^#/ { print $1; exit }' VERSION)"
+      - name: VERSION must list the releases of this version
+        run: awk '!/^#/ { exit $3 == "-" }' VERSION
+      - name: The tag must be on the release branch
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/release
 
   release:
     needs: version

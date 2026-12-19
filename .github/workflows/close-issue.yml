@@ -1,0 +1,27 @@
+# GitHub closes issues by itself only when a change reaches main. An issue is
+# resolved when it enters its snapshot, so this closes it there.
+name: Close the issue
+
+on:
+  pull_request:
+    types: [closed]
+    branches: ["snapshot/**"]
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    if: github.event.pull_request.merged && startsWith(github.head_ref, 'issue-')
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          FROM: ${{ github.head_ref }}
+          TO: ${{ github.base_ref }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          number="$(sed -nE 's/^issue-([0-9]+)-.*$/\1/p' <<< "$FROM")"
+          test -n "$number"
+          gh issue close "$number" --comment "Resolved by #$PR in \`$TO\`."

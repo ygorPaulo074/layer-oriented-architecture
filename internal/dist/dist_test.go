@@ -34,11 +34,11 @@ func project(t *testing.T) string {
 func TestUpgradeChangesOnlyTheVersion(t *testing.T) {
 	dir := project(t)
 	r, err := Upgrade(dir, "")
-	if err != nil || r.From != "0.0.9" || r.To != meta.CurrentVersion() {
+	if err != nil || r.From != "0.0.9" || r.To != meta.PublishedVersion {
 		t.Fatalf("%+v %v", r, err)
 	}
 	got, _ := os.ReadFile(filepath.Join(dir, "blueprint.json"))
-	if string(got) != strings.Replace(blueprint, "0.0.9", meta.CurrentVersion(), 1) {
+	if string(got) != strings.Replace(blueprint, "0.0.9", meta.PublishedVersion, 1) {
 		t.Errorf("%s", got)
 	}
 	// Older projects get the wrapper.

@@ -114,9 +114,9 @@ go vet ./... && go test ./...
 
 See [CLAUDE.md](CLAUDE.md) for the layout and rules, [conformance/](conformance/README.md) for the language-independent test suite, [docs/](docs/README.md) for all documents and the [roadmap](docs/roadmap.md) for open work.
 
-### Releasing
+### Versions
 
-The file [VERSION](VERSION) lists every version with its releases, newest first; a test keeps it consistent with the code and the changelog. Pushing the matching `v<version>` tag tests each system and publishes one release per system. If one fails, the others still come out; use "Re-run failed jobs" to retry it.
+Each resolved issue raises the third number of the version, and a release is published when its goal is reached. [Versioning](docs/versioning.md) has the branches, the goals and the steps; [VERSION](VERSION) lists every version with its releases.
 
 ## License
 

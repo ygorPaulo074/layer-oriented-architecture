@@ -75,7 +75,7 @@ func TestDefaultsCreateValidProjectWithExample(t *testing.T) {
 		t.Fatalf("invalid project: %v", result.Diagnostics)
 	}
 	b := readBlueprint(t, dir)
-	if b.Name != "store" || b.ToolVersion != meta.CurrentVersion() {
+	if b.Name != "store" || b.ToolVersion != meta.PublishedVersion {
 		t.Errorf("name %q, version %q", b.Name, b.ToolVersion)
 	}
 	if want := `@rule\s+(?<id>[\w.-]+)@(?<rev>\d+)`; b.Markers["rule"] != want {
