@@ -56,7 +56,7 @@ type blueprintFile struct {
 	Layers        []object `json:"layers"`
 	Markers       object   `json:"markers"`
 	Agents        []object `json:"agents"`
-	Environments  []object `json:"environments"`
+	Profiles      object   `json:"profiles"`
 	Trail         object   `json:"trail"`
 	Reactions     object   `json:"reactions"`
 	Proposals     object   `json:"proposals"`
@@ -78,13 +78,14 @@ func blueprint(a Answers) ([]byte, error) {
 	if !valid {
 		return nil, fmt.Errorf("tag syntax without <id> and <rev>: %q", a.RuleSyntax)
 	}
-	environments := []object{}
+	// Each environment starts with the behavior of section 7.3.
+	profiles := object{}
 	for _, id := range a.Environments {
-		profile := "staging"
+		settings := object{"trail_detail": "full", "windows": "enabled", "satellites": []string{}}
 		if slices.Contains([]string{"production", "prod"}, strings.ToLower(id)) {
-			profile = "production"
+			settings["trail_detail"], settings["windows"] = "audit", "on_demand"
 		}
-		environments = append(environments, object{"id": id, "profile": profile})
+		profiles[id] = settings
 	}
 	var semantic object
 	if a.Semantic != "" {
@@ -118,14 +119,14 @@ func blueprint(a Answers) ([]byte, error) {
 			layer("intent", "human", "human"), layer("domain", "human", "human"),
 			layer("node", "any", "proposal"), layer("engine", "ai", "none"),
 		},
-		Markers:      object{"rule": rule, "infra": "@infra", "file_header": `@engine\s+(?<id>[\w.-]+)`},
-		Agents:       []object{{"id": a.AgentID, "areas": a.AgentAreas}},
-		Environments: environments,
-		Trail:        object{"destinations": []object{{"type": "folder", "path": a.TrailPath}}},
-		Reactions:    object{"default": "record"},
-		Semantic:     semantic,
-		Proposals:    object{"approver": "master", "report_to_dev": true},
-		Tooling:      object{"mcp": true, "ui": true, "audit_report": true},
+		Markers:   object{"rule": rule, "infra": "@infra", "file_header": `@engine\s+(?<id>[\w.-]+)`},
+		Agents:    []object{{"id": a.AgentID, "areas": a.AgentAreas}},
+		Profiles:  profiles,
+		Trail:     object{"destinations": []object{{"type": "folder", "path": a.TrailPath}}},
+		Reactions: object{"default": "record"},
+		Semantic:  semantic,
+		Proposals: object{"approver": "master", "report_to_dev": true},
+		Tooling:   object{"mcp": true, "ui": true, "audit_report": true},
 	}), nil
 }
 
