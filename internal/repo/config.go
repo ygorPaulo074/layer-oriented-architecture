@@ -45,8 +45,9 @@ type Config struct {
 	} `json:"agents"`
 	Trail struct {
 		Destinations []struct {
-			Type string `json:"type"`
-			Path string `json:"path"`
+			Type          string `json:"type"`
+			Path          string `json:"path"`
+			Authoritative bool   `json:"authoritative"`
 		} `json:"destinations"`
 	} `json:"trail"`
 	Windows []struct {
@@ -96,4 +97,28 @@ type blueprint struct {
 		Engines   []string `json:"engines"`
 		DependsOn []string `json:"depends_on"`
 	} `json:"deployables"`
+}
+
+// TrailFolders are the folder destinations inside the project; without any
+// destination the trail goes to "trail".
+func (c Config) TrailFolders() (folders []string) {
+	for _, d := range c.Trail.Destinations {
+		if p := path.Clean(d.Path); d.Type == "folder" && d.Path != "" && fs.ValidPath(p) {
+			folders = append(folders, p)
+		}
+	}
+	if len(c.Trail.Destinations) == 0 {
+		folders = []string{"trail"}
+	}
+	return folders
+}
+
+// Authoritative tells whether the folder holds the authoritative copy.
+func (c Config) Authoritative(folder string) bool {
+	for _, d := range c.Trail.Destinations {
+		if d.Authoritative && path.Clean(d.Path) == folder {
+			return true
+		}
+	}
+	return false
 }

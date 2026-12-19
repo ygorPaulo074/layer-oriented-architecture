@@ -7,7 +7,7 @@ import (
 )
 
 func record(id, day, kind, class, data string) string {
-	return fmt.Sprintf(`{"schema_version":1,"id":%q,"timestamp":"%sT10:00:00Z","type":%q,"class":%q,"env":"local","source":"api","data":%s}`+"\n",
+	return fmt.Sprintf(`{"schema":"trail/1.0","id":%q,"ts":"%sT10:00:00Z","type":%q,"class":%q,"environment":"local","unit":"api","data":%s}`+"\n",
 		id, day, kind, class, data)
 }
 

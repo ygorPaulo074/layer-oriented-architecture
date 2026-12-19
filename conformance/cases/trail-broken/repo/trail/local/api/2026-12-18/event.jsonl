@@ -1,0 +1,1 @@
+{"schema":"trail/1.0","class":"audit","type":"event","id":"1","ts":"2026-12-18T10:00:00Z","environment":"local","unit":"api","identity":"unknown","data":{"edited":true},"prev":"","hash":"0000000000000000000000000000000000000000000000000000000000000000"}

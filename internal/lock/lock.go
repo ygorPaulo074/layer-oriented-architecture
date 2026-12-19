@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/chain"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
@@ -54,6 +55,14 @@ type file struct {
 	SchemaVersion int              `json:"schema_version"`
 	ToolVersion   string           `json:"tool_version"`
 	Units         map[string]Entry `json:"units"`
+	// Checkpoints are the head hashes of the trail files (section 12.1).
+	Checkpoints map[string]string `json:"checkpoints,omitempty"`
+}
+
+// Checkpoints reads them from the lock; an unreadable lock has its own finding.
+func Checkpoints(fsys fs.FS) map[string]string {
+	locked, _ := readLock(fsys)
+	return locked.Checkpoints
 }
 
 // Change is what changed in a unit since the last integration.
@@ -298,6 +307,18 @@ func Generate(dir string) ([]Change, error) {
 		}
 		next.Units[u.ID] = entry
 	}
+	// A file missing from this checkout keeps its old checkpoint; a broken one
+	// must not be sealed.
+	heads, breaks := chain.Verify(fsys, result.Config.TrailFolders())
+	lost, _ := chain.CheckCheckpoints(fsys, previous.Checkpoints)
+	if breaks = append(breaks, lost...); len(breaks) > 0 {
+		return nil, fmt.Errorf("%s: the trail chain is broken; lock.json was not written", breaks[0].File)
+	}
+	next.Checkpoints = maps.Clone(previous.Checkpoints)
+	if next.Checkpoints == nil {
+		next.Checkpoints = map[string]string{}
+	}
+	maps.Copy(next.Checkpoints, heads)
 	data, err := json.MarshalIndent(next, "", "  ")
 	if err != nil {
 		return nil, err

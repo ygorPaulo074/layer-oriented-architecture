@@ -1,8 +1,8 @@
 {
   "type": "agent",
   "class": "audit",
-  "env": "local",
-  "source": "api",
+  "environment": "local",
+  "unit": "api",
   "agent": "bot",
   "identity": "declared",
   "data": {

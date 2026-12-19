@@ -1,0 +1,11 @@
+{
+  "passed": false,
+  "diagnostics": [
+    {
+      "code": "trail_broken",
+      "path": "trail/local/api/2026-12-18/event.jsonl",
+      "phase": "state",
+      "level": "block"
+    }
+  ]
+}

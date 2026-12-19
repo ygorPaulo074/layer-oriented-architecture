@@ -136,6 +136,9 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 	byPhase[Structural] = append(byPhase[Structural], unacknowledged(b.config.AcknowledgedExternals, result.Units)...)
 
 	byPhase[State] = append(byPhase[State], gov.Check(os.DirFS(dir))...)
+	broken, unavailable := integrity(os.DirFS(dir), b.config)
+	byPhase[State] = append(byPhase[State], broken...)
+	b.report.Warnings = append(b.report.Warnings, unavailable...)
 	// Decisions of the master AI not yet seen by the developer head the warnings.
 	unseen := diag.List{}
 	for _, d := range gov.Pending(os.DirFS(dir)) {
@@ -153,7 +156,7 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 	for _, id := range ids {
 		var status string
 		switch {
-		case slices.Contains(b.config.Build.DisabledPhases, id) && !slices.ContainsFunc(byPhase[id], unreadable):
+		case slices.Contains(b.config.Build.DisabledPhases, id) && !slices.ContainsFunc(byPhase[id], mandatory):
 			status = Disabled
 		// State and structure were read together: hiding one of them would not help.
 		case failFast && !b.report.Passed && (id == Weight || id == Executable || id == Mutation || id == Semantic):

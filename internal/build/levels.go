@@ -29,8 +29,17 @@ func glob(pattern string) *regexp.Regexp {
 	return regexp.MustCompile("^" + expr + "$")
 }
 
+// mandatory findings are reported even when their phase is disabled.
+func mandatory(d diag.Diagnostic) bool {
+	return unreadable(d) || slices.Contains(trailCodes, d.Code)
+}
+
 // levelOf returns the level of the most specific scope that covers the finding.
 func levelOf(reactions repo.Reactions, d diag.Diagnostic) string {
+	// Trail integrity is the only protection that is not configurable.
+	if slices.Contains(trailCodes, d.Code) {
+		return Block
+	}
 	level, specific := reactions.Default, -1
 	if level == "" {
 		level = Record

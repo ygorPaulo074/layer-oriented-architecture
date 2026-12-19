@@ -7,16 +7,14 @@
     "$schema": {
       "type": "string"
     },
-    "schema_version": {
-      "const": 1
+    "schema": {
+      "const": "trail/1.0"
     },
-    "id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "timestamp": {
-      "type": "string",
-      "format": "date-time"
+    "class": {
+      "enum": [
+        "audit",
+        "performance"
+      ]
     },
     "type": {
       "enum": [
@@ -28,23 +26,62 @@
         "agent"
       ]
     },
-    "class": {
-      "enum": [
-        "audit",
-        "performance"
-      ]
-    },
-    "env": {
+    "id": {
       "type": "string",
       "minLength": 1
     },
-    "source": {
+    "trace": {
       "type": "string",
       "minLength": 1
     },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "input": {},
+    "output": {},
     "agent": {
       "type": "string",
       "minLength": 1
+    },
+    "identity": {
+      "enum": [
+        "declared",
+        "undeclared",
+        "unknown"
+      ]
     },
     "corrects": {
       "type": "string",
@@ -53,23 +90,21 @@
     "data": {
       "type": "object"
     },
-    "identity": {
-      "enum": [
-        "declared",
-        "undeclared",
-        "unknown"
-      ]
+    "prev": {
+      "type": "string"
+    },
+    "hash": {
+      "type": "string"
     }
   },
   "additionalProperties": false,
   "required": [
-    "schema_version",
-    "id",
-    "timestamp",
-    "type",
+    "schema",
     "class",
-    "env",
-    "source",
-    "data"
+    "type",
+    "id",
+    "ts",
+    "environment",
+    "unit"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "description": "A tampered trail record blocks the build, whatever the reaction level.",
+  "args": [
+    "build",
+    "--json"
+  ],
+  "exit_code": 1
+}

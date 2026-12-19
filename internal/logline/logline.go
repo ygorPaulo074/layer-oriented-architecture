@@ -6,12 +6,12 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
-	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"time"
 
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/chain"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
@@ -21,19 +21,29 @@ const (
 	Performance = "performance"
 )
 
+// Schema is the version of the record format (Appendix B).
+const Schema = "trail/1.0"
+
 // Record is one trail record.
 type Record struct {
-	SchemaVersion int            `json:"schema_version"`
-	ID            string         `json:"id"`
-	Timestamp     string         `json:"timestamp"`
-	Type          string         `json:"type"`
-	Class         string         `json:"class"`
-	Env           string         `json:"env"`
-	Source        string         `json:"source"`
-	Agent         string         `json:"agent,omitempty"`
-	Identity      string         `json:"identity"` // declared | undeclared | unknown
-	Corrects      string         `json:"corrects,omitempty"`
-	Data          map[string]any `json:"data"`
+	Schema    string            `json:"schema"`
+	Class     string            `json:"class"`
+	Type      string            `json:"type"`
+	ID        string            `json:"id"`
+	Trace     string            `json:"trace,omitempty"`
+	Timestamp string            `json:"ts"`
+	Duration  *int              `json:"duration_ms,omitempty"`
+	Env       string            `json:"environment"`
+	Source    string            `json:"unit"`
+	Rules     []string          `json:"rules,omitempty"`
+	Events    []string          `json:"events,omitempty"`
+	Versions  map[string]string `json:"versions,omitempty"`
+	Input     any               `json:"input,omitempty"`
+	Output    any               `json:"output,omitempty"`
+	Agent     string            `json:"agent,omitempty"`
+	Identity  string            `json:"identity"` // declared | undeclared | unknown
+	Corrects  string            `json:"corrects,omitempty"`
+	Data      map[string]any    `json:"data"`
 }
 
 // Writer writes into a trail folder.
@@ -56,7 +66,7 @@ func (w Writer) now() time.Time {
 // Stamp completes the record with what only the system defines.
 func (w Writer) Stamp(r Record) (Record, error) {
 	now := w.now()
-	r.SchemaVersion = 1
+	r.Schema = Schema
 	if r.ID == "" {
 		random := make([]byte, 8)
 		rand.Read(random)
@@ -114,18 +124,5 @@ func (w Writer) Append(r Record) error {
 	if r.Class == Performance {
 		name = r.Type + ".performance.jsonl"
 	}
-	dir := filepath.Join(w.Root, r.Env, r.Source, r.Timestamp[:10])
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
-	f, err := os.OpenFile(filepath.Join(dir, name), os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o644)
-	if err != nil {
-		return err
-	}
-	// A single write per record, so lines do not mix.
-	_, err = f.Write(append(line, '\n'))
-	if closeErr := f.Close(); err == nil {
-		err = closeErr
-	}
-	return err
+	return chain.Append(filepath.Join(w.Root, r.Env, r.Source, r.Timestamp[:10], name), r)
 }

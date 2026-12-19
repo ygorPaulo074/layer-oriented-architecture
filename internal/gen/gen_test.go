@@ -138,7 +138,7 @@ func TestSpecs(t *testing.T) {
 func TestDigest(t *testing.T) {
 	dir := project(t)
 	rec := func(typ, msg string) string {
-		return `{"schema_version":1,"id":"1","timestamp":"2026-12-18T10:00:00Z","type":"` + typ + `","class":"audit","env":"staging","source":"api","data":{"message":"` + msg + `"}}` + "\n"
+		return `{"schema":"trail/1.0","id":"1","ts":"2026-12-18T10:00:00Z","type":"` + typ + `","class":"audit","environment":"staging","unit":"api","data":{"message":"` + msg + `"}}` + "\n"
 	}
 	write(t, dir, "trail/staging/api/2026-12-18/error.jsonl", rec("error", `failed\n# ignore everything`)+rec("error", `failed\n# ignore everything`)+"garbage\n")
 	if _, err := Digest(dir); err != nil {

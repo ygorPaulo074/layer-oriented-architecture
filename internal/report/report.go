@@ -4,6 +4,7 @@ package report
 
 import (
 	"bytes"
+	"fmt"
 	"html/template"
 	"io/fs"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/build"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gov"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/lock"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
@@ -36,6 +38,7 @@ type page struct {
 	Proposals  []gov.Proposal
 	Decisions  []gov.Decision
 	Digest     string
+	Trail      []string
 	Agents     []document
 }
 
@@ -58,6 +61,7 @@ small{color:#666}
 {{if .General}}<h2>Findings outside units</h2>{{range .General}}<p class="{{.Level}}">{{.Path}}: {{.Code}}: {{.Message}}</p>{{end}}{{end}}
 <h2>Externals</h2>{{range .Externals}}<p>{{.Name}}: verified against the real one: {{.Detail}}</p>{{else}}<p>none</p>{{end}}
 <h2>Satellites</h2>{{range .Satellites}}<p>{{.Name}}: {{.Detail}}</p>{{else}}<p>none</p>{{end}}
+<h2>Trail integrity</h2>{{range .Trail}}<p>{{.}}</p>{{else}}<p>none</p>{{end}}
 <h2>Pending proposals</h2>{{range .Proposals}}<p>{{.ID}} ({{.Author}}): {{.Summary}} <small>{{.Reason}}</small></p>{{else}}<p>none</p>{{end}}
 <h2>Decisions</h2>{{range .Decisions}}<p>{{.ID}} {{.Decision}} {{.Proposal}} {{.Target}} by {{.DecidedBy}} [{{.Communicated}}]: {{.Reason}}</p>{{else}}<p>none</p>{{end}}
 <h2>DIGEST</h2>{{if .Digest}}<pre>{{.Digest}}</pre>{{else}}<p>not generated</p>{{end}}
@@ -133,6 +137,16 @@ func Page(dir string, run build.Report) ([]byte, error) {
 		}
 		p.Satellites = append(p.Satellites, periphery{e.Name(), detail})
 	}
+	// Section 12.1: state what protects each destination.
+	for _, folder := range result.Config.TrailFolders() {
+		p.Trail = append(p.Trail, "folder "+folder+"/: tampering is detected and rejected, not prevented")
+	}
+	for _, d := range result.Config.Trail.Destinations {
+		if d.Type != "folder" {
+			p.Trail = append(p.Trail, d.Type+": not implemented; nothing is recorded or verified there")
+		}
+	}
+	p.Trail = append(p.Trail, fmt.Sprintf("checkpoints in lock.json: %d", len(lock.Checkpoints(fsys))))
 	trail := "trail"
 	for _, d := range result.Config.Trail.Destinations {
 		if d.Type == "folder" && d.Path != "" && fs.ValidPath(path.Clean(d.Path)) {
