@@ -625,7 +625,7 @@ On a folder destination where the agent runs as the same operating-system user, 
 
 An external is something the core consumes. It lives in `periphery/externals/<name>/` and has no engine. It consists of an assumed API contract, an executable fake and contract tests.
 
-`verified_against_real` records a date or `never`. The report shows it. A unit that depends on an external marked `never` requires explicit acknowledgment by the developer. A `contract-probe` satellite MAY compare the real API with the contract in `staging`.
+`verified_against_real` records a date or `never`. The report shows it. A unit that depends on an external marked `never` requires explicit acknowledgment by the developer, who lists the external in `acknowledged_externals` of `blueprint.json`. A `contract-probe` satellite MAY compare the real API with the contract in `staging`.
 
 ## 13.2 Satellites
 

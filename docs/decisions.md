@@ -121,3 +121,4 @@ Append-only log: to correct an entry, write a new one citing it. On 2026-12-18 t
 - **D85** (developer) `tooling`, `proposals{approver, report_to_dev}`, `agents[].propose_only` and `arch_version` as in Appendix A; `mcp config --client` (section 13.4) only prints. `propose_only` and `report_to_dev` are accepted but not enforced yet.
 - **D86** (developer) External acknowledgment (section 13.1) is a baseline decision on the external, made with `approve <external>`; until then `external_unacknowledged` follows the reaction level. The DIGEST compares the last two UTC days with records (section 12).
 - **D87** The draft test of the DIGEST changes expected 5 records on the first day; the data has 4. The expectation was wrong and was corrected.
+- **D88** (developer) The acknowledgment of an external is configuration: `acknowledged_externals` in `blueprint.json` (section 13.1 updated). Supersedes the `approve` form of D86.

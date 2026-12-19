@@ -39,7 +39,8 @@ type Semantic struct {
 
 // Config is the part of the blueprint the build uses.
 type Config struct {
-	Agents []struct {
+	AcknowledgedExternals []string `json:"acknowledged_externals"`
+	Agents                []struct {
 		ID string `json:"id"`
 	} `json:"agents"`
 	Trail struct {

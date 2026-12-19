@@ -13,8 +13,8 @@ func TestUnverifiedExternalNeedsAcknowledgment(t *testing.T) {
 	if r := Run(project(t, nil, files)); !slices.Contains(codes(r), "external_unacknowledged:record") {
 		t.Fatal(codes(r))
 	}
-	files["governance/decisions/decisions.jsonl"] = `{"schema_version":1,"id":"d1","target":"external.pay","decision":"baseline","reason":"ok","decided_by":"dev","communicated_to_dev":"communicated"}` + "\n"
-	if r := Run(project(t, nil, files)); slices.Contains(codes(r), "external_unacknowledged:record") {
+	config := obj{"acknowledged_externals": []string{"external.pay"}}
+	if r := Run(project(t, config, files)); len(codes(r)) != 0 {
 		t.Fatal(codes(r))
 	}
 }
