@@ -52,7 +52,7 @@ func Defaults(dir string) Answers {
 		RuleSyntax:   "@rule <id>@<rev>",
 		Example:      true,
 		Repository:   "single",
-		ToolVersion:  meta.CurrentVersion(),
+		ToolVersion:  meta.PublishedVersion,
 	}
 }
 

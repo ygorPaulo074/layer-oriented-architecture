@@ -1,5 +1,12 @@
 # Changelog
 
+Only versions with releases in [VERSION](VERSION) are published.
+
+## 0.1.1 (2026-12-19)
+
+- Versioning by issue, snapshot and release, documented in `docs/versioning.md` and checked on every pull request (#31).
+- `init` and `upgrade` pin the newest published version by default, never one that was not released.
+
 ## 0.1.0 (2026-12-18)
 
 First release, for Windows, Linux and macOS on amd64 and arm64.

@@ -1,6 +1,6 @@
 # Progress
 
-What was verified and what was not, as of 2026-12-18. What is missing is in [the comparison](architecture-comparison.md) and the [roadmap](roadmap.md).
+What was verified and what was not, as of 2026-12-19. What is missing is in [the comparison](architecture-comparison.md) and the [roadmap](roadmap.md).
 
 ## Verified
 
@@ -18,6 +18,7 @@ OpenFastTrace counts a tag in dead code as coverage; the `weak` strength and a w
 
 ## Not verified
 
+- The release checks added in 0.1.1 (tag on `release`, releases listed in `VERSION`) in a real release, and closing an issue by a merge into a snapshot.
 - `install.ps1` from start to end, and installation on macOS.
 - `init` questions typed in a real terminal.
 - `mcp` with a real client.

@@ -113,7 +113,7 @@ func blueprint(a Answers) ([]byte, error) {
 		SchemaVersion: 1,
 		Name:          a.Name,
 		ArchVersion:   meta.ArchVersion,
-		ToolVersion:   cmp.Or(a.ToolVersion, meta.CurrentVersion()),
+		ToolVersion:   cmp.Or(a.ToolVersion, meta.PublishedVersion),
 		Subjects:      a.Subjects,
 		Layers: []object{
 			layer("intent", "human", "human"), layer("domain", "human", "human"),

@@ -51,10 +51,10 @@ func TestEveryBlueprintFieldIsDocumented(t *testing.T) {
 	}
 }
 
-func TestDocumentsNameTheFilesOfThisVersion(t *testing.T) {
+func TestDocumentsNameTheFilesOfThePublishedVersion(t *testing.T) {
 	for _, name := range []string{"README.md", "docs/releases.md"} {
 		for _, system := range []string{"windows_amd64.zip", "windows_arm64.zip", "linux_amd64.tar.gz", "linux_arm64.tar.gz", "darwin_amd64.tar.gz", "darwin_arm64.tar.gz"} {
-			if file := "arch-lod_" + meta.ToolVersion + "_" + system; !strings.Contains(document(t, name), file) {
+			if file := "arch-lod_" + meta.PublishedVersion + "_" + system; !strings.Contains(document(t, name), file) {
 				t.Errorf("%s does not list %s", name, file)
 			}
 		}

@@ -91,11 +91,12 @@ type Change struct {
 	To   string `json:"to"`
 }
 
-// Upgrade pins another version in the blueprint (the running tool's, by default).
+// Upgrade pins another version in the blueprint (the newest published one the
+// tool knows, by default).
 // There are no migrations yet: every file is at schema_version 1.
 func Upgrade(dir, to string) (Change, error) {
 	if to == "" {
-		to = meta.CurrentVersion()
+		to = meta.PublishedVersion
 	}
 	if !semver.MatchString(to) {
 		return Change{}, fmt.Errorf("invalid version: %q", to)

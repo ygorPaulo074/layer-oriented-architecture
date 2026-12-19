@@ -1,0 +1,18 @@
+name: Bug
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: happens
+    attributes:
+      label: What happens
+      description: The command, its output and what you expected. Remove credentials and private data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: Output of `arch-lod --version`, and the operating system
+    validations:
+      required: true
