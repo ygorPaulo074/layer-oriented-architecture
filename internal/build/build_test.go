@@ -1,8 +1,8 @@
 package build
 
 import (
-	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
 	"encoding/json"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
 	"os"
 	"path/filepath"
 	"slices"
