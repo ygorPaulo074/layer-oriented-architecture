@@ -87,7 +87,7 @@ func (b *builder) mutate(dir string, result repo.Result) string {
 
 func (b *builder) semantic(dir string, result repo.Result, record semantic.Recorder) string {
 	excluded := func(file string) bool {
-		return slices.ContainsFunc(b.config.Semantic.Scope.Exclude, func(p string) bool { return glob(p).MatchString(file) })
+		return slices.ContainsFunc(b.config.Semantic.Scope.Exclude, func(p string) bool { return repo.Glob(p).MatchString(file) })
 	}
 	out := semantic.Run(dir, result, b.timeout(), excluded, record)
 	b.report.Warnings = append(b.report.Warnings, out.Warnings...)

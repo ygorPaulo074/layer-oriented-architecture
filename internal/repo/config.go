@@ -37,13 +37,20 @@ type Semantic struct {
 	} `json:"budget"`
 }
 
+// Agent is one agent of the blueprint and its areas (section 11.2).
+type Agent struct {
+	ID          string   `json:"id"`
+	Areas       []string `json:"areas"`
+	ProposeOnly []string `json:"propose_only"`
+}
+
 // Config is the part of the blueprint the build uses.
 type Config struct {
 	AcknowledgedExternals []string `json:"acknowledged_externals"`
-	Agents                []struct {
-		ID string `json:"id"`
-	} `json:"agents"`
-	Trail struct {
+	Agents                []Agent  `json:"agents"`
+	// Attempts is the ceiling of repeated failures (section 11.2); 0 = none.
+	Attempts int `json:"attempts"`
+	Trail    struct {
 		Destinations []struct {
 			Type          string `json:"type"`
 			Path          string `json:"path"`

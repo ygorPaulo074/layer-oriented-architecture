@@ -86,7 +86,7 @@ func (b *builder) add(phase string, found diag.List) (status string) {
 	status = Passed
 	for _, d := range found {
 		d.Phase = phase
-		d.Level = levelOf(b.config.Reactions, d)
+		d.Level = LevelOf(b.config.Reactions, d)
 		if unreadable(d) {
 			d.Level = Block
 		}

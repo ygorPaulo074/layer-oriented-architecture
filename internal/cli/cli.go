@@ -52,6 +52,7 @@ func table() map[string]entry {
 		"report":                {run: runReport, flags: []string{"--out"}},
 		"init":                  {run: runInit, bools: []string{"--yes"}, creates: true},
 		"check":                 {run: runCheck},
+		"verify":                {run: runVerify, flags: []string{"--base", "--agent"}},
 		"build":                 {run: runBuild, flags: []string{"--env", "--agent"}},
 		"detect":                {run: runDetect},
 		"trace":                 {run: runTrace, bools: []string{"--oft"}},

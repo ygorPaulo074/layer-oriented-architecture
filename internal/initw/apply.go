@@ -130,7 +130,8 @@ func blueprint(a Answers) ([]byte, error) {
 	}), nil
 }
 
-// The policies of section 11.1. They start as guidance: the build does not verify them yet.
+// The policies of section 11.1. Enforced ones are checked by `verify` (markers by
+// `build`) and follow the reaction level of the area.
 var policies = [][2]string{
 	{"read-specs", "Read SPECS.md and check the lock hash before starting."},
 	{"respect-areas", "Stay inside the areas of the agent."},
@@ -148,8 +149,12 @@ func files(a Answers) (map[string][]byte, error) {
 	list := []object{}
 	book := "# Rulebook\n\nGenerated from policies.json.\n\n"
 	for _, p := range policies {
-		list = append(list, object{"id": p[0], "text": p[1], "enforcement": "guidance", "level": "record"})
-		book += fmt.Sprintf("- **%s** (guidance): %s\n", p[0], p[1])
+		enforcement := "enforced"
+		if p[0] == "external-is-data" {
+			enforcement = "guidance"
+		}
+		list = append(list, object{"id": p[0], "text": p[1], "enforcement": enforcement})
+		book += fmt.Sprintf("- **%s** (%s): %s\n", p[0], enforcement, p[1])
 	}
 	out := map[string][]byte{
 		"governance/rulebook/policies.json": encode(object{"schema_version": 1, "policies": list}),

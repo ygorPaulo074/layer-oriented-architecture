@@ -1,7 +1,6 @@
 package gov
 
 import (
-	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -136,13 +135,7 @@ func agentFile(agent, name string) (string, error) {
 }
 
 // LockHash identifies the lock in force.
-func LockHash(dir string) string {
-	data, err := fs.ReadFile(os.DirFS(dir), "lock.json")
-	if err != nil {
-		return "no-lock"
-	}
-	return fmt.Sprintf("sha256:%x", sha256.Sum256(data))
-}
+func LockHash(dir string) string { return lock.Hash(os.DirFS(dir)) }
 
 // Changelog appends an entry. The id and the final lock hash come from the system.
 func Changelog(dir string, e Entry) (Entry, error) {

@@ -2,7 +2,6 @@ package build
 
 import (
 	"path"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -22,20 +21,13 @@ func phaseOf(d diag.Diagnostic) string {
 	return Structural
 }
 
-// glob turns a pattern with * and ** into a regular expression.
-func glob(pattern string) *regexp.Regexp {
-	expr := regexp.QuoteMeta(pattern)
-	expr = strings.NewReplacer(`\*\*/`, `(.*/)?`, `\*\*`, `.*`, `\*`, `[^/]*`, `\?`, `[^/]`).Replace(expr)
-	return regexp.MustCompile("^" + expr + "$")
-}
-
 // mandatory findings are reported even when their phase is disabled.
 func mandatory(d diag.Diagnostic) bool {
 	return unreadable(d) || slices.Contains(trailCodes, d.Code)
 }
 
-// levelOf returns the level of the most specific scope that covers the finding.
-func levelOf(reactions repo.Reactions, d diag.Diagnostic) string {
+// LevelOf returns the level of the most specific scope that covers the finding.
+func LevelOf(reactions repo.Reactions, d diag.Diagnostic) string {
 	// Trail integrity is the only protection that is not configurable.
 	if slices.Contains(trailCodes, d.Code) {
 		return Block
@@ -47,7 +39,7 @@ func levelOf(reactions repo.Reactions, d diag.Diagnostic) string {
 	for _, rule := range reactions.Overrides {
 		// Specificity is the number of literal characters of the scope.
 		literal := len(rule.Scope) - strings.Count(rule.Scope, "*") - strings.Count(rule.Scope, "?")
-		if literal >= specific && glob(rule.Scope).MatchString(d.Path) {
+		if literal >= specific && repo.Glob(rule.Scope).MatchString(d.Path) {
 			level, specific = rule.Level, literal
 		}
 	}
