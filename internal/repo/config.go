@@ -48,9 +48,11 @@ type Config struct {
 			Type string `json:"type"`
 			Path string `json:"path"`
 		} `json:"destinations"`
-		WindowSeconds         int `json:"window_seconds"`
-		WindowIntervalSeconds int `json:"window_interval_seconds"`
 	} `json:"trail"`
+	Windows []struct {
+		Duration string `json:"duration"`
+		Interval string `json:"interval"`
+	} `json:"windows"`
 	Reactions Reactions `json:"reactions"`
 	Semantic  Semantic  `json:"semantic"`
 	Limits    struct {

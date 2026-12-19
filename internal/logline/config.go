@@ -39,14 +39,18 @@ func Writers(dir string, config repo.Config) (writers []Writer, skipped []string
 	return writers, skipped, nil
 }
 
-// WindowOf reads the window from the blueprint; the default is 5 minutes every 30 seconds.
+// WindowOf reads the first window of the blueprint; the default is 5 minutes
+// every 30 seconds.
 func WindowOf(config repo.Config) Window {
 	w := Window{Size: 5 * time.Minute, Step: 30 * time.Second}
-	if s := config.Trail.WindowSeconds; s > 0 {
-		w.Size = time.Duration(s) * time.Second
+	if len(config.Windows) == 0 {
+		return w
 	}
-	if s := config.Trail.WindowIntervalSeconds; s > 0 {
-		w.Step = time.Duration(s) * time.Second
+	if d, err := time.ParseDuration(config.Windows[0].Duration); err == nil && d > 0 {
+		w.Size = d
+	}
+	if d, err := time.ParseDuration(config.Windows[0].Interval); err == nil && d > 0 {
+		w.Step = d
 	}
 	return w
 }
