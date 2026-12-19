@@ -80,7 +80,7 @@ func TestApplyRecordsDecision(t *testing.T) {
 	if _, err := Decide(dir, id, "approved", "", "ok"); err == nil {
 		t.Fatal("decision without an author")
 	}
-	d, err := Decide(dir, id, "approved", "master_ai", "makes sense")
+	d, err := Decide(dir, id, "approved", "master-ai", "makes sense")
 	if err != nil || d.Communicated != "pending" {
 		t.Fatal(d, err)
 	}
@@ -124,7 +124,7 @@ func TestRejectChangesNothingAndUnsafePathsFail(t *testing.T) {
 
 func TestDecisionMissing(t *testing.T) {
 	dir := project(t)
-	write(t, dir, "governance/proposals/p1.json", `{"schema_version":1,"id":"p1","status":"approved","author":"bot","summary":"s","reason":"r"}`)
+	write(t, dir, "governance/proposals/prop.0001.json", `{"schema_version":1,"id":"prop.0001","status":"approved","author":"bot","summary":"s","reason":"r"}`)
 	found := Check(os.DirFS(dir))
 	if len(found) != 1 || found[0].Code != "decision_missing" {
 		t.Fatalf("%v", found)

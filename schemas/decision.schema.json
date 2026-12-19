@@ -18,14 +18,6 @@
       "type": "string",
       "minLength": 1
     },
-    "decision": {
-      "enum": [
-        "approved",
-        "rejected",
-        "reverted",
-        "baseline"
-      ]
-    },
     "reason": {
       "type": "string",
       "minLength": 1
@@ -47,20 +39,32 @@
     },
     "target": {
       "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "approved",
+        "rejected",
+        "reverted",
+        "baseline"
+      ]
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "additionalProperties": false,
   "required": [
     "schema_version",
     "id",
-    "decision",
+    "outcome",
     "reason",
     "decided_by",
     "communicated_to_dev"
   ],
   "if": {
     "properties": {
-      "decision": {
+      "outcome": {
         "enum": [
           "approved",
           "rejected"
@@ -68,7 +72,7 @@
       }
     },
     "required": [
-      "decision"
+      "outcome"
     ]
   },
   "then": {

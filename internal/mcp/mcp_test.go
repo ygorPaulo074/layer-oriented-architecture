@@ -23,7 +23,7 @@ func TestServe(t *testing.T) {
 		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
 		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
 		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"build","arguments":{}}}`,
-		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"proposal_apply","arguments":{"args":["p1","--by","a","--reason","b"]}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"proposal_apply","arguments":{"args":["prop.0001","--by","a","--reason","b"]}}}`,
 		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"report","arguments":{"args":["--out","/x"]}}}`,
 		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"approve","arguments":{"args":["node.n"]}}}`,
 		`{"jsonrpc":"2.0","id":7,"method":"nothing"}`,
@@ -56,7 +56,7 @@ func TestServe(t *testing.T) {
 	}
 	want := [][]string{
 		{"build", "project", "--json"},
-		{"proposal", "apply", "p1", "project", "--by", "a", "--reason", "b", "--json"},
+		{"proposal", "apply", "prop.0001", "project", "--by", "a", "--reason", "b", "--json"},
 	}
 	if !slices.EqualFunc(calls, want, slices.Equal) {
 		t.Errorf("%q", calls)

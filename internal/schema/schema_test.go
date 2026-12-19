@@ -28,8 +28,8 @@ func TestSchemas(t *testing.T) {
 		{"trail-record", `{"schema_version":1,"id":"1","timestamp":"ontem","type":"build","class":"audit","env":"staging","source":"arch-lod","data":{}}`, false},
 		{"proposal", `{"schema_version":1,"id":"1","status":"open","author":"a","summary":"s","reason":"r"}`, true},
 		{"proposal", `{"schema_version":1,"id":"1","status":"done","author":"a","summary":"s","reason":"r"}`, false},
-		{"decision", `{"schema_version":1,"id":"1","proposal":"2","decision":"approved","reason":"r","decided_by":"dev","communicated_to_dev":"pending"}`, true},
-		{"decision", `{"schema_version":1,"id":"1","proposal":"2","decision":"approved","reason":"r","decided_by":"dev"}`, false},
+		{"decision", `{"schema_version":1,"id":"1","proposal":"2","outcome":"approved","reason":"r","decided_by":"dev","communicated_to_dev":"pending"}`, true},
+		{"decision", `{"schema_version":1,"id":"1","proposal":"2","outcome":"approved","reason":"r","decided_by":"dev"}`, false},
 		{"changelog-entry", `{"schema_version":1,"id":"1","agent":"a","changes":[],"rules_covered":[],"lock_hash_start":"x","lock_hash_end":"y","not_done":[],"not_verified":[],"task_origin":"self_declared"}`, true},
 		{"changelog-entry", `{"schema_version":1,"id":"1","agent":"a"}`, false},
 	}

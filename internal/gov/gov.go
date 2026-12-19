@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
@@ -48,11 +49,12 @@ type Decision struct {
 	ID            string `json:"id"`
 	Proposal      string `json:"proposal,omitempty"`
 	Target        string `json:"target,omitempty"`
-	Decision      string `json:"decision"` // approved | rejected | reverted | baseline
+	Decision      string `json:"outcome"` // approved | rejected | reverted | baseline
 	Reason        string `json:"reason"`
 	DecidedBy     string `json:"decided_by"`
 	Communicated  string `json:"communicated_to_dev"`
 	Corrects      string `json:"corrects,omitempty"`
+	Timestamp     string `json:"ts"`
 }
 
 // encode validates the value against the schema before writing it.
@@ -122,7 +124,8 @@ func Decisions(fsys fs.FS) []Decision {
 
 func record(dir string, d Decision) (Decision, error) {
 	d.SchemaVersion = 1
-	d.ID = fmt.Sprintf("d%d", len(Decisions(os.DirFS(dir)))+1)
+	d.ID = fmt.Sprintf("dec.%04d", len(Decisions(os.DirFS(dir)))+1)
+	d.Timestamp = time.Now().UTC().Format("2006-01-02T15:04:05Z")
 	line, err := encode("decision", d)
 	if err != nil {
 		return d, err
@@ -185,7 +188,7 @@ func Propose(dir string, p Proposal) (Proposal, error) {
 	}
 	n := 1
 	for ; ; n++ {
-		_, err := os.Stat(filepath.Join(dir, proposalDir, fmt.Sprintf("p%d.json", n)))
+		_, err := os.Stat(filepath.Join(dir, proposalDir, fmt.Sprintf("prop.%04d.json", n)))
 		if errors.Is(err, fs.ErrNotExist) {
 			break
 		}
@@ -193,7 +196,7 @@ func Propose(dir string, p Proposal) (Proposal, error) {
 			return p, err
 		}
 	}
-	p.SchemaVersion, p.ID, p.Status = 1, fmt.Sprintf("p%d", n), "open"
+	p.SchemaVersion, p.ID, p.Status = 1, fmt.Sprintf("prop.%04d", n), "open"
 	if _, err := encode("proposal", p); err != nil {
 		return p, err
 	}
@@ -283,7 +286,7 @@ func Pending(fsys fs.FS) []Decision {
 	out := []Decision{}
 	for _, d := range all {
 		// "Acknowledged" lines repeat the decision they correct; they are not new decisions.
-		if d.DecidedBy != "master_ai" || (d.Corrects != "" && d.Decision != "reverted") {
+		if d.DecidedBy != "master-ai" || (d.Corrects != "" && d.Decision != "reverted") {
 			continue
 		}
 		state := d.Communicated
