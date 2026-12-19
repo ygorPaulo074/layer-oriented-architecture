@@ -34,6 +34,7 @@ jobs:
       - name: Create release snapshot branch and assemble version archive
         env:
           RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           source_sha="$(git rev-parse HEAD)"
@@ -60,7 +61,7 @@ jobs:
           html, count = re.subn(r'(<strong id="release-version">).*?(</strong>)', lambda m: m.group(1) + tag + m.group(2), index.read_text(encoding="utf-8"), count=1)
           if count != 1: raise SystemExit("release version marker is missing")
           index.write_text(html, encoding="utf-8")
-          release = {"version": tag, "source": source, "release_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/tag/{tag}"}
+          release = {"version": tag, "source": source, "release_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/tree/{tag}"}
           pathlib.Path("site/release.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
           PY
             git config user.name "github-actions[bot]"
@@ -85,6 +86,8 @@ jobs:
             git archive "$ref" site | tar -x --strip-components=1 -C "site/versions/$tag"
           done
 
+          # Each system has its own release, tagged <os>-v<version>.
+          gh release list --limit 1000 --exclude-drafts --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/releases.txt"
           python3 - "$RELEASE_TAG" "${tags[@]}" <<'PY'
           import json, os, pathlib, re, sys
           current, *tags = sys.argv[1:]
@@ -93,9 +96,11 @@ jobs:
           html, count = re.subn(r'(<strong id="release-version">).*?(</strong>)', lambda m: m.group(1) + current + m.group(2), index.read_text(encoding="utf-8"), count=1)
           if count != 1: raise SystemExit("release version marker is missing")
           index.write_text(html, encoding="utf-8")
-          release = {"version": current, "release_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/tag/{current}"}
+          release = {"version": current, "release_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases"}
           (root / "release.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
-          versions = [{"version": tag, "url": f"versions/{tag}/index.html", "current": tag == current} for tag in tags]
+          published = set(pathlib.Path(os.environ["RUNNER_TEMP"], "releases.txt").read_text(encoding="utf-8").split())
+          versions = [{"version": tag, "url": f"versions/{tag}/index.html", "current": tag == current,
+                       "systems": [name for name in ("linux", "darwin", "windows") if f"{name}-{tag}" in published]} for tag in tags]
           (root / "versions.json").write_text(json.dumps(versions, indent=2) + "\n", encoding="utf-8")
           PY
 

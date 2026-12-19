@@ -11,7 +11,7 @@ The steps planned here earlier (formats, trail integrity, agent conformance, mis
 Publishing is the decision of the developer. The steps:
 
 1. The `Verify project` workflow must be green on `main` (the developer checks CI).
-2. `git tag v0.1.0 && git push origin v0.1.0`. `release.yml` tests each system, publishes `linux-`, `darwin-` and `windows-v0.1.0` independently, and then starts `publish-docs.yml` on `main` with the tag.
+2. `VERSION` and `ToolVersion` in `internal/meta` hold the version; the release refuses a tag that differs. `git tag v0.1.0 && git push origin v0.1.0`. `release.yml` tests each system, publishes `linux-`, `darwin-` and `windows-v0.1.0` independently, and then starts `publish-docs.yml` on `main` with the tag.
 3. Check the release files, run an installer and the wrapper against it, and open the site. `docs/progress.md` says what was rehearsed and what only a real release can show.
 
 ## Conventions

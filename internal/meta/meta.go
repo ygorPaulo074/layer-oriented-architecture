@@ -11,7 +11,11 @@ import (
 const (
 	// CommandName is the only place where the command name is defined.
 	CommandName = "arch-lod"
+	// ArchVersion is the version of the specification the tool follows.
 	ArchVersion = "0.1.0"
+	// ToolVersion is used by builds without release information; keep it equal to
+	// the VERSION file.
+	ToolVersion = "0.1.0"
 )
 
 // These values are set by the release build with -ldflags. Empty values are
@@ -63,7 +67,7 @@ func Details() BuildDetails {
 func CurrentVersion() string {
 	version := strings.TrimPrefix(Details().Version, "v")
 	if !semanticVersion.MatchString(version) {
-		return ArchVersion
+		return ToolVersion
 	}
 	return version
 }

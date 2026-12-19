@@ -108,7 +108,7 @@ See [CLAUDE.md](CLAUDE.md) for the layout and rules, [conformance/](conformance/
 
 ### Releasing
 
-Pushing a `v<version>` tag tests each system and publishes one release per system. If one fails, the others still come out; use "Re-run failed jobs" to retry it.
+The file [VERSION](VERSION) holds the version; a test keeps it equal to the one in the code. Pushing the matching `v<version>` tag tests each system and publishes one release per system. If one fails, the others still come out; use "Re-run failed jobs" to retry it.
 
 ## License
 
