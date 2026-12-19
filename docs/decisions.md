@@ -152,3 +152,5 @@ Append-only log: to correct an entry, write a new one citing it. On 2026-12-18 t
 - **D115** (developer) Replaces D113: a release is published when its goal is reached, not when every issue is closed. The goals of 0.2.0 and 1.0.0 are in `docs/versioning.md`.
 - **D116** (developer) Branches: one per issue, a `snapshot/*` per milestone, `main` and `release`. Snapshots are kept as a record of each stage.
 - **D117** Versions that are not published are listed in `VERSION` without releases, and projects only pin published ones: the wrapper could not download the others.
+- **D118** A new unit counts for an assignment only if its folder and its id are new, so an agent gains nothing by claiming the id of an assigned unit. `state.json` is `configuration`: it changes only through `approve`.
+- **D119** `upgrade` converts only the `areas` that `init` wrote. Other patterns depend on what the developer meant, so they are kept, still work and are named in the output.

@@ -1,5 +1,6 @@
 # Every version and its releases, newest first. The first one is the current.
 # A version that is not published has - in place of its releases (docs/versioning.md).
 # version  date        windows         linux         macos
+0.1.2      2026-12-19  -               -             -
 0.1.1      2026-12-19  -               -             -
 0.1.0      2026-12-18  windows-v0.1.0  linux-v0.1.0  darwin-v0.1.0

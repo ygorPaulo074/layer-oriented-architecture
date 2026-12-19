@@ -382,23 +382,6 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "engine"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "required": [
-          "language"
-        ]
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
             "const": "external"
           }
         },

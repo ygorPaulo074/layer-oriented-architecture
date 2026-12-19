@@ -58,6 +58,11 @@ func (l *loader) checkBlueprint(bp blueprint) {
 			l.diags.Add("id_duplicate", file, "", a.ID, file)
 		}
 		agents[a.ID] = true
+		for _, id := range a.Units {
+			if l.units[id] == nil {
+				l.diags.Add("reference_unknown", file, "", id)
+			}
+		}
 	}
 
 	deployables := map[string][]string{}

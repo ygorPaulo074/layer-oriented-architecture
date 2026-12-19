@@ -57,7 +57,7 @@ The generated example is in TypeScript. Its tests need Node 22.18+ and Redis (`d
 | `test generate` | create neutral test scenarios from catalogs and schemas |
 | `log`, `trail summarize` | append-only logs |
 | `rule`, `proposal`, `decision`, `approve` | governance; `rule review` records a human review |
-| `verify --base <ref> --agent <id>` | check a change of an agent: areas, proposals, versions, weakened tests, trail |
+| `verify --base <ref> --agent <id>` | check a change of an agent: types and units, proposals, versions, weakened tests, trail |
 | `consult <unit>` | public surface of a unit; the use is recorded |
 | `package` | assemble `dist/` for production and test it; never deploys |
 | `classify`, `lock`, `changelog`, `diary` | versioning and history |
@@ -90,7 +90,7 @@ Items run in the listed order. This phase never blocks.
 
 ## Verifying agents
 
-Run `arch-lod verify --base main --agent <id>` in a pipeline the agent does not control, taking the id from the author of the pull request. Areas and reaction levels are read from the base version. By default violations are only recorded; set `reactions` to `block` to reject them.
+Run `arch-lod verify --base main --agent <id>` in a pipeline the agent does not control, taking the id from the author of the pull request. The assignment of the agent and the reaction levels are read from the base version. By default violations are only recorded; set `reactions` to `block` to reject them.
 
 ## Security
 

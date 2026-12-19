@@ -1,11 +1,12 @@
 # Implementation against ARCHITECTURE.md (draft 0.1)
 
-What differs from the specification as of version 0.1.0, by reading the specification and the code. Tests cover what is implemented. Each open difference has an issue, except those marked optional or by design.
+What differs from the specification as of 2026-12-19, by reading the specification and the code. Tests cover what is implemented. Each open difference has an issue, except those marked optional or by design.
 
 ## Not implemented
 
 | Section | Item | Issue |
 |---|---|---|
+| §4.3 to §5.3, §14, §16.2 | the layout: one named file per unit, engines in `node.json`, optional domain, `.lod/`, and its migration by `upgrade`. The tool still uses the layout of 0.1.0 (`manifest.json`, `core/domain/<domain>/node/<node>/engine/<engine>/`, `periphery/`) | [#29](https://github.com/ygorPaulo074/layer-oriented-architecture/issues/29) |
 | §1.4, §13.3 | `tooling` is accepted, but does not turn the MCP server, the UI or the report off | [#5](https://github.com/ygorPaulo074/layer-oriented-architecture/issues/5) |
 | §5.1 | no command acts on all instances of `workspace.json` | optional |
 | §7.4 | violations at level `warn` are not highlighted in the digest | [#4](https://github.com/ygorPaulo074/layer-oriented-architecture/issues/4) |

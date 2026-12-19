@@ -2,6 +2,13 @@
 
 Only versions with releases in [VERSION](VERSION) are published.
 
+## 0.1.2 (2026-12-19)
+
+- Agents are assigned by `types` of work and `units` instead of paths, and cannot change their own assignment (#30). `areas` is still accepted; `upgrade` converts the default ones.
+- `adapter` in the blueprint serves every engine without its own.
+- The `language` of an engine is not required anymore.
+- The specification describes the new layout, which the tool does not read yet (#29).
+
 ## 0.1.1 (2026-12-19)
 
 - Versioning by issue, snapshot and release, documented in `docs/versioning.md` and checked on every pull request (#31).

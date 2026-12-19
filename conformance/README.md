@@ -49,7 +49,7 @@ Each build finding carries `phase` and `level`; the build exits 1 only when a fi
 
 ## Adapter protocol (version 1)
 
-The command in `adapter` of the engine manifest runs in the engine folder. It reads one line on standard input and writes one JSON.
+The command in `adapter` of the engine manifest, or of the blueprint for engines without one, runs in the engine folder. It reads one line on standard input and writes one JSON.
 
 - `{"protocol":1,"action":"test","unit":"engine.x"}` → `{"protocol":1,"skipped":"optional reason","tests":[{"id":"...","status":"passed|failed|skipped","reason":"..."}]}`
 - `{"protocol":1,"action":"mutate","unit":"engine.x","rules":[{"id":"r","locations":[{"file":"src/a","line":3}]}]}` → `{"protocol":1,"mutants":[{"rule":"r","id":"...","status":"killed|survived|skipped"}]}`

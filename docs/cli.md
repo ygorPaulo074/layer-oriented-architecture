@@ -43,7 +43,7 @@ Exit codes: `0` success, `1` invalid project, rejection or failure, `2` wrong us
 
 | Command | What it does | Options |
 |---|---|---|
-| `verify` | compares a change of an agent with a base: areas, proposals, versions, weakened tests, trail, changelog | `--base`, `--agent` |
+| `verify` | compares a change of an agent with a base: its types and units, proposals, versions, weakened tests, trail, changelog | `--base`, `--agent` |
 | `consult` | returns the public surface of a unit and records the use | `--env`, `--agent` |
 | `log` | appends a record to the trail | `--type`, `--source`, `--env`, `--agent`, `--class`, `--corrects`, `--data` |
 | `trail summarize` | writes the summaries of the trail | |
@@ -57,7 +57,7 @@ Exit codes: `0` success, `1` invalid project, rejection or failure, `2` wrong us
 | `classify` | suggests the version change of each unit | |
 | `lock` | writes `lock.json`, with the checkpoints of the trail | |
 | `vendor` | keeps the binary inside the project, for use without downloads | |
-| `upgrade` | changes the pinned version and renews the wrapper | `--to` |
+| `upgrade` | changes the pinned version, renews the wrapper and, past 0.1.0, replaces the default `areas` of agents by `types`, naming the agents it cannot convert | `--to` |
 | `version` | shows version, commit and date | |
 
 ## Local tools

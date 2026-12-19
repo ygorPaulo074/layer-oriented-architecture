@@ -36,6 +36,7 @@ func Load(fsys fs.FS) Result {
 	default:
 		l.discover("core")
 		l.discover("periphery")
+		l.defaultAdapter(bp.Adapter)
 		l.checkBlueprint(bp)
 		edges = l.checkUnits()
 		links = l.checkTags(bp)
@@ -55,6 +56,28 @@ func Load(fsys fs.FS) Result {
 	return Result{Valid: len(l.diags) == 0, Diagnostics: l.diags, Graph: graph.New(ids, edges), Approved: l.approved,
 		Warnings: l.warnings, Trace: links,
 		Config: bp.Config, Units: units}
+}
+
+// defaultAdapter gives the adapter of the blueprint to the engines without one. It
+// runs in the folder of the engine, so the files it names are made relative to it.
+func (l *loader) defaultAdapter(command []string) {
+	if len(command) == 0 {
+		return
+	}
+	for _, u := range l.units {
+		if u.Kind != "engine" || len(u.Adapter) > 0 {
+			continue
+		}
+		up := strings.Repeat("../", strings.Count(u.Dir, "/")+1)
+		for _, arg := range command {
+			if name := path.Clean(arg); fs.ValidPath(name) {
+				if info, err := fs.Stat(l.fsys, name); err == nil && !info.IsDir() {
+					arg = up + name
+				}
+			}
+			u.Adapter = append(u.Adapter, arg)
+		}
+	}
 }
 
 type readStatus int

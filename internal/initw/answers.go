@@ -14,6 +14,7 @@ import (
 
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 // Answers are the answers of the wizard.
@@ -23,7 +24,7 @@ type Answers struct {
 	Environments []string
 	TrailPath    string
 	AgentID      string
-	AgentAreas   []string
+	AgentTypes   []string
 	RuleSyntax   string // readable template, with <id> and <rev>
 	Example      bool
 	Semantic     string // connection method; empty = no AI
@@ -48,7 +49,7 @@ func Defaults(dir string) Answers {
 		Environments: []string{"staging", "production"},
 		TrailPath:    "trail/",
 		AgentID:      "agent-engine",
-		AgentAreas:   []string{"core/**/engine/**", "core/**/tests/manual/**"},
+		AgentTypes:   []string{"engine", "test"},
 		RuleSyntax:   "@rule <id>@<rev>",
 		Example:      true,
 		Repository:   "single",
@@ -119,7 +120,14 @@ func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 		return true
 	})
 	question("ask_agent", a.AgentID, func(s string) bool { a.AgentID = s; return true })
-	question("ask_areas", strings.Join(a.AgentAreas, ", "), list(&a.AgentAreas))
+	question("ask_types", strings.Join(a.AgentTypes, ", "), func(s string) bool {
+		var types []string
+		if !list(&types)(s) || slices.ContainsFunc(types, func(t string) bool { return !slices.Contains(repo.WorkTypes, t) }) {
+			return false
+		}
+		a.AgentTypes = types
+		return true
+	})
 	question("ask_tags", a.RuleSyntax, func(s string) bool {
 		if _, valid := ruleRegexp(s); !valid {
 			return false
