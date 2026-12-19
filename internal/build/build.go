@@ -133,6 +133,7 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 		}
 	}
 	byPhase[Structural] = append(byPhase[Structural], gen.Check(os.DirFS(dir), result.Units)...)
+	byPhase[Structural] = append(byPhase[Structural], unacknowledged(os.DirFS(dir), result.Units)...)
 
 	byPhase[State] = append(byPhase[State], gov.Check(os.DirFS(dir))...)
 	// Decisions of the master AI not yet seen by the developer head the warnings.

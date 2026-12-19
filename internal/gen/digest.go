@@ -35,6 +35,7 @@ func Digest(dir string) (Report, error) {
 	types, sources, failures := map[string]int{}, map[string]int{}, map[string]int{}
 	slowest := map[string]float64{}
 	summaries := 0
+	days := periods{}
 	calls, spent := 0, 0.0
 	invalid, err := logline.Read(root, func(r logline.Record) {
 		if r.Data["kind"] == semantic.Kind {
@@ -42,6 +43,7 @@ func Digest(dir string) (Report, error) {
 			cost, _ := r.Data["cost"].(float64)
 			spent += cost
 		}
+		days.add(r)
 		types[r.Type]++
 		sources[oneLine(r.Source)]++
 		if r.Type == "error" {
@@ -107,7 +109,7 @@ func Digest(dir string) (Report, error) {
 	for _, name := range names[:min(len(names), 5)] {
 		fmt.Fprintf(&b, "- `%s`: %.1f ms\n", name, slowest[name])
 	}
-	b.WriteString("\n## Not available yet\n\nChanges since the previous period.\n")
+	days.write(&b)
 	output, err := result.Config.OutputRoot()
 	if err == nil {
 		err = prepareOutput(dir, output)

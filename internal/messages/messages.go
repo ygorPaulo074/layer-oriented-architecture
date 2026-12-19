@@ -41,6 +41,7 @@ var en = map[string]string{
 	"weight_fan_in":           "%d units depend on this one, above the limit of %d times %g",
 	"weight_fan_out":          "depends on %d units, above the limit of %d times %g: split it",
 	"weight_suggestion":       "%s is %d, above the limit of %d: consider splitting or merging",
+	"external_unacknowledged": "depends on %s, never verified against the real service: acknowledge it with `approve`",
 	"test_failed":             "test %q failed: %s",
 	"adapter_error":           "the adapter failed: %v",
 	"adapter_missing":         "program %q not found",
