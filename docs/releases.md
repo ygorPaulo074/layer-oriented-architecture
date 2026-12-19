@@ -31,4 +31,4 @@ A project does not depend on the installed command: the wrapper that `init` writ
 1. `Verify project` is green on `main`; `VERSION` has a new first line, and `ToolVersion` in `internal/meta/meta.go`, `CHANGELOG.md`, the README and the table above name the new version.
 2. Push the tag `v<version>`. A tag that differs from the first version in `VERSION` is refused.
 3. `release.yml` tests each system on x86-64 and arm64 and publishes its release. To retry one that failed, use "Re-run failed jobs"; published files never change.
-4. `publish-docs.yml` then publishes the site, with the systems that came out and an archive of each version.
+4. `publish-docs.yml` then publishes the site, with the systems that came out and an archive of each version. The front page comes from `main`: to publish a correction between releases, run that workflow again with the latest tag.
