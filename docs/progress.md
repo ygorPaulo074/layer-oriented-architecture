@@ -49,3 +49,11 @@ Verification update (superseding the pending-tool note above): `go vet ./...`, `
 ## Formats and trail integrity (2026-12-18)
 
 Rule forms, profiles, decision and proposal records, trail and window settings, and the trail hash chain with checkpoints. Verified on Windows with tests, a conformance case and a tampered trail by hand. Not verified: Linux and macOS for these changes (CI), appends from several processes at once (only goroutines), and a real release.
+
+## Ready for a first release (2026-12-18)
+
+Agent conformance, `consult`, `package`, human reviews, the recording module and the repository model question are implemented (D95 to D102).
+
+Verified: `go vet` and all tests on Windows x86-64; the test binaries on Linux x86-64 (WSL, without Node and Redis, short mode). GoReleaser built the six archives in a throwaway clone with a local `v0.1.0` tag; served from a local address, the wrappers (`sh` and PowerShell on Windows, `sh` on Linux) and a copy of `install.sh` downloaded, checked and ran them.
+
+Not verified: macOS, arm64 and the example with Redis after these changes (CI); `install.ps1` end to end, since it changes the PATH of the user; GitHub downloads, the release workflow and the publication of the documentation, which need a real tag.

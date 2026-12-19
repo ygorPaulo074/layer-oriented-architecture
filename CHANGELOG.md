@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not published yet)
 
+- `verify` checks a change of an agent against its areas, propose-only paths, versions, tests, trail, changelog and attempt ceiling.
+- `consult`, `package` and `rule review`; recording module for Node in `trail/module/`; repository model question with `workspace.json`.
+- `build` warns about rules without markers; `trace` calls them `unlinked`.
 - Trail records carry a hash chain with checkpoints in `lock.json`; a broken chain always blocks.
 - Incompatible formats: rules use `executable {form, ref}`, `profiles` replaces `environments`, decisions and proposals follow Appendix B, `trail` and `windows` follow Appendix A.
 - Add versioned cross-platform release archives with SHA-256 checksums and verified user-local installers.

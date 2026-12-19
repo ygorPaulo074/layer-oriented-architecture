@@ -137,3 +137,4 @@ Append-only log: to correct an entry, write a new one citing it. On 2026-12-18 t
 - **D100** (developer) The wizard asks the repository model; `monorepo` adds the instance to `workspace.json` at the git root. No command acts on all instances yet, which section 5.1 leaves optional.
 - **D101** (developer) Documentation is published by `publish-docs.yml` on `main` with the tag as input, because the `github-pages` environment refuses deployments from tags. `scripts/release.sh` was removed: GoReleaser replaces it.
 - **D102** Two decisions were numbered D90; the one about archives and installers is the first, the one about rule forms the second. Neither line was rewritten.
+- **D103** `docs/agent-tasks.md` (D81) was removed: its tasks are done or listed in `docs/architecture-comparison.md`.

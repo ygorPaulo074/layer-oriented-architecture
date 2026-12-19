@@ -2,7 +2,7 @@
 
 `arch-lod` is the reference command-line tool for Layer Oriented Development: it creates, verifies and documents repositories organized in layers (intent, domain, node, engine). The architecture is specified in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-> **Status: early.** The tool does not yet conform to the whole specification (see [the comparison](docs/architecture-comparison.md)) and formats may change.
+> **Status: early.** Formats may still change, and a few items of the specification are not implemented (see [the comparison](docs/architecture-comparison.md)).
 
 ## Install
 
@@ -56,7 +56,10 @@ The generated example is in TypeScript. Its tests need Node 22.18+ and Redis (`d
 | `specs`, `digest`, `report` | generate documentation and the HTML report |
 | `test generate` | create neutral test scenarios from catalogs and schemas |
 | `log`, `trail summarize` | append-only logs |
-| `rule`, `proposal`, `decision`, `approve` | governance |
+| `rule`, `proposal`, `decision`, `approve` | governance; `rule review` records a human review |
+| `verify --base <ref> --agent <id>` | check a change of an agent: areas, proposals, versions, weakened tests, trail |
+| `consult <unit>` | public surface of a unit; the use is recorded |
+| `package` | assemble `dist/` for production and test it; never deploys |
 | `classify`, `lock`, `changelog`, `diary` | versioning and history |
 | `vendor`, `upgrade` | distribution |
 | `ui`, `mcp` | local configuration page; MCP server |
@@ -75,7 +78,7 @@ Each check can `record` (default), `warn` or `block`, set in `reactions` of `blu
 | `DIGEST.md` | `trail/` | `<output>/` |
 | HTML report | `dist/report.html` | `<output>/report.html` |
 
-Logs stay in `trail/`. Generated test scenarios stay in each node, under `tests/scenarios/`.
+Logs stay in `trail/`, outside git, in hash-chained files: `lock` writes checkpoints to `lock.json` and `build` always rejects a tampered trail. Applications record through `trail/module/trail.mjs` (Node) or `arch-lod log`. Generated test scenarios stay in each node, under `tests/scenarios/`.
 
 To generate at the end of every build, add to `blueprint.json`:
 
@@ -84,6 +87,10 @@ To generate at the end of every build, add to `blueprint.json`:
 ```
 
 Items run in the listed order. This phase never blocks.
+
+## Verifying agents
+
+Run `arch-lod verify --base main --agent <id>` in a pipeline the agent does not control, taking the id from the author of the pull request. Areas and reaction levels are read from the base version. By default violations are only recorded; set `reactions` to `block` to reject them.
 
 ## Security
 

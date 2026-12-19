@@ -4,7 +4,7 @@
 
 ## Source of truth
 
-`ARCHITECTURE.md` is the specification. The implementation does not conform to it yet: see `docs/architecture-comparison.md` before changing formats. If the specification is ambiguous, choose the simplest option and record it in `docs/decisions.md`.
+`ARCHITECTURE.md` is the specification. What is not implemented is listed in `docs/architecture-comparison.md`. If the specification is ambiguous, choose the simplest option and record it in `docs/decisions.md`.
 
 ## Commands
 
@@ -24,9 +24,9 @@ Example tests need Node 22.18+ and Redis (`REDIS_URL`, default local 6379). With
 | `internal/cli/` | command table and one file per command group |
 | `internal/repo/` | reading and validating an instance, tag scanner |
 | `internal/build/` | build phases, reaction levels, health |
-| `internal/` (others) | `initw` wizard, `gen` generators, `report`, `logline` trail, `gov` governance, `lock` versioning, `adapter`, `semantic`, `dist` distribution, `messages` all user texts |
+| `internal/` (others) | `initw` wizard, `gen` generators, `report`, `logline` trail, `chain` its hash chain, `conform` agent verification, `pack` production package, `gov` governance, `lock` versioning, `adapter`, `semantic`, `dist` distribution, `messages` all user texts |
 | `schemas/` | JSON Schema of every file |
-| `templates/` | what `init` writes: example, wrapper, AI adapter |
+| `templates/` | what `init` writes: example, wrapper, AI adapter, recording module |
 | `conformance/` | language-independent cases; codes and protocol in its README |
 | `site/` | GitHub Pages content |
 

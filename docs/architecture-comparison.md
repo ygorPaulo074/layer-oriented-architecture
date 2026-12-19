@@ -1,23 +1,28 @@
 # Implementation against ARCHITECTURE.md (draft 0.1)
 
-Found by reading schemas and code; "missing" means it was not found, not that each item was executed. The tool **does not conform** yet.
+Compared section by section on 2026-12-18, by reading the specification and the code. Tests cover what is implemented; this list is what differs.
 
-## Unmet requirements
+## Not implemented
 
-| Requirement | Today |
+| Section | Item |
 |---|---|
-| §11.1 enforced policies; §11.2 `propose_only`; §11.3 conformance checking | every policy is guidance |
-| §11.2 attempt ceiling | only the failure signature |
-| §12.1 rejection of `trail/**` changes made under an agent identity | depends on §11.3 |
+| §12 | database and collector destinations: accepted in the blueprint, skipped with a message when recording |
+| §12, Appendix A | `classes`, `rotation`, `retention` and `collect` are accepted and not enforced; only the first window is used |
+| §7.5 | only the `client` connection has an adapter; `env`, `keychain` and `local` need one from the project, and the wizard does not store a key |
+| §9.2 | coverage evidence: every link is reported `weak` |
+| §10.5 | migration plans and their tests are not checked; a changed data schema only suggests a major version |
+| §5.1 | no command acts on all instances of `workspace.json` (optional) |
+| §15 | no verification specific to Terraform, Docker or Ansible; a project adapter can do it |
 
 ## Partly met
 
-| Requirement | Missing |
-|---|---|
-| Rule forms (§6.1) | recording a `human_review` in the trail |
-| Profiles (§7.3) | they are written and accepted; nothing changes at run time |
-| Trail settings (§12, Appendix A) | classes, rotation, retention and collection are accepted, not enforced; only the first window is used |
+| Section | Item | Missing |
+|---|---|---|
+| §11.1 | anti-weakening | sees removed test files and cases that stopped running, not fewer assertions inside a case |
+| §11.3 | agent identity | given by the caller (`--agent`); the pipeline must take it from the platform |
+| §6.1 | `human_review` | recorded in the trail, which is not versioned, so another checkout does not see it |
+| §5.3 | recording module | Node only |
 
-## Missing functions
+## Experimental in the specification
 
-`consult` (§5.4), `package` and `version.json` (§14), the trail recording module, database and collector destinations (§12), profiles changing behavior (§7.3), repository model question (§16.4).
+OpenFastTrace output and the semantic phase exist. Visual rules, one database schema per node, importing another instance and OpenTelemetry do not.
