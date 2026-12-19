@@ -32,6 +32,17 @@ func TestSchemas(t *testing.T) {
 		{"decision", `{"schema_version":1,"id":"1","proposal":"2","outcome":"approved","reason":"r","decided_by":"dev"}`, false},
 		{"changelog-entry", `{"schema_version":1,"id":"1","agent":"a","changes":[],"rules_covered":[],"lock_hash_start":"x","lock_hash_end":"y","not_done":[],"not_verified":[],"task_origin":"self_declared"}`, true},
 		{"changelog-entry", `{"schema_version":1,"id":"1","agent":"a"}`, false},
+		{"blueprint", agents(`{"id":"a","areas":["core/**"],"propose_only":["core/x"]}`), true},
+		{"blueprint", agents(`{"id":"a","types":["engine","test"],"units":["node.n"],"propose_only":["node"]}`), true},
+		{"blueprint", agents(`{"id":"a","types":[],"propose_only":["node"]}`), true},
+		{"blueprint", agents(`{"id":"a"}`), false},
+		{"blueprint", agents(`{"id":"a","types":["core/**"]}`), false},
+		{"blueprint", agents(`{"id":"a","types":["engine"],"propose_only":["core/x"]}`), false},
+		{"blueprint", agents(`{"id":"a","types":["engine"],"areas":["core/**"]}`), false},
+		{"blueprint", agents(`{"id":"a","areas":["core/**"],"units":["node.n"]}`), false},
+		// The language of an engine is accepted, not required.
+		{"manifest", `{"schema_version":1,"id":"engine.a","kind":"engine","purpose":"p"}`, true},
+		{"manifest", `{"schema_version":1,"id":"engine.a","kind":"engine","purpose":"p","language":"go"}`, true},
 	}
 	for _, c := range cases {
 		v, err := Parse([]byte(c.doc))
@@ -53,4 +64,8 @@ func TestErrorHasNoLocalPath(t *testing.T) {
 	if msg := Validate("state", v).Error(); strings.Contains(msg, "file:") {
 		t.Errorf("message with a local path: %s", msg)
 	}
+}
+
+func agents(agent string) string {
+	return `{"schema_version":1,"name":"x","tool_version":"0.1.0","layers":[{"id":"intent","author":"human","approval":"human"},{"id":"domain","author":"human","approval":"human"},{"id":"node","author":"any","approval":"proposal"},{"id":"engine","author":"ai","approval":"none"}],"markers":{"rule":"@rule (?<id>a)@(?<rev>1)"},"agents":[` + agent + `]}`
 }

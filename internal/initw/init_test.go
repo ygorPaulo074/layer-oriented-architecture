@@ -55,7 +55,7 @@ type blueprint struct {
 	Markers     map[string]string `json:"markers"`
 	Agents      []struct {
 		ID    string   `json:"id"`
-		Areas []string `json:"areas"`
+		Types []string `json:"types"`
 	} `json:"agents"`
 }
 
@@ -81,7 +81,7 @@ func TestDefaultsCreateValidProjectWithExample(t *testing.T) {
 	if want := `@rule\s+(?<id>[\w.-]+)@(?<rev>\d+)`; b.Markers["rule"] != want {
 		t.Errorf("marker %q", b.Markers["rule"])
 	}
-	if len(b.Agents) != 1 || !slices.Contains(b.Agents[0].Areas, "core/**/engine/**") {
+	if len(b.Agents) != 1 || !slices.Equal(b.Agents[0].Types, []string{"engine", "test"}) {
 		t.Errorf("agents %v", b.Agents)
 	}
 	for _, f := range []string{
@@ -158,8 +158,8 @@ func TestEnterOnEveryQuestionEqualsDefaults(t *testing.T) {
 
 func TestCustomAnswers(t *testing.T) {
 	dir := project(t)
-	// name, subjects, environments, trail, agent, areas, tags (invalid then valid), example
-	in := "acme\nbackend, frontend\nqa, production\nlogs/\nbot\ncore/**\n@r\n// @req <id>#<rev>\nn\n"
+	// name, subjects, environments, trail, agent, types (invalid then valid), tags (same), example
+	in := "acme\nbackend, frontend\nqa, production\nlogs/\nbot\ncore/**\nengine, node\n@r\n// @req <id>#<rev>\nn\n"
 	a := initw.Ask(strings.NewReader(in), io.Discard, initw.Defaults(dir))
 	apply(t, dir, a)
 
@@ -167,7 +167,7 @@ func TestCustomAnswers(t *testing.T) {
 		t.Fatalf("invalid project: %v", result.Diagnostics)
 	}
 	b := readBlueprint(t, dir)
-	if b.Name != "acme" || b.Agents[0].ID != "bot" || !slices.Equal(b.Agents[0].Areas, []string{"core/**"}) {
+	if b.Name != "acme" || b.Agents[0].ID != "bot" || !slices.Equal(b.Agents[0].Types, []string{"engine", "node"}) {
 		t.Errorf("blueprint %+v", b)
 	}
 	if want := `//\s+@req\s+(?<id>[\w.-]+)#(?<rev>\d+)`; b.Markers["rule"] != want {

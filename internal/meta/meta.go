@@ -15,7 +15,7 @@ const (
 	ArchVersion = "0.1.0"
 	// ToolVersion is used by builds without release information; keep it equal to
 	// the VERSION file.
-	ToolVersion = "0.1.1"
+	ToolVersion = "0.1.2"
 	// PublishedVersion is the newest version with releases. Projects only pin
 	// published versions, because their wrapper downloads them.
 	PublishedVersion = "0.1.0"

@@ -89,11 +89,14 @@ var (
 type Change struct {
 	From string `json:"from"`
 	To   string `json:"to"`
+	// Agents whose areas were replaced by types, and those left as they were.
+	Converted   []string `json:"converted,omitempty"`
+	Unconverted []string `json:"unconverted,omitempty"`
 }
 
 // Upgrade pins another version in the blueprint (the newest published one the
 // tool knows, by default).
-// There are no migrations yet: every file is at schema_version 1.
+// Past 0.1.0 it also replaces the default areas of agents by types.
 func Upgrade(dir, to string) (Change, error) {
 	if to == "" {
 		to = meta.PublishedVersion
@@ -112,6 +115,9 @@ func Upgrade(dir, to string) (Change, error) {
 	}
 	change := Change{From: string(data[match[4]:match[5]]), To: to}
 	updated := append(append(append([]byte{}, data[:match[4]]...), to...), data[match[5]:]...)
+	if compare(to, "0.1.0") > 0 {
+		updated, change.Converted, change.Unconverted = convertAreas(updated)
+	}
 	if err := os.WriteFile(file, updated, 0o644); err != nil {
 		return change, err
 	}

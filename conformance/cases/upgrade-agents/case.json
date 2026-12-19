@@ -1,0 +1,10 @@
+{
+  "description": "`upgrade` turns the default areas of 0.1.0 into types and names the agents it cannot convert.",
+  "args": [
+    "upgrade",
+    "--to",
+    "9.9.9",
+    "--json"
+  ],
+  "exit_code": 0
+}

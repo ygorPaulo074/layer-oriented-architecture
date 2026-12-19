@@ -1,0 +1,8 @@
+{
+  "description": "An agent is assigned to a unit that does not exist.",
+  "args": [
+    "check",
+    "--json"
+  ],
+  "exit_code": 1
+}

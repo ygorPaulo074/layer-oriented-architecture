@@ -37,15 +37,24 @@ type Semantic struct {
 	} `json:"budget"`
 }
 
-// Agent is one agent of the blueprint and its areas (section 11.2).
+// Agent is one agent of the blueprint and what it is assigned (section 11.2):
+// types of work, optionally only in some units. Version 0.1.0 used path patterns
+// in areas and propose_only, still accepted without types.
 type Agent struct {
 	ID          string   `json:"id"`
+	Types       []string `json:"types"`
+	Units       []string `json:"units"`
 	Areas       []string `json:"areas"`
 	ProposeOnly []string `json:"propose_only"`
 }
 
+// WorkTypes are the types of work an agent can be assigned (section 11.2).
+var WorkTypes = []string{"intent", "domain", "flow", "node", "engine", "test", "external", "satellite", "configuration"}
+
 // Config is the part of the blueprint the build uses.
 type Config struct {
+	// Adapter runs the tests of every engine without an adapter of its own.
+	Adapter               []string `json:"adapter"`
 	AcknowledgedExternals []string `json:"acknowledged_externals"`
 	// Profiles only change runtime behavior (section 7.3); package ships them.
 	Profiles map[string]any `json:"profiles"`

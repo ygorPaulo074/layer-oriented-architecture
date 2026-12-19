@@ -8,7 +8,6 @@ Branch `snapshot/1-structure`. The folders explain the project and agents are as
 
 | Issue | Item | Section |
 |---|---|---|
-| [#30](https://github.com/ygorPaulo074/layer-oriented-architecture/issues/30) | agents by type of work and unit | §11.2 |
 | [#29](https://github.com/ygorPaulo074/layer-oriented-architecture/issues/29) | new project layout, with everything of the tool in `.lod/` | §4.4, §5.2 |
 | [#28](https://github.com/ygorPaulo074/layer-oriented-architecture/issues/28) | less structure for small projects | §5.2 |
 | [#16](https://github.com/ygorPaulo074/layer-oriented-architecture/issues/16) | internal clean-up | |

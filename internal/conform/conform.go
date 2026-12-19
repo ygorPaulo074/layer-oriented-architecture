@@ -176,7 +176,8 @@ func Verify(dir, base, agent string) (Report, error) {
 		return report, err
 	}
 	before, after := os.DirFS(temporary), os.DirFS(dir)
-	config := repo.Load(before).Config
+	original := repo.Load(before)
+	config := original.Config
 	var policies struct {
 		Policies []policy `json:"policies"`
 	}
@@ -187,17 +188,17 @@ func Verify(dir, base, agent string) (Report, error) {
 	}
 
 	var found diag.List
-	var areas, proposeOnly []string
+	var allowed, proposeOnly func(name string) bool
 	i := slices.IndexFunc(config.Agents, func(a repo.Agent) bool { return a.ID == agent })
 	if i < 0 {
 		found.Add("agent_undeclared", "", "", agent)
 	} else {
-		areas, proposeOnly = config.Agents[i].Areas, config.Agents[i].ProposeOnly
+		allowed, proposeOnly = assignment(config.Agents[i], locator(original.Units, repo.Load(after).Units))
 	}
 
 	own := "trail/agents/" + agent + "/"
 	changelog := own + "changelog.jsonl"
-	allowed := approved(after)
+	accepted := approved(after)
 	worked := false
 	for _, c := range list {
 		name := c.path
@@ -224,14 +225,18 @@ func Verify(dir, base, agent string) (Report, error) {
 			found.Add("test_weakened", name, "", "test file removed")
 		}
 		content := text(after, name)
-		if slices.Contains(allowed[name], content) {
+		if slices.Contains(accepted[name], content) {
 			continue // the developer or the approver already accepted exactly this
 		}
-		if i >= 0 && !covered(areas, name) {
-			found.Add("outside_area", name, "", agent)
-		}
-		if covered(proposeOnly, name) {
-			found.Add("proposal_required", name, "")
+		if i >= 0 {
+			// Whatever its types, an agent does not change its own assignment.
+			own := name == "blueprint.json" && reassigned(text(before, name), content, agent)
+			if own || !allowed(name) {
+				found.Add("outside_area", name, "", agent)
+			}
+			if proposeOnly(name) {
+				found.Add("proposal_required", name, "")
+			}
 		}
 		if path.Base(name) == "manifest.json" && c.status == "M" {
 			old, ok1 := versionOf(text(before, name))

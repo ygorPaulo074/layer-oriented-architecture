@@ -95,6 +95,14 @@ func runUpgrade(c command) int {
 	if err != nil {
 		return c.govFailed(err)
 	}
-	c.emit(change, func() { c.say("upgraded", change.From, change.To) })
+	c.emit(change, func() {
+		c.say("upgraded", change.From, change.To)
+		for _, id := range change.Converted {
+			c.say("agent_converted", id)
+		}
+		for _, id := range change.Unconverted {
+			c.say("agent_unconverted", id)
+		}
+	})
 	return ExitOK
 }

@@ -167,7 +167,23 @@
             "type": "string",
             "minLength": 1
           },
-          "areas": {
+          "types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "intent",
+                "domain",
+                "flow",
+                "node",
+                "engine",
+                "test",
+                "external",
+                "satellite",
+                "configuration"
+              ]
+            }
+          },
+          "units": {
             "type": "array",
             "items": {
               "type": "string",
@@ -181,12 +197,53 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
           }
         },
         "additionalProperties": false,
         "required": [
-          "id",
-          "areas"
+          "id"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "types"
+            ],
+            "properties": {
+              "areas": false,
+              "propose_only": {
+                "items": {
+                  "enum": [
+                    "intent",
+                    "domain",
+                    "flow",
+                    "node",
+                    "engine",
+                    "test",
+                    "external",
+                    "satellite",
+                    "configuration"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "areas"
+            ],
+            "properties": {
+              "types": false,
+              "units": false
+            }
+          }
         ]
       }
     },
@@ -604,6 +661,14 @@
     "attempts": {
       "type": "integer",
       "minimum": 1
+    },
+    "adapter": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
     }
   },
   "additionalProperties": false,

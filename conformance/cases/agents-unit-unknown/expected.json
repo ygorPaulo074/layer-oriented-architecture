@@ -1,0 +1,9 @@
+{
+  "valid": false,
+  "diagnostics": [
+    {
+      "code": "reference_unknown",
+      "path": "blueprint.json"
+    }
+  ]
+}

@@ -32,7 +32,7 @@ func TestAppendixFieldsAreAccepted(t *testing.T) {
 		}
 		write(t, dir, "blueprint.json", strings.Replace(data, old, new, 1))
 	}
-	edit(`"areas": [`, `"propose_only": ["core/**"], "areas": [`)
+	edit(`"types": [`, `"propose_only": ["node"], "types": [`)
 	for _, field := range []string{`"arch_version": "0.1.0"`, `"tooling"`, `"proposals"`, `"report_to_dev"`} {
 		if !strings.Contains(read(t, dir, "blueprint.json"), field) {
 			t.Error("init does not write", field)

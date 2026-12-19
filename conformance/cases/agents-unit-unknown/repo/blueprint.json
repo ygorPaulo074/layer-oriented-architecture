@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "name": "demo",
+  "tool_version": "0.1.0",
+  "layers": [
+    {
+      "id": "intent",
+      "author": "human",
+      "approval": "human"
+    },
+    {
+      "id": "domain",
+      "author": "human",
+      "approval": "human"
+    },
+    {
+      "id": "node",
+      "author": "any",
+      "approval": "proposal"
+    },
+    {
+      "id": "engine",
+      "author": "ai",
+      "approval": "none"
+    }
+  ],
+  "markers": {
+    "rule": "@rule\\s+(?<id>[\\w.-]+)@(?<rev>\\d+)",
+    "infra": "@infra",
+    "file_header": "@engine\\s+(?<id>[\\w.-]+)"
+  },
+  "agents": [
+    {
+      "id": "agent-a",
+      "units": [
+        "node.missing"
+      ],
+      "types": [
+        "engine",
+        "test"
+      ]
+    }
+  ]
+}
