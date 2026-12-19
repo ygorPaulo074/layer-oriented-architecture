@@ -37,3 +37,11 @@ Done: layers `author`/`approval`; numeric revisions; `reactions`; `extreme_facto
 | Windows x86-64 and arm64 | passed | skipped (no Redis) |
 
 Defect found there and fixed: on Windows arm64 the `sh` wrapper asked for the x86-64 binary.
+
+## Distribution update (2026-12-18)
+
+GoReleaser configuration and a tag-triggered release workflow now build Linux, macOS and Windows binaries for amd64 and arm64. HTTPS-only install scripts verify each release archive's SHA-256 before installing in the user's bin directory. The CLI reports its version, commit and build date; `init` without a directory uses the current folder and confirms before changing a non-empty folder. The README and architecture specification describe the release installation flow.
+
+Not verified here: a published release or actual downloads from GitHub. `goreleaser check` remains pending if GoReleaser is unavailable. The release workflow itself is not run because no tag or release is being created.
+
+Verification update (superseding the pending-tool note above): `go vet ./...`, `go test ./...` and `goreleaser check` passed. Shell and PowerShell installer scripts parsed successfully, and wrapper tests cover both legacy assets and GoReleaser archives. Published-release downloads and the release workflow remain unverified because no tag or release was created.

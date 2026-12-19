@@ -6,21 +6,44 @@
 
 ## Install
 
-Build from source (Go 1.27 or newer):
+### Installer scripts
 
+Linux and macOS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ygorPaulo074/layer-oriented-architecture/main/scripts/install.sh | sh
 ```
-git clone https://github.com/ygorPaulo074/layer-oriented-architecture.git
-cd layer-oriented-architecture
-go build -o arch-lod ./cmd/arch-lod     # arch-lod.exe on Windows
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/ygorPaulo074/layer-oriented-architecture/main/scripts/install.ps1 | iex
+```
+
+Both scripts install the latest release by default. Set `VERSION` to a tag such as `v1.2.3` to install a specific release.
+
+### GitHub Releases
+
+Download the archive for your operating system and architecture, plus `checksums.txt`, from [GitHub Releases](https://github.com/ygorPaulo074/layer-oriented-architecture/releases). Archives are named `arch-lod_<version>_<os>_<arch>.tar.gz` (Linux and macOS) or `.zip` (Windows). Extract the archive and place `arch-lod` (or `arch-lod.exe`) in a directory on `PATH`.
+
+Before extracting, verify the archive's SHA-256 against its entry in `checksums.txt`.
+
+### Go
+
+Go 1.27 or newer:
+
+```sh
+go install github.com/ygorPaulo074/layer-oriented-architecture/cmd/arch-lod@latest
 ```
 
 ## Quick start
 
-```
-arch-lod init my-project        # asks a few questions; --yes accepts the defaults
-arch-lod build my-project
+```sh
+mkdir my-project && cd my-project && arch-lod init
+arch-lod build
 ```
 
+`arch-lod init` asks a few questions; use `--yes` to accept the defaults.
 The generated example is in TypeScript. Its tests need Node 22.18+ and Redis (`docker compose up -d` in the engine folder, or `REDIS_URL`); without them they are reported as skipped.
 
 ## Commands
@@ -68,7 +91,17 @@ Items run in the listed order. This phase never blocks.
 
 ## Contributing
 
+Build from source (Go 1.27 or newer):
+
+```sh
+git clone https://github.com/ygorPaulo074/layer-oriented-architecture.git
+cd layer-oriented-architecture
+go build -o arch-lod ./cmd/arch-lod     # arch-lod.exe on Windows
 ```
+
+Run the Go checks and tests:
+
+```sh
 go vet ./... && go test ./...
 ```
 

@@ -123,3 +123,4 @@ Append-only log: to correct an entry, write a new one citing it. On 2026-12-18 t
 - **D87** The draft test of the DIGEST changes expected 5 records on the first day; the data has 4. The expectation was wrong and was corrected.
 - **D88** (developer) The acknowledgment of an external is configuration: `acknowledged_externals` in `blueprint.json` (section 13.1 updated). Supersedes the `approve` form of D86.
 - **D89** (developer) `init` writes `arch_version`. The unfinished agent drafts were committed to local branches and their worktrees removed.
+- **D90** (developer) Publish cross-platform CLI archives from semantic version tags with SHA-256 checksums. Install scripts verify the archive before a user-local install; builds expose version, commit and date. `init` without a directory targets the current folder and confirms before writing into a non-empty folder.

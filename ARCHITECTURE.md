@@ -728,6 +728,8 @@ This document specifies the schemas, conventions, rules, phases and record forma
 - At initialization the wizard shows a selectable list of the published versions, with the latest first and preselected, and writes the chosen version to `blueprint.json`. Without network access it offers the latest known version and states that the list is unavailable.
 - `arch-lod upgrade` migrates the repository to a newer version. `arch-lod vendor` copies the tool into the repository for offline use.
 
+The reference CLI is also distributed as versioned binaries for Linux, macOS and Windows (amd64 and arm64), published from semantic version tags. Each release includes a SHA-256 `checksums.txt`; the install scripts verify the archive checksum before installation. `arch-lod --version` prints the installed version, commit and build date.
+
 ## 16.3 Automatic detection
 
 `init` and `detect` MUST NOT ask for what they can detect.

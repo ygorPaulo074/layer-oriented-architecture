@@ -2,7 +2,7 @@
 
 This file describes where `arch-lod` stands and how the previous assistant (Claude Code) intended to continue. It is context, not a set of orders: whoever continues can choose a different path.
 
-## Where things stand (2026-12-18, after decision D88)
+## Where things stand (2026-12-18, after decision D89)
 
 The tool was first built on an earlier specification and is being brought in line with `ARCHITECTURE.md`, which the developer considers the guide of the project. The developer asked to be told about ambiguities in it.
 
@@ -14,6 +14,7 @@ Already aligned:
 - `reactions.default` and `overrides[scope]`;
 - `limits.extreme_factor`, with suggestions below the threshold;
 - `tooling`, `proposals`, `propose_only` (accepted, not enforced) and `arch_version`;
+- `init` writes `arch_version` (D89);
 - `mcp config --client`, DIGEST changes, `acknowledged_externals`;
 - `init` reads the published version list; the semantic phase exists (experimental).
 
@@ -22,7 +23,7 @@ Already aligned:
 ## Working conventions so far
 
 - Everything in the repository is in English; the developer writes in Portuguese.
-- Tests were written first, and each decision was appended to `docs/decisions.md` (currently up to D88).
+- Tests were written first, and each decision was appended to `docs/decisions.md` (currently up to D89).
 - On Windows, Go is at `C:\Program Files\Go\bin`. `ARCH_LOD_BIN` pointed at a compiled binary runs the conformance suite against it.
 - `ARCH_LOD_RELEASES_URL=off` keeps `init` away from the network in tests.
 - The conformance cases under `conformance/cases/` usually need updating together with any format change.
@@ -90,6 +91,37 @@ The GitHub Pages site is in `site/` and is published by `.github/workflows/publi
 ## What is left to finish the project
 
 A suggested order; each step leaves the tests passing and can be committed on its own. Details of each item are in the sections above and in `agent-tasks.md`.
+
+### Active request: binary distribution and release-backed documentation
+
+The developer added a distribution task after this plan. Finish it before the older steps below. Its constraints are: use semantic GitHub Releases as the version source; do not create a tag or release; do not alter existing verification workflows; write project content in English; validate with `go vet ./...`, `go test ./...` and `goreleaser check`; commit in small, coherent changes and push them only after implementation is complete. The developer explicitly said the final push is not a release.
+
+Work already started in the shared checkout:
+
+- Baseline `go vet ./...` and `go test ./...` passed before edits.
+- `go.mod` and Go import paths now use `github.com/ygorPaulo074/layer-oriented-architecture`.
+- `internal/meta` now has linker-set build metadata and a `debug.ReadBuildInfo` fallback; the CLI recognizes `--version` and formats version, commit and build date. Tests for metadata and the flag have been added. These changes are not yet verified.
+- Tests for `arch-lod init` in the current directory and confirmation in a non-empty directory have been added; the confirmation behavior is not implemented yet.
+- Copilot CLI 1.0.129 completed the README-only task successfully. Review the README asset names against the GoReleaser configuration before considering that work done; Copilot assumed the current `scripts/release.sh` names.
+- The Pages workflow was made release-driven for the separate version-history request. It creates `pages/<release-tag>` from the release commit and archives those snapshots. The page still needs the visible version and history selector, and the workflow needs validation against that markup.
+- The page background was darkened by about 15% at the developer's request.
+
+Remaining distribution work:
+
+1. Add `.goreleaser.yaml` for Linux, macOS and Windows on amd64 and arm64, with CGO disabled, tar.gz/Windows zip archives and SHA-256 `checksums.txt`; run `goreleaser check` if the tool is available.
+2. Add `.github/workflows/release.yml` on `v*` tags with `contents: write`. Keep the existing verification workflow unchanged. The Pages workflow must create its `pages/<tag>` branch from that release tag, never from `main`.
+3. Add HTTPS-only `scripts/install.sh` and `scripts/install.ps1`; support latest or `VERSION`, verify the matching SHA-256, install in the user's bin directory, update the Windows user's PATH, and warn when the install directory is not on PATH.
+4. Finish `init` with no directory argument: initialize the current directory using its folder name and ask before writing into a non-empty directory. Preserve `init <name>` and keep the new tests.
+5. Review and correct the Copilot-edited README against the final archive/checksum names. Document both installers, manual release installation, `go install ...@latest`, the requested quick start, and source builds under Contributing.
+6. Add the short distribution section to `ARCHITECTURE.md`, update `docs/architecture-comparison.md` if needed, record the decision in `docs/decisions.md`, and add the required changelog entry.
+7. Add a prominent release version and previous-release selector to `site/index.html`. Build the version archive from published releases; each production release gets its own `pages/<tag>` snapshot branch based on that release.
+8. Run the required checks after changes. Record anything unavailable or not validated. Then create small commits and push to the existing remote branch; do not create a tag or release.
+
+### Current status of the distribution request (2026-12-18)
+
+The GoReleaser configuration and tag-triggered release workflow, HTTPS installer scripts, version metadata, current-directory `init` confirmation, release README instructions, architecture note, decision, progress entry and changelog are implemented. The generated wrapper also supports GoReleaser archives while retaining its legacy asset fallback. `go vet ./...`, `go test ./...` and `goreleaser check` passed. No tag or release has been created. The implementation is committed locally; no push was made.
+
+The release-version/history selector described in item 7 above belongs to the separate Pages history work and is not included in the distribution request; it remains incomplete.
 
 ### 1. Finish the formats (first, because the rest builds on them)
 1. Rules with `executable {form, ref}` and `unverified` health (§6.1).
