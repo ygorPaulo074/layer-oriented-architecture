@@ -1,11 +1,14 @@
 name: Publish release documentation
 
-# A release created by a workflow does not trigger "release" events, so the
-# release workflow starts this one on the tag.
+# Started by the release workflow. It runs on main because the github-pages
+# environment only accepts deployments from there; the content comes from the tag.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, such as v1.2.3
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -18,7 +21,6 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event.release.prerelease != true
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -26,14 +28,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.release.tag_name || github.ref_name }}
+          ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
 
       - name: Create release snapshot branch and assemble version archive
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
+          source_sha="$(git rev-parse HEAD)"
           if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "Expected a stable release tag such as v1.2.3; got: $RELEASE_TAG" >&2
             exit 1
@@ -44,13 +47,13 @@ jobs:
           remote_ref="refs/remotes/origin/$branch"
           if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
             git fetch origin "$branch_ref:$remote_ref"
-            if ! git merge-base --is-ancestor "$GITHUB_SHA" "$remote_ref"; then
+            if ! git merge-base --is-ancestor "$source_sha" "$remote_ref"; then
               echo "Snapshot branch $branch does not point to this release commit." >&2
               exit 1
             fi
           else
-            git switch --create "$branch" "$GITHUB_SHA"
-            python3 - "$RELEASE_TAG" "$GITHUB_SHA" <<'PY'
+            git switch --create "$branch" "$source_sha"
+            python3 - "$RELEASE_TAG" "$source_sha" <<'PY'
           import json, os, pathlib, re, sys
           tag, source = sys.argv[1:]
           index = pathlib.Path("site/index.html")
@@ -65,7 +68,7 @@ jobs:
             git add site/index.html site/release.json
             git commit -m "Archive Pages for $RELEASE_TAG"
             git push origin "$branch_ref:$branch_ref"
-            git switch --detach "$GITHUB_SHA"
+            git switch --detach "$source_sha"
           fi
 
           git fetch origin 'refs/heads/pages/*:refs/remotes/origin/pages/*'

@@ -96,7 +96,7 @@ func (l *loader) checkTags(bp blueprint) Trace {
 		}
 	}
 	for _, r := range out.Exported {
-		coverage := "none"
+		coverage := trace.Unlinked
 		if linked[r.ID] {
 			coverage = trace.Weak
 		}

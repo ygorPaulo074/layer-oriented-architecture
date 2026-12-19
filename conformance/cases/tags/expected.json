@@ -35,7 +35,7 @@
       "id": "r.unused",
       "rev": 1,
       "unit": "node.cart",
-      "coverage": "none"
+      "coverage": "unlinked"
     }
   ]
 }

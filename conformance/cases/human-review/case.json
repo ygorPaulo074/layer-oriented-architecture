@@ -1,0 +1,5 @@
+{
+  "description": "A human_review rule is pending until a person reviews it.",
+  "args": ["build", "--json"],
+  "exit_code": 0
+}

@@ -14,6 +14,9 @@ import (
 // adapter (none exists yet), every link is weak: the tag may be dead.
 const Weak = "weak"
 
+// Unlinked is the coverage of a rule without any marker (policy 3 of section 11.1).
+const Unlinked = "unlinked"
+
 // Markers are the compiled blueprint expressions. Header may be nil.
 type Markers struct {
 	Rule   *regexp.Regexp

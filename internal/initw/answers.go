@@ -29,6 +29,7 @@ type Answers struct {
 	Semantic     string // connection method; empty = no AI
 	// SemanticVariable is the name of the variable in the "env" method.
 	SemanticVariable string
+	Repository       string // single, monorepo or multi (section 5.1)
 	ToolVersion      string
 	Versions         []string // published versions, newest first; empty = list unavailable
 }
@@ -50,6 +51,7 @@ func Defaults(dir string) Answers {
 		AgentAreas:   []string{"core/**/engine/**", "core/**/tests/manual/**"},
 		RuleSyntax:   "@rule <id>@<rev>",
 		Example:      true,
+		Repository:   "single",
 		ToolVersion:  meta.CurrentVersion(),
 	}
 }
@@ -152,6 +154,15 @@ func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 		}
 		return true
 	})
+	askRepository := func() {
+		question("ask_repository", a.Repository, func(s string) bool {
+			if !slices.Contains([]string{"single", "monorepo", "multi"}, s) {
+				return false
+			}
+			a.Repository = s
+			return true
+		})
+	}
 	// The latest published version comes first and preselected.
 	askVersion := func() Answers {
 		if len(a.Versions) == 0 {
@@ -175,6 +186,7 @@ func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 		return a
 	}
 	if !ai {
+		askRepository()
 		return askVersion()
 	}
 	// With a detected client, it is preselected; without one, the key in a variable.
@@ -200,6 +212,7 @@ func Ask(in io.Reader, out io.Writer, a Answers) Answers {
 			return true
 		})
 	}
+	askRepository()
 	return askVersion()
 }
 

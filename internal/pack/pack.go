@@ -27,7 +27,6 @@ import (
 const (
 	output      = "dist"
 	versionFile = "version.json"
-	module      = "trail/module"
 	cache       = ".cache" // ignored by init
 )
 
@@ -83,14 +82,19 @@ func Build(dir string) (Report, error) {
 			return report, err
 		}
 	}
-	if err := collect(dir, module, content, &report.Excluded); err != nil {
-		return report, err
+	for _, folder := range result.Config.TrailFolders() {
+		if err := collect(dir, path.Join(folder, "module"), content, &report.Excluded); err != nil {
+			return report, err
+		}
 	}
 	slices.Sort(report.Excluded)
 	// The placeholder that keeps the empty folder in git is not worth mentioning.
 	report.Excluded = slices.DeleteFunc(report.Excluded, func(f string) bool { return path.Base(f) == ".gitkeep" })
 
 	v := map[string]any{"schema_version": 1, "generated_by": meta.CommandName, "units": versions}
+	if len(result.Config.Profiles) > 0 {
+		v["profiles"] = result.Config.Profiles
+	}
 	if h := lock.Hash(os.DirFS(dir)); h != lock.None {
 		v["lock"] = h
 	}

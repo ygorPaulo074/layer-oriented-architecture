@@ -57,6 +57,8 @@ var en = map[string]string{
 	"lock_hash_stale":           "the task started on lock %s, not on the base lock",
 	"attempt_ceiling":           "%d builds in a row with the same failure %s",
 	"test_baseline_unavailable": "tests of the base version did not run: %s",
+	"rule_unlinked":             "%s has no marker in the code",
+	"ask_repository":            "Repository model (single, monorepo, multi)",
 	"rule_unverified":           "%s is unverified: no executable form, or its ref does not exist",
 	"rule_pending_review":       "%s is pending human review",
 	"weight_suggestion":         "%s is %d, above the limit of %d: consider splitting or merging",
@@ -143,7 +145,7 @@ var en = map[string]string{
 
 	"mcp_clients": "use --client with all or one of: %s",
 
-	"cli_usage":        "usage: %[1]s init [dir] [--yes] [--json]\n     %[1]s check|build|detect [dir] [--json]\n     %[1]s trace [dir] [--json | --oft]\n     %[1]s specs|digest [dir] [--json]\n     %[1]s test generate [dir] [--json]\n     %[1]s log [dir] --type t --source s [--env e] [--agent a] [--class c] [--corrects id] [--data json]\n     %[1]s trail summarize [dir] [--json]\n     %[1]s classify|lock [dir] [--json]\n     %[1]s rule revise <id> [dir] [--editorial --reason m --by who]\n     %[1]s rule new <unit> --text t --criticality c --visibility v --reason m\n     %[1]s proposal new --data json | proposal list | proposal apply|reject <id> --by who --reason m\n     %[1]s decision list | decision ack|communicated <id> | decision revert <id> --by who --reason m\n     %[1]s approve <unit> --by who --reason m\n     %[1]s changelog add --agent a --data json | diary add --agent a --text t\n     %[1]s report [dir] [--out file]\n     %[1]s vendor [dir] | upgrade [dir] [--to x.y.z]\n     %[1]s ui [dir] [--port n] | mcp [dir] | mcp config [dir] --client name|all\n     %[1]s version",
+	"cli_usage":        "usage: %[1]s init [dir] [--yes] [--json]\n     %[1]s check|build|detect [dir] [--json]\n     %[1]s trace [dir] [--json | --oft]\n     %[1]s specs|digest [dir] [--json]\n     %[1]s test generate [dir] [--json]\n     %[1]s log [dir] --type t --source s [--env e] [--agent a] [--class c] [--corrects id] [--data json]\n     %[1]s trail summarize [dir] [--json]\n     %[1]s classify|lock [dir] [--json]\n     %[1]s rule revise <id> [dir] [--editorial --reason m --by who]\n     %[1]s rule new <unit> --text t --criticality c --visibility v --reason m\n     %[1]s rule review <id> --by who [--reason m]\n     %[1]s verify [dir] --base ref --agent a [--json]\n     %[1]s proposal new --data json | proposal list | proposal apply|reject <id> --by who --reason m\n     %[1]s decision list | decision ack|communicated <id> | decision revert <id> --by who --reason m\n     %[1]s approve <unit> --by who --reason m\n     %[1]s changelog add --agent a --data json | diary add --agent a --text t\n     %[1]s report [dir] [--out file]\n     %[1]s vendor [dir] | upgrade [dir] [--to x.y.z]\n     %[1]s ui [dir] [--port n] | mcp [dir] | mcp config [dir] --client name|all\n     %[1]s version",
 	"nothing_approved": "nothing approved yet",
 
 	"ask_name":         "Project name",

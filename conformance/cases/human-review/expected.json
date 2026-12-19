@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "diagnostics": [],
+  "warnings": [
+    {"code": "rule_pending_review", "path": "core/domain/shop/node/cart/manifest.json", "unit": "node.cart"},
+    {"code": "nothing_approved"}
+  ]
+}

@@ -7,7 +7,7 @@ import (
 )
 
 func TestAllSchemasCompile(t *testing.T) {
-	want := []string{"blueprint", "changelog-entry", "decision", "editorial", "lock", "manifest", "policies", "proposal", "state", "trail-record"}
+	want := []string{"blueprint", "changelog-entry", "decision", "editorial", "lock", "manifest", "policies", "proposal", "state", "trail-record", "workspace"}
 	if got := Names(); !slices.Equal(got, want) {
 		t.Fatalf("schemas: %v", got)
 	}

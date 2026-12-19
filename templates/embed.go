@@ -3,5 +3,5 @@ package templates
 
 import "embed"
 
-//go:embed all:example-ts wrapper semantic
+//go:embed all:example-ts wrapper semantic module
 var FS embed.FS

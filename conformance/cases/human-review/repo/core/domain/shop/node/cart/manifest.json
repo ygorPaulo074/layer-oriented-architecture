@@ -1,0 +1,1 @@
+{"schema_version":1,"id":"node.cart","kind":"node","purpose":"Cart.","version":"1.0.0","rules":[{"id":"r.look","revision":1,"text":"The cart looks tidy.","criticality":"preference","visibility":"internal","reason":"Trust.","events":[],"executable":{"form":"human_review"}}]}

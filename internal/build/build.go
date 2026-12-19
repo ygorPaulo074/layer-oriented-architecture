@@ -4,6 +4,7 @@ package build
 
 import (
 	"os"
+	"path/filepath"
 	"slices"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gen"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gov"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/lock"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/logline"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/semantic"
 )
@@ -146,8 +148,13 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 	}
 	b.report.Warnings = append(unseen, b.report.Warnings...)
 
-	notices := ruleStatus(os.DirFS(dir), result)
+	reviewed := map[string]bool{}
+	for _, folder := range b.config.TrailFolders() {
+		logline.Reviewed(filepath.Join(dir, filepath.FromSlash(folder)), reviewed)
+	}
+	notices := ruleStatus(os.DirFS(dir), result, reviewed)
 	b.report.Warnings = append(b.report.Warnings, notices...)
+	b.report.Warnings = append(b.report.Warnings, unlinked(result)...)
 
 	ids := []string{State, Structural, Weight, Executable, Mutation}
 	if b.config.Semantic.Enabled {

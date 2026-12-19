@@ -11,10 +11,10 @@ import (
 func TestVersionIsChosenFromThePublishedList(t *testing.T) {
 	a := Defaults("x")
 	a.Versions = []string{"0.3.0", "0.2.0"}
-	// Eight questions, "no" to AI (default), then the version.
+	// Eight questions, "no" to AI and the repository model (defaults), then the version.
 	for input, want := range map[string]string{"": "0.3.0", "2\n": "0.2.0", "0.2.0\n": "0.2.0", "9\n1\n": "0.3.0"} {
 		var out strings.Builder
-		got := Ask(strings.NewReader(strings.Repeat("\n", 9)+input), &out, a)
+		got := Ask(strings.NewReader(strings.Repeat("\n", 10)+input), &out, a)
 		if got.ToolVersion != want || !strings.Contains(out.String(), "0.2.0") {
 			t.Errorf("%q: %q", input, got.ToolVersion)
 		}

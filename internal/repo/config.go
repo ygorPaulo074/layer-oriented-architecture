@@ -47,7 +47,9 @@ type Agent struct {
 // Config is the part of the blueprint the build uses.
 type Config struct {
 	AcknowledgedExternals []string `json:"acknowledged_externals"`
-	Agents                []Agent  `json:"agents"`
+	// Profiles only change runtime behavior (section 7.3); package ships them.
+	Profiles map[string]any `json:"profiles"`
+	Agents   []Agent        `json:"agents"`
 	// Attempts is the ceiling of repeated failures (section 11.2); 0 = none.
 	Attempts int `json:"attempts"`
 	Trail    struct {

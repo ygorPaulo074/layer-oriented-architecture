@@ -167,10 +167,15 @@ func files(a Answers) (map[string][]byte, error) {
 	}
 	for _, dir := range []string{
 		"governance/proposals", "governance/decisions", "periphery/externals", "periphery/satellites",
-		a.TrailPath + "module", a.TrailPath + "agents", "build",
+		a.TrailPath + "agents", "build",
 	} {
 		out[path.Join(dir, ".gitkeep")] = []byte{}
 	}
+	module, err := fs.ReadFile(templates.FS, "module/trail.mjs")
+	if err != nil {
+		return nil, err
+	}
+	out[path.Join(a.TrailPath, "module/trail.mjs")] = bytes.ReplaceAll(module, []byte("\r\n"), []byte("\n"))
 	wrapper, err := dist.WrapperFiles()
 	if err != nil {
 		return nil, err
@@ -307,6 +312,11 @@ func Apply(dir string, a Answers) (Report, error) {
 		return r, err
 	}
 	r.Git = gitInit(dir)
+	if a.Repository == "monorepo" {
+		if err := register(dir); err != nil {
+			return r, err
+		}
+	}
 	// If something fails before the blueprint, init can be run again.
 	if err := r.create(dir, "blueprint.json", config); err != nil {
 		return r, err
