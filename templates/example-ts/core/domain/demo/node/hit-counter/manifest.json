@@ -48,9 +48,7 @@
         "t.increment",
         "t.reset"
       ],
-      "verification": [
-        "property"
-      ]
+      "executable": {"form": "property", "ref": "engine/ts/tests/manual/hit-counter.test.ts"}
     },
     {
       "id": "r.hit-counter.increment-by-one",
@@ -61,9 +59,7 @@
       "events": [
         "t.increment"
       ],
-      "verification": [
-        "scenarios"
-      ]
+      "executable": {"form": "scenarios", "ref": "tests/scenarios/manual.json"}
     }
   ]
 }

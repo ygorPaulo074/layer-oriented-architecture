@@ -49,7 +49,7 @@ func surfaceOf(fsys fs.FS, u *repo.Unit) Surface {
 		Transitions: map[string]string{}, Limits: map[string]string{}}
 	for _, r := range u.Rules {
 		s.Rules[r.ID] = Rule{Rev: max(r.Rev, 1), TextHash: hash(r.Text), Visibility: r.Visibility,
-			Hash: hash([]any{r.Criticality, r.Events, r.Verification})}
+			Hash: hash([]any{r.Criticality, r.Events, r.Executable})}
 	}
 	if c := u.Catalog; c != nil {
 		s.States, s.Events = c.States, c.Events

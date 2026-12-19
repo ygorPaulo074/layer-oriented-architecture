@@ -51,9 +51,7 @@
       "events": [
         "t.ghost"
       ],
-      "verification": [
-        "property"
-      ]
+      "executable": {"form": "property"}
     }
   ]
 }

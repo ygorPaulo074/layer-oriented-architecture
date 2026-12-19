@@ -62,7 +62,7 @@ func table() map[string]entry {
 		"trail summarize":       {run: runSummarize},
 		"classify":              {run: runClassify},
 		"lock":                  {run: runLock},
-		"rule new":              {run: runRuleNew, id: true, flags: []string{"--text", "--criticality", "--visibility", "--reason"}},
+		"rule new":              {run: runRuleNew, id: true, flags: []string{"--text", "--criticality", "--visibility", "--reason", "--form", "--ref"}},
 		"rule revise":           {run: runRevise, id: true, flags: decide, bools: []string{"--editorial"}},
 		"proposal new":          {run: runProposalNew, flags: []string{"--data"}},
 		"proposal list":         {run: runProposalList},

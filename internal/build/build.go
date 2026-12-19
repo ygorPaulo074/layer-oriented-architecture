@@ -143,6 +143,9 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 	}
 	b.report.Warnings = append(unseen, b.report.Warnings...)
 
+	notices := ruleStatus(os.DirFS(dir), result)
+	b.report.Warnings = append(b.report.Warnings, notices...)
+
 	ids := []string{State, Structural, Weight, Executable, Mutation}
 	if b.config.Semantic.Enabled {
 		ids = append(ids, Semantic)
@@ -170,7 +173,7 @@ func RunSemantic(dir string, record semantic.Recorder) Report {
 	if result.Approved == 0 {
 		b.report.Warnings.Add("nothing_approved", "", "")
 	}
-	b.report.Units = health(result, b.report)
+	b.report.Units = health(result, b.report, notices)
 	b.report.Diagnostics.Sort()
 	return b.report
 }

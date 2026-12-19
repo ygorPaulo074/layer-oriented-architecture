@@ -12,9 +12,7 @@
       "visibility": "public",
       "reason": "Test.",
       "events": [],
-      "verification": [
-        "scenarios"
-      ]
+      "executable": {"form": "scenarios"}
     },
     {
       "id": "r.remove",
@@ -23,9 +21,7 @@
       "visibility": "public",
       "reason": "Test.",
       "events": [],
-      "verification": [
-        "scenarios"
-      ],
+      "executable": {"form": "scenarios"},
       "revision": 2
     },
     {
@@ -35,9 +31,7 @@
       "visibility": "public",
       "reason": "Test.",
       "events": [],
-      "verification": [
-        "scenarios"
-      ]
+      "executable": {"form": "scenarios"}
     }
   ],
   "catalog": {

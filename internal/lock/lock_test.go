@@ -35,8 +35,8 @@ func read(t *testing.T, dir, name string) string {
 const base = `{"schema_version":1,"id":"node.n","kind":"node","purpose":"n","version":"1.2.3",
   "catalog":{"states":["a"],"initial":"a","events":["x"],"transitions":[{"id":"t.x","from":"a","event":"x","to":"a","allowed":true}]},
   "rules":[
-    {"id":"r.pub","text":"Public text.","criticality":"business_rule","visibility":"public","reason":"r","events":[],"verification":["scenarios"]},
-    {"id":"r.int","revision":3,"text":"Internal text.","criticality":"business_rule","visibility":"internal","reason":"r","events":[],"verification":["scenarios"]}]}
+    {"id":"r.pub","text":"Public text.","criticality":"business_rule","visibility":"public","reason":"r","events":[],"executable": {"form": "scenarios"}},
+    {"id":"r.int","revision":3,"text":"Internal text.","criticality":"business_rule","visibility":"internal","reason":"r","events":[],"executable": {"form": "scenarios"}}]}
 `
 
 func project(t *testing.T) string {
@@ -100,7 +100,7 @@ func TestClassification(t *testing.T) {
 		{"nothing", "", "", ""},
 		{"purpose", `"purpose":"n"`, `"purpose":"other"`, "patch"},
 		{"internal rule", "Internal text.", "Other internal.", "patch"},
-		{"new public rule", `"rules":[`, `"rules":[{"id":"r.new","text":"New.","criticality":"preference","visibility":"public","reason":"r","events":[],"verification":["scenarios"]},`, "minor"},
+		{"new public rule", `"rules":[`, `"rules":[{"id":"r.new","text":"New.","criticality":"preference","visibility":"public","reason":"r","events":[],"executable": {"form": "scenarios"}},`, "minor"},
 		{"public text", "Public text.", "Other text.", "major"},
 		{"public rule removed", `"visibility":"public"`, `"visibility":"internal"`, "major"},
 		{"new state", `"states":["a"]`, `"states":["a","b"]`, "major"},

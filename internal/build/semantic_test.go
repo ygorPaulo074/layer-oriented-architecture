@@ -16,7 +16,7 @@ func semanticProject(t *testing.T, extra obj) string {
 		t.Fatal(err)
 	}
 	rule := func(id, criticality string) obj {
-		return obj{"id": id, "text": "text " + id, "criticality": criticality, "visibility": "public", "reason": "reason", "events": []string{}, "verification": []string{"property"}}
+		return obj{"id": id, "text": "text " + id, "criticality": criticality, "visibility": "public", "reason": "reason", "events": []string{}, "executable": obj{"form": "property"}}
 	}
 	files := tree(obj{"adapter": []string{self}})
 	files[node+"/manifest.json"] = manifest("node.n", "node", obj{"version": "1.0.0", "rules": []obj{rule("r.inv", "invariant"), rule("r.biz", "business_rule")}})

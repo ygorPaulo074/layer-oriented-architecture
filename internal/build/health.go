@@ -4,11 +4,13 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/adapter"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
-func health(result repo.Result, report Report) []Unit {
+func health(result repo.Result, report Report, notices diag.List) []Unit {
 	broken, outdated, verified := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, d := range report.Diagnostics {
 		switch {
@@ -32,6 +34,10 @@ func health(result repo.Result, report Report) []Unit {
 	}
 	for node, list := range engines {
 		verified[node] = !slices.ContainsFunc(list, func(id string) bool { return !verified[id] })
+	}
+	// A unit with a rule nothing checks cannot be called verified.
+	for _, d := range notices {
+		verified[d.Unit] = false
 	}
 	units := []Unit{}
 	for _, u := range result.Units {

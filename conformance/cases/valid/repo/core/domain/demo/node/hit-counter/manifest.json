@@ -51,9 +51,7 @@
         "t.increment",
         "t.reset"
       ],
-      "verification": [
-        "property"
-      ]
+      "executable": {"form": "property"}
     }
   ]
 }

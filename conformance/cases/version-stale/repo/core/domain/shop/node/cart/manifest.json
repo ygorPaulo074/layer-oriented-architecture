@@ -12,9 +12,7 @@
       "visibility": "public",
       "reason": "m",
       "events": [],
-      "verification": [
-        "scenarios"
-      ]
+      "executable": {"form": "scenarios"}
     }
   ]
 }

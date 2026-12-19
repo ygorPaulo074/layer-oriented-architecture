@@ -56,7 +56,7 @@ func invariantProject(t *testing.T) string {
 	}
 	files := tree(obj{"adapter": []string{self}})
 	rule := func(id, criticality string) obj {
-		return obj{"id": id, "text": "t", "criticality": criticality, "visibility": "public", "reason": "m", "events": []string{}, "verification": []string{"property"}}
+		return obj{"id": id, "text": "t", "criticality": criticality, "visibility": "public", "reason": "m", "events": []string{}, "executable": obj{"form": "property"}}
 	}
 	files[node+"/manifest.json"] = manifest("node.n", "node", obj{"version": "1.0.0", "rules": []obj{rule("r.inv", "invariant"), rule("r.biz", "business_rule")}})
 	files[node+"/engine/e/src/a"] = "@rule r.inv@1\n@rule r.biz@1\n"

@@ -19,6 +19,7 @@ import (
 // RuleSpec are the fields the developer provides; the id belongs to the tool.
 type RuleSpec struct {
 	Text, Criticality, Visibility, Reason string
+	Form, Ref                             string // optional executable form
 }
 
 func unit(dir, id string) (*repo.Unit, error) {
@@ -53,8 +54,12 @@ func NewRule(dir, unitID string, spec RuleSpec) (string, error) {
 	for n := 1; id == "" || used[id]; n++ {
 		id = fmt.Sprintf("r.%s.%d", short, n)
 	}
-	encoded, err := json.Marshal(map[string]any{"id": id, "revision": 1, "text": spec.Text, "criticality": spec.Criticality,
-		"visibility": spec.Visibility, "reason": spec.Reason, "events": []string{}, "verification": []string{"scenarios"}})
+	fields := map[string]any{"id": id, "revision": 1, "text": spec.Text, "criticality": spec.Criticality,
+		"visibility": spec.Visibility, "reason": spec.Reason, "events": []string{}}
+	if spec.Form != "" {
+		fields["executable"] = repo.Executable{Form: spec.Form, Ref: spec.Ref}
+	}
+	encoded, err := json.Marshal(fields)
 	if err != nil {
 		return "", err
 	}

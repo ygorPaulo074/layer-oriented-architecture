@@ -38,7 +38,8 @@ func (c command) decided(d gov.Decision, err error) int {
 
 func runRuleNew(c command) int {
 	id, err := gov.NewRule(c.dir, c.id, gov.RuleSpec{Text: c.values["--text"], Criticality: c.values["--criticality"],
-		Visibility: c.values["--visibility"], Reason: c.values["--reason"]})
+		Visibility: c.values["--visibility"], Reason: c.values["--reason"],
+		Form: c.values["--form"], Ref: c.values["--ref"]})
 	if err != nil {
 		return c.govFailed(err)
 	}

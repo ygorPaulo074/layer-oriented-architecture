@@ -71,22 +71,59 @@
             },
             "uniqueItems": true
           },
-          "verification": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "property",
-                "scenarios",
-                "visual",
-                "human_review"
-              ]
-            },
-            "minItems": 1,
-            "uniqueItems": true
-          },
           "revision": {
             "type": "integer",
             "minimum": 1
+          },
+          "executable": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "form"
+                ],
+                "properties": {
+                  "form": {
+                    "enum": [
+                      "property",
+                      "scenarios",
+                      "visual",
+                      "human_review"
+                    ]
+                  },
+                  "ref": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "form"
+                  ],
+                  "properties": {
+                    "form": {
+                      "enum": [
+                        "property",
+                        "scenarios",
+                        "visual",
+                        "human_review"
+                      ]
+                    },
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "minItems": 1
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -96,8 +133,7 @@
           "criticality",
           "visibility",
           "reason",
-          "events",
-          "verification"
+          "events"
         ]
       }
     },

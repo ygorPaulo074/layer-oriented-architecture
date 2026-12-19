@@ -1,6 +1,7 @@
 package repo
 
 import (
+	"encoding/json"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/catalog"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
 	"github.com/ygorPaulo074/layer-oriented-architecture/internal/graph"
@@ -31,14 +32,35 @@ type Unit struct {
 
 // Rule is the part of a rule used by the checks.
 type Rule struct {
-	ID           string   `json:"id"`
-	Rev          int      `json:"revision"`
-	Text         string   `json:"text"`
-	Events       []string `json:"events"`
-	Criticality  string   `json:"criticality"`
-	Visibility   string   `json:"visibility"`
-	Reason       string   `json:"reason"`
-	Verification []string `json:"verification"`
+	ID          string      `json:"id"`
+	Rev         int         `json:"revision"`
+	Text        string      `json:"text"`
+	Events      []string    `json:"events"`
+	Criticality string      `json:"criticality"`
+	Visibility  string      `json:"visibility"`
+	Reason      string      `json:"reason"`
+	Executable  Executables `json:"executable"`
+}
+
+// Executable is one way of checking a rule (section 6.1).
+type Executable struct {
+	Form string `json:"form"`
+	Ref  string `json:"ref,omitempty"`
+}
+
+// Executables accepts one form or a list; a rule passes only if all pass.
+type Executables []Executable
+
+func (e *Executables) UnmarshalJSON(data []byte) error {
+	if len(data) > 0 && data[0] == '[' {
+		return json.Unmarshal(data, (*[]Executable)(e))
+	}
+	var one Executable
+	if err := json.Unmarshal(data, &one); err != nil {
+		return err
+	}
+	*e = Executables{one}
+	return nil
 }
 
 // Result is the result of reading.

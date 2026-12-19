@@ -51,6 +51,17 @@ func Specs(dir string) (Report, error) {
 	return report, nil
 }
 
+func forms(list repo.Executables) string {
+	if len(list) == 0 {
+		return "none (unverified)"
+	}
+	var out []string
+	for _, e := range list {
+		out = append(out, strings.TrimSpace(e.Form+" "+e.Ref))
+	}
+	return strings.Join(out, ", ")
+}
+
 func contract(b *strings.Builder, u *repo.Unit, publicOnly bool) {
 	for _, r := range u.Rules {
 		if publicOnly && r.Visibility != "public" {
@@ -59,7 +70,7 @@ func contract(b *strings.Builder, u *repo.Unit, publicOnly bool) {
 		fmt.Fprintf(b, "- **%s@%d** (%s, %s): %s\n", r.ID, max(r.Rev, 1), r.Criticality, r.Visibility, r.Text)
 		if !publicOnly {
 			fmt.Fprintf(b, "  - reason: %s\n  - events: %s\n  - verification: %s\n",
-				r.Reason, strings.Join(r.Events, ", "), strings.Join(r.Verification, ", "))
+				r.Reason, strings.Join(r.Events, ", "), forms(r.Executable))
 		}
 	}
 	c := u.Catalog
