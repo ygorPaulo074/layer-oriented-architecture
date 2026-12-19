@@ -8,9 +8,9 @@ What was verified and what was not, as of 2026-12-18. What is missing is in [the
 |---|---|
 | Go tests and conformance suite | CI on Linux, macOS and Windows, x86-64 and arm64 |
 | Example with a real Redis, including a killed mutant | CI on Linux and macOS; Windows by hand |
-| GoReleaser archives of the three systems | throwaway clones |
-| Wrapper: download, refused checksum, cache | local server; `sh` and PowerShell on Windows, `sh` on Linux |
-| `install.sh` | Linux, local server |
+| Release 0.1.0 of the three systems | all six archives downloaded from GitHub, checksums correct |
+| Wrapper | download from GitHub with `sh` and PowerShell on Windows and `sh` on Linux; refused checksum and cache with a local server |
+| `install.sh` | Linux, from GitHub |
 | Semantic phase with a real AI | by hand on the example: a consistent rule, a reused verdict and a detected contradiction |
 | OpenFastTrace 4.12.1 reads `trace --oft` | by hand: valid example, uncovered rule, and orphaned, outdated and predated links |
 
