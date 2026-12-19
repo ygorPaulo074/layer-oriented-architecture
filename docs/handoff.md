@@ -106,7 +106,7 @@ Work already started in the shared checkout:
 - The Pages workflow was made release-driven for the separate version-history request. It creates `pages/<release-tag>` from the release commit and archives those snapshots. The page still needs the visible version and history selector, and the workflow needs validation against that markup.
 - The page background was darkened by about 15% at the developer's request.
 
-Remaining distribution work:
+Historical distribution checklist (superseded by the current status below):
 
 1. Add `.goreleaser.yaml` for Linux, macOS and Windows on amd64 and arm64, with CGO disabled, tar.gz/Windows zip archives and SHA-256 `checksums.txt`; run `goreleaser check` if the tool is available.
 2. Add `.github/workflows/release.yml` on `v*` tags with `contents: write`. Keep the existing verification workflow unchanged. The Pages workflow must create its `pages/<tag>` branch from that release tag, never from `main`.
@@ -122,6 +122,13 @@ Remaining distribution work:
 The GoReleaser configuration and tag-triggered release workflow, HTTPS installer scripts, version metadata, current-directory `init` confirmation, release README instructions, architecture note, decision, progress entry and changelog are implemented. The generated wrapper also supports GoReleaser archives while retaining its legacy asset fallback. `go vet ./...`, `go test ./...` and `goreleaser check` passed. No tag or release has been created. The implementation is committed locally; no push was made.
 
 The release-version/history selector described in item 7 above belongs to the separate Pages history work and is not included in the distribution request; it remains incomplete.
+
+### Plan for Claude's continuation
+
+1. Preserve the existing worktree. Commits `bbbb7a2` and `832170d` are local and not pushed. Pre-existing worktree changes remain in `CLAUDE.md`, `site/index.html`, deleted `.github/workflows/pages.yml` and `.github/workflows/test.yml`, and untracked `.github/workflows/publish-docs.yml` and `.github/workflows/verify.yml`; inspect and retain them rather than cleaning or overwriting them.
+2. Finish the separate Pages history task: add the current release version and previous-release selector to `site/index.html`, then statically validate that `.github/workflows/publish-docs.yml` builds each `pages/<tag>` snapshot from that release tag. Do not create a tag or release.
+3. Keep release delivery validation pending until a release is authorized and published. Go tests, `go vet`, and `goreleaser check` already pass; actual GitHub downloads and workflow execution have not been verified. A GoReleaser snapshot build was not run because `dist/` already contains files.
+4. Continue the architecture gaps in the order below: align the remaining formats, implement trail integrity, enforce agent conformance, complete the missing commands and behaviors, then review the full specification comparison. Treat `ARCHITECTURE.md` as the source of truth, write in English, add tests first, append decisions/progress/changelog entries, and never weaken existing tests.
 
 ### 1. Finish the formats (first, because the rest builds on them)
 1. Rules with `executable {form, ref}` and `unverified` health (§6.1).
