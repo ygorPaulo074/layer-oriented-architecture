@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/diag"
-	"arch-lod/internal/gen"
-	"arch-lod/internal/messages"
-	"arch-lod/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gen"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
 )
 
 // Exit codes.
@@ -87,8 +87,8 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		return usage()
 	}
-	if args[0] == "version" && len(args) == 1 {
-		fmt.Fprintln(stdout, messages.Format("cli_version", meta.CommandName, meta.Version))
+	if (args[0] == "version" || args[0] == "--version") && len(args) == 1 {
+		fmt.Fprintln(stdout, meta.VersionLine())
 		return ExitOK
 	}
 	commands := table()

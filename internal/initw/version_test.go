@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 func TestVersionIsChosenFromThePublishedList(t *testing.T) {

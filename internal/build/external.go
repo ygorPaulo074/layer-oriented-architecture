@@ -4,8 +4,8 @@ import (
 	"path"
 	"slices"
 
-	"arch-lod/internal/diag"
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 // unacknowledged reports units that depend on an external never verified against

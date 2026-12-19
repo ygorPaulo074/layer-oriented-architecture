@@ -12,8 +12,8 @@ import (
 	"regexp"
 	"runtime"
 
-	"arch-lod/internal/meta"
-	"arch-lod/templates"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/templates"
 )
 
 // wrapper lists the wrapper files and their permissions.
@@ -72,7 +72,7 @@ func Vendor(dir string) (string, error) {
 	if runtime.GOOS == "windows" {
 		asset += ".exe"
 	}
-	name := path.Join(".arch-lod/bin", meta.Version, asset)
+	name := path.Join(".arch-lod/bin", meta.CurrentVersion(), asset)
 	full := filepath.Join(dir, filepath.FromSlash(name))
 	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 		return "", err
@@ -95,7 +95,7 @@ type Change struct {
 // There are no migrations yet: every file is at schema_version 1.
 func Upgrade(dir, to string) (Change, error) {
 	if to == "" {
-		to = meta.Version
+		to = meta.CurrentVersion()
 	}
 	if !semver.MatchString(to) {
 		return Change{}, fmt.Errorf("invalid version: %q", to)

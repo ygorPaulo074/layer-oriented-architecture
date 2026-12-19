@@ -4,7 +4,7 @@ package main
 import (
 	"os"
 
-	"arch-lod/internal/cli"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/cli"
 )
 
 func main() {

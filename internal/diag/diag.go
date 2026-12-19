@@ -5,7 +5,7 @@ import (
 	"cmp"
 	"slices"
 
-	"arch-lod/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
 )
 
 // Diagnostic is a problem found. Code, Path and Unit are stable and part of

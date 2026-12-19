@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/logline"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/logline"
 )
 
 // period is what one UTC day of the trail holds.

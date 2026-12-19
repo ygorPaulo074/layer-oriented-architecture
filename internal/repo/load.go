@@ -10,10 +10,10 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/diag"
-	"arch-lod/internal/graph"
-	"arch-lod/internal/schema"
-	"arch-lod/internal/trace"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/graph"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/trace"
 )
 
 type loader struct {

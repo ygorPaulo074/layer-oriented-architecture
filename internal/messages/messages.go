@@ -139,6 +139,8 @@ var en = map[string]string{
 	"no":               "n",
 	"init_invalid":     "Invalid answer, try again.",
 	"init_exists":      "blueprint.json already exists: nothing was changed.",
+	"init_nonempty":    "This folder contains files. Continue initializing? [y/N]: ",
+	"init_cancelled":   "Initialization cancelled.",
 	"init_done":        "Project ready: %d file(s) created. Git: %s.",
 	"init_kept":        "Kept as it was: %s",
 	"init_detected":    "Detected: languages %v, infrastructure %v.",

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"arch-lod/internal/cli"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/cli"
 )
 
 type caseFile struct {

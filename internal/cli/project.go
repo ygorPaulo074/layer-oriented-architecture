@@ -5,17 +5,35 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
-	"arch-lod/internal/dist"
-	"arch-lod/internal/initw"
-	"arch-lod/internal/messages"
-	"arch-lod/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/dist"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/initw"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
 )
 
 func runInit(c command) int {
+	blueprint := filepath.Join(c.dir, "blueprint.json")
+	_, statErr := os.Lstat(blueprint)
+	if statErr != nil && !os.IsNotExist(statErr) {
+		fmt.Fprintln(c.errOut, messages.Format("init_failed", statErr))
+		return ExitInvalid
+	}
+	alreadyInitialized := statErr == nil
+	if !alreadyInitialized && !c.bools["--yes"] {
+		entries, err := os.ReadDir(c.dir)
+		if err != nil && !os.IsNotExist(err) {
+			fmt.Fprintln(c.errOut, messages.Format("init_failed", err))
+			return ExitInvalid
+		}
+		if len(entries) > 0 && !confirmInit(c) {
+			c.emit(map[string]bool{"cancelled": true}, func() { c.say("init_cancelled") })
+			return ExitOK
+		}
+	}
 	answers := initw.Defaults(c.dir)
-	_, err := os.Lstat(filepath.Join(c.dir, "blueprint.json"))
-	if exists := err == nil; !exists {
+	if !alreadyInitialized {
 		answers.Versions, _ = dist.Published(cmp.Or(os.Getenv("ARCH_LOD_RELEASES_URL"), dist.ReleasesURL))
 		switch {
 		case !c.bools["--yes"]:
@@ -48,6 +66,19 @@ func runInit(c command) int {
 		c.say("init_next", meta.CommandName)
 	})
 	return ExitOK
+}
+
+func confirmInit(c command) bool {
+	prompt := c.out
+	if c.json {
+		prompt = c.errOut
+	}
+	fmt.Fprint(prompt, messages.Format("init_nonempty"))
+	var answer string
+	if _, err := fmt.Fscanln(c.in, &answer); err != nil {
+		return false
+	}
+	return strings.EqualFold(answer, "y") || strings.EqualFold(answer, "yes")
 }
 
 func runVendor(c command) int {

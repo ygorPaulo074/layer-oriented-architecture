@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"arch-lod/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
 )
 
 // ReleasesURL lists the published releases of the tool.

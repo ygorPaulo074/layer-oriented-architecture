@@ -7,13 +7,13 @@ import (
 	"slices"
 	"time"
 
-	"arch-lod/internal/adapter"
-	"arch-lod/internal/diag"
-	"arch-lod/internal/gen"
-	"arch-lod/internal/gov"
-	"arch-lod/internal/lock"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/semantic"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/adapter"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gen"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gov"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/lock"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/semantic"
 )
 
 // Phases, in execution order.

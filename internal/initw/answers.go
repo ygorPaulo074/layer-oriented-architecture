@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"arch-lod/internal/messages"
-	"arch-lod/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
 )
 
 // Answers are the answers of the wizard.
@@ -50,7 +50,7 @@ func Defaults(dir string) Answers {
 		AgentAreas:   []string{"core/**/engine/**", "core/**/tests/manual/**"},
 		RuleSyntax:   "@rule <id>@<rev>",
 		Example:      true,
-		ToolVersion:  meta.Version,
+		ToolVersion:  meta.CurrentVersion(),
 	}
 }
 

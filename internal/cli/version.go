@@ -3,8 +3,8 @@ package cli
 import (
 	"fmt"
 
-	"arch-lod/internal/lock"
-	"arch-lod/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/lock"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
 )
 
 func (c command) lockFailed(err error) int {

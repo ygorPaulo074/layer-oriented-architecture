@@ -9,12 +9,12 @@ import (
 	"os"
 	"strings"
 
-	"arch-lod/internal/build"
-	"arch-lod/internal/logline"
-	"arch-lod/internal/messages"
-	"arch-lod/internal/meta"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/semantic"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/build"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/logline"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/semantic"
 )
 
 // agentVariable lets an orchestrator state the identity without passing an option.

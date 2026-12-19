@@ -14,9 +14,9 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/diag"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
 const (

@@ -3,7 +3,7 @@ package cli
 import (
 	"strings"
 
-	"arch-lod/internal/build"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/build"
 )
 
 func runBuild(c command) int {

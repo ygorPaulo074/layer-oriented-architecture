@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"arch-lod/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
 // Window is the sliding performance window.

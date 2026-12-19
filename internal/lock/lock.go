@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"arch-lod/internal/diag"
-	"arch-lod/internal/meta"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
 // Classifications, from smallest to largest.
@@ -286,7 +286,7 @@ func Generate(dir string) ([]Change, error) {
 	for _, c := range found {
 		suggestions[c.Unit] = c
 	}
-	next := file{SchemaVersion: 1, ToolVersion: meta.Version, Units: map[string]Entry{}}
+	next := file{SchemaVersion: 1, ToolVersion: meta.CurrentVersion(), Units: map[string]Entry{}}
 	for _, u := range result.Units {
 		surface := surfaceOf(fsys, u)
 		entry := Entry{Version: u.Version, Surface: surface, Revision: revisionOf(previous, u.ID, surface)}

@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/messages"
-	"arch-lod/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
 )
 
 // Runner is the command line (cli.Run).
@@ -106,7 +106,7 @@ func Serve(in io.Reader, out io.Writer, dir string, run Runner) error {
 			continue // notification
 		case m.Method == "initialize":
 			reply = object{"result": object{"protocolVersion": m.Params.ProtocolVersion,
-				"capabilities": object{"tools": object{}}, "serverInfo": object{"name": meta.CommandName, "version": meta.Version}}}
+				"capabilities": object{"tools": object{}}, "serverInfo": object{"name": meta.CommandName, "version": meta.CurrentVersion()}}}
 		case m.Method == "ping":
 			reply = object{"result": object{}}
 		case m.Method == "tools/list":

@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 // span locates the value of a key (or list item) without rewriting the rest.

@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"arch-lod/internal/diag"
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 // marker opens generated documents; without it, the file belongs to the developer.

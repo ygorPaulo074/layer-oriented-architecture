@@ -38,13 +38,24 @@ if [ ! -f "$binary" ]; then
   tmp=$(mktemp -d "$cache/download.XXXXXX")
   trap 'rm -rf "$tmp"' EXIT
   echo "arch-lod: downloading version $version" >&2
-  fetch "$base/$asset" "$tmp/$asset"
-  fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS"
-  want=$(awk -v f="$asset" '$2 == f || $2 == "*" f { print $1 }' "$tmp/SHA256SUMS")
-  if command -v sha256sum >/dev/null 2>&1; then got=$(sha256sum < "$tmp/$asset"); else got=$(shasum -a 256 < "$tmp/$asset"); fi
-  [ -n "$want" ] && [ "$want" = "${got%% *}" ] || { echo "arch-lod: checksum mismatch" >&2; exit 1; }
-  chmod +x "$tmp/$asset"
-  mv "$tmp/$asset" "$binary"
+  archive="arch-lod_${version}_${os}_${arch}.tar.gz"
+  if fetch "$base/$archive" "$tmp/$archive" 2>/dev/null; then
+    fetch "$base/checksums.txt" "$tmp/checksums.txt"
+    want=$(awk -v f="$archive" '$2 == f { print $1 }' "$tmp/checksums.txt")
+    if command -v sha256sum >/dev/null 2>&1; then got=$(sha256sum "$tmp/$archive" | awk '{ print $1 }'); else got=$(shasum -a 256 "$tmp/$archive" | awk '{ print $1 }'); fi
+    [ -n "$want" ] && [ "$want" = "$got" ] || { echo "arch-lod: checksum mismatch" >&2; exit 1; }
+    tar -xzf "$tmp/$archive" -C "$tmp" arch-lod
+    chmod +x "$tmp/arch-lod"
+    mv "$tmp/arch-lod" "$binary"
+  else
+    fetch "$base/$asset" "$tmp/$asset"
+    fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS"
+    want=$(awk -v f="$asset" '$2 == f || $2 == "*" f { print $1 }' "$tmp/SHA256SUMS")
+    if command -v sha256sum >/dev/null 2>&1; then got=$(sha256sum < "$tmp/$asset"); else got=$(shasum -a 256 < "$tmp/$asset"); fi
+    [ -n "$want" ] && [ "$want" = "${got%% *}" ] || { echo "arch-lod: checksum mismatch" >&2; exit 1; }
+    chmod +x "$tmp/$asset"
+    mv "$tmp/$asset" "$binary"
+  fi
   rm -rf "$tmp"
   trap - EXIT
 fi

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/diag"
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 var stateCodes = []string{"state_id_mismatch", "state_version_mismatch", "lock_outdated", "lock_unknown_unit"}

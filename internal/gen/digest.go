@@ -10,9 +10,9 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/gov"
-	"arch-lod/internal/logline"
-	"arch-lod/internal/semantic"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gov"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/logline"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/semantic"
 )
 
 // Digest summarizes the trail next to the data. It is an entry point, not proof.

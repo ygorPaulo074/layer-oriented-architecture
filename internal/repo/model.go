@@ -1,9 +1,9 @@
 package repo
 
 import (
-	"arch-lod/internal/catalog"
-	"arch-lod/internal/diag"
-	"arch-lod/internal/graph"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/catalog"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/graph"
 )
 
 // Unit is a unit declared by a manifest.

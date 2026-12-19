@@ -9,11 +9,11 @@ import (
 	"path"
 	"path/filepath"
 
-	"arch-lod/internal/build"
-	"arch-lod/internal/gen"
-	"arch-lod/internal/messages"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/report"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/build"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gen"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/report"
 )
 
 // generate is the report phase: it produces what build.report asks for, in

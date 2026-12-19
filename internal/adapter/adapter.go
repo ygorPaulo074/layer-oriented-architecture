@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"arch-lod/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
 )
 
 // Protocol is the version of the protocol between the tool and the adapter.

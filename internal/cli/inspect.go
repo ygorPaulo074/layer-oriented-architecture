@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"os"
 
-	"arch-lod/internal/detect"
-	"arch-lod/internal/diag"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/trace"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/detect"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/trace"
 )
 
 func runTrace(c command) int {

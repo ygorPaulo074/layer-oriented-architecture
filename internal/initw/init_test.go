@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"arch-lod/internal/initw"
-	"arch-lod/internal/meta"
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/initw"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 func project(t *testing.T) string {
@@ -75,7 +75,7 @@ func TestDefaultsCreateValidProjectWithExample(t *testing.T) {
 		t.Fatalf("invalid project: %v", result.Diagnostics)
 	}
 	b := readBlueprint(t, dir)
-	if b.Name != "store" || b.ToolVersion != meta.Version {
+	if b.Name != "store" || b.ToolVersion != meta.CurrentVersion() {
 		t.Errorf("name %q, version %q", b.Name, b.ToolVersion)
 	}
 	if want := `@rule\s+(?<id>[\w.-]+)@(?<rev>\d+)`; b.Markers["rule"] != want {

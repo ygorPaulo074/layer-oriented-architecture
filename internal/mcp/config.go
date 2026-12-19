@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
 )
 
 // ClientConfig is what a developer adds to one AI client. It is only printed.

@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/adapter"
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/adapter"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 func health(result repo.Result, report Report) []Unit {

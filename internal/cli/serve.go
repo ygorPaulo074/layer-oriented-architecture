@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"arch-lod/internal/logline"
-	"arch-lod/internal/mcp"
-	"arch-lod/internal/messages"
-	"arch-lod/internal/meta"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/ui"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/logline"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/mcp"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/ui"
 )
 
 func runMCP(c command) int {

@@ -10,10 +10,10 @@ import (
 	"path"
 	"strings"
 
-	"arch-lod/internal/build"
-	"arch-lod/internal/diag"
-	"arch-lod/internal/gov"
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/build"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gov"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 type node struct {

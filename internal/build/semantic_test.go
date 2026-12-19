@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"arch-lod/internal/semantic"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/semantic"
 )
 
 func semanticProject(t *testing.T, extra obj) string {

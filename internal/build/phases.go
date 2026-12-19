@@ -6,10 +6,10 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/adapter"
-	"arch-lod/internal/diag"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/semantic"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/adapter"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/semantic"
 )
 
 // invariants returns the invariant rules of the engine's node, with the tags

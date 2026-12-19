@@ -1,7 +1,7 @@
 package build
 
 import (
-	"arch-lod/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
 	"encoding/json"
 	"os"
 	"path/filepath"

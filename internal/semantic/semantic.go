@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"arch-lod/internal/adapter"
-	"arch-lod/internal/diag"
-	"arch-lod/internal/logline"
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/adapter"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/logline"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 // Kind identifies the verdicts in the trail.

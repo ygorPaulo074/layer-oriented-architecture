@@ -1,4 +1,4 @@
-module arch-lod
+module github.com/ygorPaulo074/layer-oriented-architecture
 
 go 1.27
 

@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"arch-lod/internal/lock"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/lock"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
 // RuleSpec are the fields the developer provides; the id belongs to the tool.

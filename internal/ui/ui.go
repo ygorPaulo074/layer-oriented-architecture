@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"arch-lod/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
 var page = template.Must(template.New("ui").Parse(`<!doctype html>

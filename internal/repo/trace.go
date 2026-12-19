@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"slices"
 
-	"arch-lod/internal/trace"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/trace"
 )
 
 // RuleCoverage says whether a rule has any link to code.

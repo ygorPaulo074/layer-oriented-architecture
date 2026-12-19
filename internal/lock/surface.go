@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"arch-lod/internal/repo"
-	"arch-lod/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
 // Rule is what the lock keeps about a rule.

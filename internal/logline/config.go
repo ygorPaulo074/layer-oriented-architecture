@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 // Writers returns one writer per folder destination. Database and collector do

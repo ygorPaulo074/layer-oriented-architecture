@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/catalog"
-	"arch-lod/internal/graph"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/catalog"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/graph"
 )
 
 // checkLock compares the lock with the manifests. Revision by hash lives in package lock.

@@ -1,0 +1,13 @@
+{
+  "description": "init --yes initializes the current directory when no directory argument is given.",
+  "args": [
+    "init",
+    "--yes"
+  ],
+  "exit_code": 0,
+  "files": [
+    "blueprint.json",
+    ".gitignore",
+    "core/intent/manifest.json"
+  ]
+}

@@ -15,11 +15,11 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/internal/detect"
-	"arch-lod/internal/dist"
-	"arch-lod/internal/gen"
-	"arch-lod/internal/meta"
-	"arch-lod/templates"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/detect"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/dist"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gen"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/meta"
+	"github.com/ygorPaulo074/layer-oriented-architecture/templates"
 )
 
 // Report says what init did.
@@ -112,7 +112,7 @@ func blueprint(a Answers) ([]byte, error) {
 		SchemaVersion: 1,
 		Name:          a.Name,
 		ArchVersion:   meta.ArchVersion,
-		ToolVersion:   cmp.Or(a.ToolVersion, meta.Version),
+		ToolVersion:   cmp.Or(a.ToolVersion, meta.CurrentVersion()),
 		Subjects:      a.Subjects,
 		Layers: []object{
 			layer("intent", "human", "human"), layer("domain", "human", "human"),

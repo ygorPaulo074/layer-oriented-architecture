@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"arch-lod/internal/gov"
-	"arch-lod/internal/messages"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/gov"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/messages"
 )
 
 // orchestratorVariable means the task was recorded by an orchestrator.

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"arch-lod/schemas"
+	"github.com/ygorPaulo074/layer-oriented-architecture/schemas"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )

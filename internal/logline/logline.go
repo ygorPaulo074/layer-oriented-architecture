@@ -12,7 +12,7 @@ import (
 	"slices"
 	"time"
 
-	"arch-lod/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
 // Record classes (chapter 12).

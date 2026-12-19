@@ -10,9 +10,9 @@ import (
 	"slices"
 	"strconv"
 
-	"arch-lod/internal/diag"
-	"arch-lod/internal/repo"
-	"arch-lod/internal/schema"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/diag"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/schema"
 )
 
 // Scenario is a neutral scenario; the driver of each engine runs it.

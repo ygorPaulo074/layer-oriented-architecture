@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"arch-lod/internal/repo"
+	"github.com/ygorPaulo074/layer-oriented-architecture/internal/repo"
 )
 
 const node = "core/domain/d/node/pay/manifest.json"
