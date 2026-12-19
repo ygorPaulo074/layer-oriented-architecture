@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -16,9 +17,10 @@ import (
 )
 
 // ReleasesURL lists the published releases of the tool.
-const ReleasesURL = "https://api.github.com/repos/ygorPaulo074/layer-oriented-architecture/releases?per_page=30"
+const ReleasesURL = "https://api.github.com/repos/ygorPaulo074/layer-oriented-architecture/releases?per_page=100"
 
-// Published returns the published versions, newest first. url "off" disables the
+// Published returns the versions published for this system, newest first. Each
+// system has its own releases, tagged <os>-v<version>. url "off" disables the
 // network. Nothing about the user or the project is sent.
 func Published(url string) ([]string, error) {
 	if url == "off" {
@@ -48,7 +50,7 @@ func Published(url string) ([]string, error) {
 	var versions []string
 	for _, r := range releases {
 		// The strict format keeps outside text out of paths and URLs.
-		if v := strings.TrimPrefix(r.Tag, "v"); !r.Draft && !r.Prerelease && semver.MatchString(v) {
+		if v, ours := strings.CutPrefix(r.Tag, runtime.GOOS+"-v"); ours && !r.Draft && !r.Prerelease && semver.MatchString(v) {
 			versions = append(versions, v)
 		}
 	}

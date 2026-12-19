@@ -6,31 +6,23 @@
 
 ## Install
 
-### Installer scripts
+No Go is needed: [GoReleaser](https://goreleaser.com) builds ready binaries for amd64 and arm64. Each operating system has its own release, so a problem in one does not delay the others.
 
-Linux and macOS:
+| System | Release | Install |
+|---|---|---|
+| Windows | `windows-v<version>` | `irm https://raw.githubusercontent.com/ygorPaulo074/layer-oriented-architecture/main/scripts/install.ps1 \| iex` |
+| Linux | `linux-v<version>` | `curl -fsSL https://raw.githubusercontent.com/ygorPaulo074/layer-oriented-architecture/main/scripts/install.sh \| sh` |
+| macOS | `darwin-v<version>` | same command as Linux |
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/ygorPaulo074/layer-oriented-architecture/main/scripts/install.sh | sh
-```
+The scripts find the latest release of your system, verify its SHA-256 and install for the current user only. Set `VERSION` to a version such as `v1.2.3` to choose another one. They work once the first release of your system is listed in [GitHub Releases](https://github.com/ygorPaulo074/layer-oriented-architecture/releases).
 
-Windows PowerShell:
+### Manual download
 
-```powershell
-irm https://raw.githubusercontent.com/ygorPaulo074/layer-oriented-architecture/main/scripts/install.ps1 | iex
-```
+From the release of your system, download `checksums.txt` and the archive `arch-lod_<version>_<os>_<arch>`, `.zip` on Windows and `.tar.gz` elsewhere. Compare the SHA-256 of the archive with its line in `checksums.txt`, extract it and put `arch-lod` (`arch-lod.exe`) in a folder on `PATH`.
 
-Both scripts install the latest release by default. Set `VERSION` to a tag such as `v1.2.3` to install a specific release.
+### With Go
 
-### GitHub Releases
-
-Download the archive for your operating system and architecture, plus `checksums.txt`, from [GitHub Releases](https://github.com/ygorPaulo074/layer-oriented-architecture/releases). Archives are named `arch-lod_<version>_<os>_<arch>.tar.gz` (Linux and macOS) or `.zip` (Windows). Extract the archive and place `arch-lod` (or `arch-lod.exe`) in a directory on `PATH`.
-
-Before extracting, verify the archive's SHA-256 against its entry in `checksums.txt`.
-
-### Go
-
-Go 1.27 or newer:
+Only if you already have Go 1.27 or newer:
 
 ```sh
 go install github.com/ygorPaulo074/layer-oriented-architecture/cmd/arch-lod@latest
@@ -113,6 +105,10 @@ go vet ./... && go test ./...
 ```
 
 See [CLAUDE.md](CLAUDE.md) for the layout and rules, [conformance/](conformance/README.md) for the language-independent test suite, and [docs/](docs/) for decisions and progress.
+
+### Releasing
+
+Pushing a `v<version>` tag tests each system and publishes one release per system. If one fails, the others still come out; use "Re-run failed jobs" to retry it.
 
 ## License
 

@@ -2,6 +2,7 @@
 
 ## 0.1.0 (not published yet)
 
+- One GitHub release per operating system, tagged `<os>-v<version>`.
 - `verify` checks a change of an agent against its areas, propose-only paths, versions, tests, trail, changelog and attempt ceiling.
 - `consult`, `package` and `rule review`; recording module for Node in `trail/module/`; repository model question with `workspace.json`.
 - `build` warns about rules without markers; `trace` calls them `unlinked`.

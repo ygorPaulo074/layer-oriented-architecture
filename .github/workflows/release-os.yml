@@ -1,0 +1,62 @@
+# Tests one system and, if it passes, publishes its release <os>-v<version>.
+name: Release for one system
+
+on:
+  workflow_call:
+    inputs:
+      os:
+        description: linux, darwin or windows
+        required: true
+        type: string
+      name:
+        description: Name shown in the release
+        required: true
+        type: string
+      runners:
+        description: JSON list of runners that must pass
+        required: true
+        type: string
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+    with:
+      runners: ${{ inputs.runners }}
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          TARGET_OS: ${{ inputs.os }}
+          # Only the tag of the version, not those of the releases per system.
+          GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_OS: ${{ inputs.os }}
+          NAME: ${{ inputs.name }}
+        run: |
+          set -euo pipefail
+          tag="$TARGET_OS-$GITHUB_REF_NAME"
+          # Published files never change: a new run leaves them as they are.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already published."
+            exit 0
+          fi
+          shopt -s nullglob
+          gh release create "$tag" dist/*.tar.gz dist/*.zip dist/checksums.txt \
+            --target "$GITHUB_SHA" --title "arch-lod $GITHUB_REF_NAME for $NAME" \
+            --notes "Binaries for $NAME (amd64 and arm64). Installation: see the README. Changes: see CHANGELOG.md."

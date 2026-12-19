@@ -1,21 +1,27 @@
 version: 2
 project_name: arch-lod
 
+# One system per run (TARGET_OS), so that a failure in one does not hold the others.
 builds:
-  - id: arch-lod
+  - &build
+    id: linux
+    skip: '{{ ne .Env.TARGET_OS "linux" }}'
     main: ./cmd/arch-lod
     binary: arch-lod
     env:
       - CGO_ENABLED=0
-    goos:
-      - linux
-      - darwin
-      - windows
-    goarch:
-      - amd64
-      - arm64
+    goos: [linux]
+    goarch: [amd64, arm64]
     ldflags:
       - -s -w -X github.com/ygorPaulo074/layer-oriented-architecture/internal/meta.version={{ .Version }} -X github.com/ygorPaulo074/layer-oriented-architecture/internal/meta.commit={{ .Commit }} -X github.com/ygorPaulo074/layer-oriented-architecture/internal/meta.date={{ .Date }}
+  - <<: *build
+    id: darwin
+    skip: '{{ ne .Env.TARGET_OS "darwin" }}'
+    goos: [darwin]
+  - <<: *build
+    id: windows
+    skip: '{{ ne .Env.TARGET_OS "windows" }}'
+    goos: [windows]
 
 archives:
   - formats:
@@ -29,3 +35,7 @@ archives:
 checksum:
   name_template: checksums.txt
   algorithm: sha256
+
+# The workflow creates the release, tagged <os>-v<version>.
+release:
+  disable: true

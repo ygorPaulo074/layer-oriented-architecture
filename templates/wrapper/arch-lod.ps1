@@ -33,7 +33,7 @@ if (-not (Test-Path $binary)) {
     $binary = Join-Path $cache $asset
     if (-not (Test-Path $binary)) {
         $base = if ($env:ARCH_LOD_DOWNLOAD_BASE) { $env:ARCH_LOD_DOWNLOAD_BASE } else { 'https://github.com/ygorPaulo074/layer-oriented-architecture/releases/download' }
-        $base = "$base/v$version"
+        $base = "$base/windows-v$version"
         New-Item -ItemType Directory -Force $cache | Out-Null
         $temp = "$binary.download"
         [Console]::Error.WriteLine("arch-lod: downloading version $version")

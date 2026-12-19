@@ -5,8 +5,14 @@ $releaseBase = "https://github.com/$repository/releases"
 $version = $env:VERSION
 
 if ([string]::IsNullOrWhiteSpace($version)) {
-    $latest = Invoke-RestMethod -Uri "https://api.github.com/repos/$repository/releases/latest" -Headers @{ "User-Agent" = "arch-lod-installer" }
-    $version = $latest.tag_name
+    # Each system has its own releases, tagged <os>-v<version>.
+    $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$repository/releases?per_page=100" -Headers @{ "User-Agent" = "arch-lod-installer" }
+    $latest = $releases | Where-Object { $_.tag_name -match '^windows-v\d+\.\d+\.\d+$' -and -not $_.prerelease } |
+        Sort-Object { [version]$_.tag_name.Substring(9) } | Select-Object -Last 1
+    if ($null -eq $latest) {
+        throw "No release for Windows was found on GitHub."
+    }
+    $version = $latest.tag_name.Substring(8)
 }
 if ($version -notmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
     throw "VERSION must be a semantic release tag such as v1.2.3."
@@ -34,8 +40,8 @@ $checksumsPath = Join-Path $temporaryDirectory "checksums.txt"
 try {
     New-Item -ItemType Directory -Path $temporaryDirectory | Out-Null
     foreach ($download in @(
-        @{ Uri = "$releaseBase/download/$version/$asset"; Path = $archivePath },
-        @{ Uri = "$releaseBase/download/$version/checksums.txt"; Path = $checksumsPath }
+        @{ Uri = "$releaseBase/download/windows-$version/$asset"; Path = $archivePath },
+        @{ Uri = "$releaseBase/download/windows-$version/checksums.txt"; Path = $checksumsPath }
     )) {
         Invoke-WebRequest -UseBasicParsing -Uri $download.Uri -OutFile $download.Path
     }

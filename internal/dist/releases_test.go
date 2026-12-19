@@ -3,7 +3,9 @@ package dist
 import (
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -13,8 +15,8 @@ func TestPublishedVersionsNewestFirst(t *testing.T) {
 			http.Error(w, "limit", http.StatusForbidden)
 			return
 		}
-		w.Write([]byte(`[{"tag_name":"v0.2.0"},{"tag_name":"v0.10.1"},{"tag_name":"v1.0.0","draft":true},
-			{"tag_name":"v0.11.0","prerelease":true},{"tag_name":"nightly"},{"tag_name":"v0.9.0"}]`))
+		w.Write([]byte(strings.ReplaceAll(`[{"tag_name":"OS-v0.2.0"},{"tag_name":"OS-v0.10.1"},{"tag_name":"OS-v1.0.0","draft":true},
+			{"tag_name":"OS-v0.11.0","prerelease":true},{"tag_name":"nightly"},{"tag_name":"v3.0.0"},{"tag_name":"plan9-v4.0.0"},{"tag_name":"OS-v0.9.0"}]`, "OS", runtime.GOOS)))
 	}))
 	defer server.Close()
 	got, err := Published(server.URL)

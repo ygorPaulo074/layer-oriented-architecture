@@ -7,6 +7,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      runners:
+        description: JSON list of runners
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-2025, windows-11-arm]
+        os: ${{ fromJSON(inputs.runners || '["ubuntu-24.04", "ubuntu-24.04-arm", "macos-latest", "macos-15-intel", "windows-2025", "windows-11-arm"]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -53,7 +59,8 @@ jobs:
         if: runner.os == 'macOS' && runner.arch == 'X64'
         run: |
           cd "$RUNNER_TEMP"
-          curl -fsSL https://download.redis.io/redis-stable.tar.gz | tar xz
+          curl -fsSL --retry 8 --retry-all-errors --retry-max-time 300 -o redis.tar.gz https://download.redis.io/redis-stable.tar.gz
+          tar xzf redis.tar.gz
           make -C redis-stable/src -j4 redis-server >/dev/null
           redis-stable/src/redis-server --daemonize yes
       - name: Example from scratch

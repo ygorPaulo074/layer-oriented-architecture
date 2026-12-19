@@ -22,17 +22,18 @@ case "$(uname -m)" in
     ;;
 esac
 
+# Each system has its own releases, tagged <os>-v<version>.
 version=${VERSION:-}
 if [ -z "$version" ]; then
-  latest=$(curl -fsSL --proto '=https' --proto-redir '=https' \
-    -o /dev/null -w '%{url_effective}' "$base/latest")
-  case "$latest" in
-    "https://github.com/$repository/releases/tag/"*) version=${latest##*/} ;;
-    *)
-      echo "Could not determine the latest release from GitHub." >&2
-      exit 1
-      ;;
-  esac
+  version=$(curl -fsSL --proto '=https' --proto-redir '=https' \
+    "https://api.github.com/repos/$repository/releases?per_page=100" |
+    grep -Eo "\"tag_name\": *\"$goos-v[0-9]+\.[0-9]+\.[0-9]+\"" |
+    sed 's/.*-v\([0-9.]*\)"/\1/' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
+  if [ -z "$version" ]; then
+    echo "No release for $goos was found on GitHub." >&2
+    exit 1
+  fi
+  version=v$version
 fi
 
 if ! printf '%s\n' "$version" | grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
@@ -45,9 +46,9 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 curl -fsSL --proto '=https' --proto-redir '=https' \
-  "$base/download/$version/$archive_name" -o "$tmp/$archive_name"
+  "$base/download/$goos-$version/$archive_name" -o "$tmp/$archive_name"
 curl -fsSL --proto '=https' --proto-redir '=https' \
-  "$base/download/$version/checksums.txt" -o "$tmp/checksums.txt"
+  "$base/download/$goos-$version/checksums.txt" -o "$tmp/checksums.txt"
 
 expected=$(awk -v file="$archive_name" '$2 == file { print $1 }' "$tmp/checksums.txt")
 if ! printf '%s\n' "$expected" | grep -Eq '^[[:xdigit:]]{64}$'; then

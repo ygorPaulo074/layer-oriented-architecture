@@ -92,9 +92,9 @@ func release(t *testing.T, corrupt bool) string {
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/v0.0.9/" + asset:
+		case "/" + runtime.GOOS + "-v0.0.9/" + asset:
 			w.Write(data)
-		case "/v0.0.9/SHA256SUMS":
+		case "/" + runtime.GOOS + "-v0.0.9/SHA256SUMS":
 			w.Write([]byte(sum))
 		default:
 			http.NotFound(w, r)
@@ -157,9 +157,9 @@ func releaseArchive(t *testing.T, corrupt bool) string {
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/v0.0.9/" + asset:
+		case "/" + runtime.GOOS + "-v0.0.9/" + asset:
 			_, _ = w.Write(archive)
-		case "/v0.0.9/checksums.txt":
+		case "/" + runtime.GOOS + "-v0.0.9/checksums.txt":
 			_, _ = io.WriteString(w, sum)
 		default:
 			http.NotFound(w, r)

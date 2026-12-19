@@ -30,7 +30,7 @@ vendored="$project/.arch-lod/bin/$version/$asset"
 cache="${ARCH_LOD_HOME:-$HOME/.cache/arch-lod}/$version"
 binary="$cache/$asset"
 if [ ! -f "$binary" ]; then
-  base="${ARCH_LOD_DOWNLOAD_BASE:-https://github.com/ygorPaulo074/layer-oriented-architecture/releases/download}/v$version"
+  base="${ARCH_LOD_DOWNLOAD_BASE:-https://github.com/ygorPaulo074/layer-oriented-architecture/releases/download}/$os-v$version"
   fetch() {
     if command -v curl >/dev/null 2>&1; then curl -fsSL "$1" -o "$2"; else wget -q "$1" -O "$2"; fi
   }
