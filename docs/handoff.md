@@ -85,4 +85,40 @@ The task list in `docs/agent-tasks.md` covers most of these with line references
 
 No release exists. `scripts/release.sh` builds the binaries and `SHA256SUMS` into `dist/release/`; publishing is manual, as a GitHub release `v<version>`. The developer chose to have the project aligned first, so no release was made.
 
-The GitHub Pages content is to be written in `site/` (a placeholder is there) following the developer's description. Pages is not enabled and there is no publishing workflow.
+The GitHub Pages site is in `site/` and is published by `.github/workflows/publish-docs.yml`.
+
+## What is left to finish the project
+
+A suggested order; each step leaves the tests passing and can be committed on its own. Details of each item are in the sections above and in `agent-tasks.md`.
+
+### 1. Finish the formats (first, because the rest builds on them)
+1. Rules with `executable {form, ref}` and `unverified` health (§6.1).
+2. `profiles` replacing `environments`, changing runtime behavior only (§7.3, T10).
+3. Decision and proposal records as in Appendix B.
+4. The `trail` and `windows` settings of Appendix A (together with step 2).
+
+This step is finished when the Appendix A `blueprint.json` passes `check`, ideally as a conformance case.
+
+### 2. Trail integrity (§12.1; T02, T03)
+Hash chain, Appendix B record shape, checkpoints in `lock.json`, mandatory verification in phase 0. Finished when editing, deleting or reordering a record makes the build fail at any reaction level.
+
+### 3. Agent conformance (§11; T04, T05, T06)
+Areas, `propose_only`, versions changed by agents, weakened tests, lock hash in the changelog, attempt ceiling. Finished when each enforced policy of §11.1 has a check and a test.
+
+### 4. Missing commands and behaviors
+- `consult` (T14) and `package` with `version.json` (T15); a draft is on the local branch mentioned above.
+- The trail recording module in `trail/module/` (§12.1, §14).
+- Database and collector destinations (T11).
+- Repository model question (T13), which only makes sense with `workspace.json` support (§5.1).
+
+### 5. Release
+1. Review `ARCHITECTURE.md` section by section against the tool; `architecture-comparison.md` came from reading code and schemas, not from a full audit.
+2. CI green on all systems (the developer checks it).
+3. `scripts/release.sh`, then a GitHub release `v<version>` with the binaries and `SHA256SUMS`. Publishing is outward-facing: the developer decides when.
+4. Check that the wrapper downloads that release on Windows, Linux and macOS, which has never run against GitHub.
+5. Update `README.md`, `progress.md` and the status shown in `site/`.
+
+### Worth confirming with the developer along the way
+- Whether the semantic verdict cache should survive a fresh checkout, now that trail data is not committed.
+- The record format for anything the specification does not describe.
+- What stays experimental in the first release (semantic phase, OpenFastTrace output, visual rules).
