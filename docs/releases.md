@@ -1,6 +1,6 @@
 # Releases
 
-Each operating system has its own GitHub release, tagged `<os>-v<version>`, so a failure in one does not hold back the others. All are listed in [GitHub Releases](https://github.com/ygorPaulo074/layer-oriented-architecture/releases).
+Each operating system has its own GitHub release, tagged `<os>-v<version>`, so a failure in one does not hold back the others. [VERSION](../VERSION) lists every version with its releases; the files are in [GitHub Releases](https://github.com/ygorPaulo074/layer-oriented-architecture/releases).
 
 ## Files of version 0.1.0
 
@@ -28,7 +28,7 @@ A project does not depend on the installed command: the wrapper that `init` writ
 
 ## Making a release
 
-1. `Verify project` is green on `main`; `VERSION`, `ToolVersion` in `internal/meta/meta.go`, `CHANGELOG.md` and the table above name the new version.
-2. Push the tag `v<version>`. A tag that differs from `VERSION` is refused.
+1. `Verify project` is green on `main`; `VERSION` has a new first line, and `ToolVersion` in `internal/meta/meta.go`, `CHANGELOG.md`, the README and the table above name the new version.
+2. Push the tag `v<version>`. A tag that differs from the first version in `VERSION` is refused.
 3. `release.yml` tests each system on x86-64 and arm64 and publishes its release. To retry one that failed, use "Re-run failed jobs"; published files never change.
 4. `publish-docs.yml` then publishes the site, with the systems that came out and an archive of each version.

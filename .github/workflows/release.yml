@@ -17,8 +17,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - name: The tag must match the VERSION file
-        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - name: The tag must match the first version in the VERSION file
+        run: test "$GITHUB_REF_NAME" = "v$(awk '!/^#/ { print $1; exit }' VERSION)"
 
   release:
     needs: version
