@@ -1,6 +1,6 @@
 # Runs the tests, the conformance suite and the example on the supported systems
 # and architectures.
-name: test
+name: Verify project
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  verify:
     strategy:
       fail-fast: false
       matrix:

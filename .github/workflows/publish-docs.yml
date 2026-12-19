@@ -1,0 +1,104 @@
+name: Publish release documentation
+
+# A release created by a workflow does not trigger "release" events, so the
+# release workflow starts this one on the tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish-docs
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.release.prerelease != true
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Create release snapshot branch and assemble version archive
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a stable release tag such as v1.2.3; got: $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+          branch="pages/$RELEASE_TAG"
+          branch_ref="refs/heads/$branch"
+          remote_ref="refs/remotes/origin/$branch"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git fetch origin "$branch_ref:$remote_ref"
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" "$remote_ref"; then
+              echo "Snapshot branch $branch does not point to this release commit." >&2
+              exit 1
+            fi
+          else
+            git switch --create "$branch" "$GITHUB_SHA"
+            python3 - "$RELEASE_TAG" "$GITHUB_SHA" <<'PY'
+          import json, os, pathlib, re, sys
+          tag, source = sys.argv[1:]
+          index = pathlib.Path("site/index.html")
+          html, count = re.subn(r'(<strong id="release-version">).*?(</strong>)', lambda m: m.group(1) + tag + m.group(2), index.read_text(encoding="utf-8"), count=1)
+          if count != 1: raise SystemExit("release version marker is missing")
+          index.write_text(html, encoding="utf-8")
+          release = {"version": tag, "source": source, "release_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/tag/{tag}"}
+          pathlib.Path("site/release.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
+          PY
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site/index.html site/release.json
+            git commit -m "Archive Pages for $RELEASE_TAG"
+            git push origin "$branch_ref:$branch_ref"
+            git switch --detach "$GITHUB_SHA"
+          fi
+
+          git fetch origin 'refs/heads/pages/*:refs/remotes/origin/pages/*'
+          mkdir -p site/versions
+          mapfile -t refs < <(git for-each-ref --format='%(refname)' refs/remotes/origin/pages | sort -Vr)
+          tags=()
+          for ref in "${refs[@]}"; do
+            tag="${ref##*/}"
+            if [[ ! "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+              continue
+            fi
+            tags+=("$tag")
+            mkdir -p "site/versions/$tag"
+            git archive "$ref" site | tar -x --strip-components=1 -C "site/versions/$tag"
+          done
+
+          python3 - "$RELEASE_TAG" "${tags[@]}" <<'PY'
+          import json, os, pathlib, re, sys
+          current, *tags = sys.argv[1:]
+          root = pathlib.Path("site")
+          index = root / "index.html"
+          html, count = re.subn(r'(<strong id="release-version">).*?(</strong>)', lambda m: m.group(1) + current + m.group(2), index.read_text(encoding="utf-8"), count=1)
+          if count != 1: raise SystemExit("release version marker is missing")
+          index.write_text(html, encoding="utf-8")
+          release = {"version": current, "release_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/tag/{current}"}
+          (root / "release.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
+          versions = [{"version": tag, "url": f"versions/{tag}/index.html", "current": tag == current} for tag in tags]
+          (root / "versions.json").write_text(json.dumps(versions, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

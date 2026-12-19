@@ -14,7 +14,7 @@ go vet ./... && go test ./...                    # includes the conformance suit
 ARCH_LOD_BIN=/abs/path/arch-lod go test ./internal/cli   # conformance against a binary
 ```
 
-Example tests need Node 22.18+ and Redis (`REDIS_URL`, default local 6379). Without them they are skipped with the reason. CI (`.github/workflows/test.yml`) runs Linux, macOS and Windows. `scripts/release.sh` builds the release files.
+Example tests need Node 22.18+ and Redis (`REDIS_URL`, default local 6379). Without them they are skipped with the reason. The verification workflow (`.github/workflows/verify.yml`) runs Linux, macOS and Windows. A `v*` tag runs GoReleaser (`.goreleaser.yaml`) and publishes the documentation (`publish-docs.yml`).
 
 ## Layout
 
