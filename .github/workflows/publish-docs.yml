@@ -1,8 +1,7 @@
 name: Publish release documentation
 
 # Started by the release workflow. It runs on main because the github-pages
-# environment only accepts deployments from there. The front page comes from main,
-# so it can be corrected between releases; each archived page comes from its tag.
+# environment only accepts deployments from there; the content comes from the tag.
 on:
   workflow_dispatch:
     inputs:
@@ -75,7 +74,6 @@ jobs:
           fi
 
           git fetch origin 'refs/heads/pages/*:refs/remotes/origin/pages/*'
-          git checkout origin/main -- site
           mkdir -p site/versions
           mapfile -t refs < <(git for-each-ref --format='%(refname)' refs/remotes/origin/pages | sort -Vr)
           tags=()
