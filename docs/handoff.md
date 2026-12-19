@@ -123,23 +123,11 @@ The GoReleaser configuration and tag-triggered release workflow, HTTPS installer
 
 The release-version/history selector described in item 7 above belongs to the separate Pages history work and is not included in the distribution request; it remains incomplete.
 
-### Plan for Claude's continuation
+### State on 2026-12-18
 
-1. Preserve the existing worktree. Commits `bbbb7a2` and `832170d` are local and not pushed. Pre-existing worktree changes remain in `CLAUDE.md`, `site/index.html`, deleted `.github/workflows/pages.yml` and `.github/workflows/test.yml`, and untracked `.github/workflows/publish-docs.yml` and `.github/workflows/verify.yml`; inspect and retain them rather than cleaning or overwriting them.
-2. Finish the separate Pages history task: add the current release version and previous-release selector to `site/index.html`, then statically validate that `.github/workflows/publish-docs.yml` builds each `pages/<tag>` snapshot from that release tag. Do not create a tag or release.
-3. Keep release delivery validation pending until a release is authorized and published. Go tests, `go vet`, and `goreleaser check` already pass; actual GitHub downloads and workflow execution have not been verified. A GoReleaser snapshot build was not run because `dist/` already contains files.
-4. Continue the architecture gaps in the order below: align the remaining formats, implement trail integrity, enforce agent conformance, complete the missing commands and behaviors, then review the full specification comparison. Treat `ARCHITECTURE.md` as the source of truth, write in English, add tests first, append decisions/progress/changelog entries, and never weaken existing tests.
+Done and pushed: the distribution work (with a fix: the `sh` wrapper did not fetch the Windows zip), the Pages version history (published only by releases now), the formats of the former step 1 (D90 to D93) and trail integrity (D94). `go vet`, `go test` and `goreleaser check` pass on Windows. No tag or release exists, so downloads and the publishing workflows have never run.
 
-### 1. Finish the formats (first, because the rest builds on them)
-1. Rules with `executable {form, ref}` and `unverified` health (§6.1).
-2. `profiles` replacing `environments`, changing runtime behavior only (§7.3, T10).
-3. Decision and proposal records as in Appendix B.
-4. The `trail` and `windows` settings of Appendix A (together with step 2).
-
-This step is finished when the Appendix A `blueprint.json` passes `check`, ideally as a conformance case.
-
-### 2. Trail integrity (§12.1; T02, T03)
-Hash chain, Appendix B record shape, checkpoints in `lock.json`, mandatory verification in phase 0. Finished when editing, deleting or reordering a record makes the build fail at any reaction level.
+Next: the steps below, in order.
 
 ### 3. Agent conformance (§11; T04, T05, T06)
 Areas, `propose_only`, versions changed by agents, weakened tests, lock hash in the changelog, attempt ceiling. Finished when each enforced policy of §11.1 has a check and a test.
@@ -153,7 +141,7 @@ Areas, `propose_only`, versions changed by agents, weakened tests, lock hash in 
 ### 5. Release
 1. Review `ARCHITECTURE.md` section by section against the tool; `architecture-comparison.md` came from reading code and schemas, not from a full audit.
 2. CI green on all systems (the developer checks it).
-3. `scripts/release.sh`, then a GitHub release `v<version>` with the binaries and `SHA256SUMS`. Publishing is outward-facing: the developer decides when.
+3. Push a `v<version>` tag, which runs GoReleaser and publishes the documentation. Publishing is outward-facing: the developer decides when.
 4. Check that the wrapper downloads that release on Windows, Linux and macOS, which has never run against GitHub.
 5. Update `README.md`, `progress.md` and the status shown in `site/`.
 

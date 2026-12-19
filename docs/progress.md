@@ -45,3 +45,7 @@ GoReleaser configuration and a tag-triggered release workflow now build Linux, m
 Not verified here: a published release or actual downloads from GitHub. `goreleaser check` remains pending if GoReleaser is unavailable. The release workflow itself is not run because no tag or release is being created.
 
 Verification update (superseding the pending-tool note above): `go vet ./...`, `go test ./...` and `goreleaser check` passed. Shell and PowerShell installer scripts parsed successfully, and wrapper tests cover both legacy assets and GoReleaser archives. Published-release downloads and the release workflow remain unverified because no tag or release was created.
+
+## Formats and trail integrity (2026-12-18)
+
+Rule forms, profiles, decision and proposal records, trail and window settings, and the trail hash chain with checkpoints. Verified on Windows with tests, a conformance case and a tampered trail by hand. Not verified: Linux and macOS for these changes (CI), appends from several processes at once (only goroutines), and a real release.

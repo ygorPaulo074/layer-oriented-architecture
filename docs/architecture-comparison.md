@@ -1,25 +1,22 @@
 # Implementation against ARCHITECTURE.md (draft 0.1)
 
-Found by reading schemas and code; "missing" means it was not found, not that each item was executed. The tool was first built on an older specification and **does not conform** yet: the `blueprint.json` of Appendix A is rejected by `check`.
+Found by reading schemas and code; "missing" means it was not found, not that each item was executed. The tool **does not conform** yet.
 
 ## Unmet requirements
 
 | Requirement | Today |
 |---|---|
-| §12.1 hash chain, checkpoints in the lock, mandatory verification that always blocks | nothing |
 | §11.1 enforced policies; §11.2 `propose_only`; §11.3 conformance checking | every policy is guidance |
 | §11.2 attempt ceiling | only the failure signature |
+| §12.1 rejection of `trail/**` changes made under an agent identity | depends on §11.3 |
 
-## Incompatible formats
+## Partly met
 
-| Item | Specification | Tool |
-|---|---|---|
-| Rule | `executable {form, ref}`, `unverified` without it | `verification` list, no `ref` |
-| Profiles | `profiles` | `environments` |
-| Trail record and settings | `prev`/`hash`, `classes`, `windows` | other format |
-| Decision | `outcome`, `dec.0042`, `prop.0017`, `master-ai` | `decision`, `d1`, `p1`, `master_ai` |
-
-The Appendix A `blueprint.json` is rejected until these are aligned.
+| Requirement | Missing |
+|---|---|
+| Rule forms (§6.1) | recording a `human_review` in the trail |
+| Profiles (§7.3) | they are written and accepted; nothing changes at run time |
+| Trail settings (§12, Appendix A) | classes, rotation, retention and collection are accepted, not enforced; only the first window is used |
 
 ## Missing functions
 
