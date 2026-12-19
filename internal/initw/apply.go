@@ -50,6 +50,7 @@ func encode(v any) []byte {
 type blueprintFile struct {
 	SchemaVersion int      `json:"schema_version"`
 	Name          string   `json:"name"`
+	ArchVersion   string   `json:"arch_version"`
 	ToolVersion   string   `json:"tool_version"`
 	Subjects      []string `json:"subjects"`
 	Layers        []object `json:"layers"`
@@ -110,6 +111,7 @@ func blueprint(a Answers) ([]byte, error) {
 	return encode(blueprintFile{
 		SchemaVersion: 1,
 		Name:          a.Name,
+		ArchVersion:   meta.ArchVersion,
 		ToolVersion:   cmp.Or(a.ToolVersion, meta.Version),
 		Subjects:      a.Subjects,
 		Layers: []object{

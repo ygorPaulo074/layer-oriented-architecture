@@ -2,7 +2,7 @@
 
 This file describes where `arch-lod` stands and how the previous assistant (Claude Code) intended to continue. It is context, not a set of orders: whoever continues can choose a different path.
 
-## Where things stand (2026-12-18, commit `cecb7a9`)
+## Where things stand (2026-12-18, after decision D88)
 
 The tool was first built on an earlier specification and is being brought in line with `ARCHITECTURE.md`, which the developer considers the guide of the project. The developer asked to be told about ambiguities in it.
 
@@ -13,14 +13,16 @@ Already aligned:
 - trail data is ignored by git, keeping `trail/agents/` and `trail/module/`;
 - `reactions.default` and `overrides[scope]`;
 - `limits.extreme_factor`, with suggestions below the threshold;
+- `tooling`, `proposals`, `propose_only` (accepted, not enforced) and `arch_version`;
+- `mcp config --client`, DIGEST changes, `acknowledged_externals`;
 - `init` reads the published version list; the semantic phase exists (experimental).
 
-`go vet ./...` and `go test ./...` passed on Windows at this commit. The last CI run seen green was commit `23845d0`; the runs of `7969dc7` and `cecb7a9` were still pending when this was written.
+`go vet ./...` and `go test ./...` passed on Windows. The developer checks the CI runs.
 
 ## Working conventions so far
 
 - Everything in the repository is in English; the developer writes in Portuguese.
-- Tests were written first, and each decision was appended to `docs/decisions.md` (currently up to D84).
+- Tests were written first, and each decision was appended to `docs/decisions.md` (currently up to D88).
 - On Windows, Go is at `C:\Program Files\Go\bin`. `ARCH_LOD_BIN` pointed at a compiled binary runs the conformance suite against it.
 - `ARCH_LOD_RELEASES_URL=off` keeps `init` away from the network in tests.
 - The conformance cases under `conformance/cases/` usually need updating together with any format change.
@@ -55,13 +57,12 @@ A verifier that compares the git diff with each agent's `areas` and `propose_onl
 
 ## Missing commands
 
-`consult` (§5.4) and `package` with `version.json` (§14), plus the "changes since the previous period" section of the DIGEST (§12).
+`consult` (§5.4) and `package` with `version.json` (§14).
 
-An agent had started these before being stopped. Its **uncommitted and untested** draft is in `.claude/worktrees/agent-a5982d2efde7b5555/` on the developer's machine (branch `worktree-agent-a5982d2efde7b5555`): `internal/pack/`, `internal/gen/consult.go` and `changes.go`, `internal/mcp/config.go`, `internal/cli/access.go`, and conformance cases. It is based on commit `0a542d9`, before the latest format changes. Another worktree (`agent-ab83b4f62a85db37c`) holds only trail tests.
+An agent had started these before being stopped. Its **unfinished and untested** draft is kept on the local branch `worktree-agent-a5982d2efde7b5555` of the developer's machine (not pushed): `internal/pack/`, `internal/gen/consult.go`, `internal/cli/access.go` and conformance cases. It is based on commit `0a542d9`, before the latest format changes. Branch `worktree-agent-ab83b4f62a85db37c` holds only trail tests.
 
 ## Smaller behaviors
 
-- Explicit acknowledgment for externals with `verified_against_real: never` (§13.1).
 - Profiles changing runtime behavior only (§7.3).
 - Database and collector destinations (§12), preferably through an adapter process so that no database driver enters the core.
 - Repository model question in `init` (§16.4).

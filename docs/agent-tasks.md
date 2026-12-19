@@ -12,7 +12,7 @@ Work needed to close the gaps with `ARCHITECTURE.md` (groups 2 to 5). Section an
 
 ## Group 2: trail integrity (§12.1, lines 595–620)
 
-### T01. Keep trail data out of git
+### T01. Keep trail data out of git (done, D83)
 - Spec: §5.4 (line 263), §12.1 (line 614), §16.6 (lines 782–790).
 - Do: add the trail data folders to the `.gitignore` written by `init` (`internal/initw`). `trail/agents/` and `trail/module/` stay versioned. Honor a custom trail folder.
 - Note: the semantic verdict cache lives in the trail; check that nothing expects it in git.
@@ -49,13 +49,13 @@ Work needed to close the gaps with `ARCHITECTURE.md` (groups 2 to 5). Section an
 
 ## Group 4: missing behaviors
 
-### T07. External acknowledgment
+### T07. External acknowledgment (done, D88)
 - Spec: §13.1 (lines 624–628). A unit depending on an external with `verified_against_real: never` requires explicit acknowledgment by the developer, recorded.
 
 ### T08. Removed
 `conflicting` health was removed from the specification (D82).
 
-### T09. Split and merge suggestions
+### T09. Split and merge suggestions (done, D84)
 - Spec: §7.2 (lines 332–348). Above a limit: suggestion. Above limit × `extreme_factor`: violation.
 - *Needs format decision* (`extreme` today).
 
@@ -65,7 +65,7 @@ Work needed to close the gaps with `ARCHITECTURE.md` (groups 2 to 5). Section an
 ### T11. Database and collector destinations
 - Spec: §12 (line 590), §12.1 prevention table (lines 604–612). Credentials only by environment reference. Insert-only on the database.
 
-### T12. DIGEST changes since the previous period
+### T12. DIGEST changes since the previous period (done, D86)
 - Spec: §12 (line 592). Output must stay deterministic: define the period from the data, not the clock.
 
 ### T13. Repository model question

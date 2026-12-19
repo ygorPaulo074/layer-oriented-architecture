@@ -24,7 +24,7 @@ func TestMCPConfigOnlyPrints(t *testing.T) {
 
 // Sections 11.2, 13.3 and Appendix A.
 func TestAppendixFieldsAreAccepted(t *testing.T) {
-	dir := instance(t, `{"disabled_phases":["executable","mutation"]},"arch_version":"1.0.0"`)
+	dir := instance(t, `{"disabled_phases":["executable","mutation"]}`)
 	edit := func(old, new string) {
 		data := read(t, dir, "blueprint.json")
 		if !strings.Contains(data, old) {
@@ -33,7 +33,7 @@ func TestAppendixFieldsAreAccepted(t *testing.T) {
 		write(t, dir, "blueprint.json", strings.Replace(data, old, new, 1))
 	}
 	edit(`"areas": [`, `"propose_only": ["core/**"], "areas": [`)
-	for _, field := range []string{`"tooling"`, `"proposals"`, `"report_to_dev"`} {
+	for _, field := range []string{`"arch_version": "0.1.0"`, `"tooling"`, `"proposals"`, `"report_to_dev"`} {
 		if !strings.Contains(read(t, dir, "blueprint.json"), field) {
 			t.Error("init does not write", field)
 		}

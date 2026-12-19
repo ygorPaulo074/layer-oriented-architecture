@@ -7,31 +7,20 @@ Found by reading schemas and code; "missing" means it was not found, not that ea
 | Requirement | Today |
 |---|---|
 | §12.1 hash chain, checkpoints in the lock, mandatory verification that always blocks | nothing |
-| §12.1 trail data must not be committed | the generated `.gitignore` does not exclude it |
-| §11.1 enforced policies; §11.3 conformance checking | every policy is guidance |
-| §13.1 acknowledgment for externals marked `never` | missing |
-| §7.2 suggestion above a limit; violation at limit × `extreme_factor` | `extreme` is one absolute number |
+| §11.1 enforced policies; §11.2 `propose_only`; §11.3 conformance checking | every policy is guidance |
+| §11.2 attempt ceiling | only the failure signature |
 
 ## Incompatible formats
 
 | Item | Specification | Tool |
 |---|---|---|
-| Reactions | `reactions.default` / `overrides[scope]` | `levels.default` / `areas[area, check]` |
-| Rule | `executable {form, ref}`, `revision` | `verification` list, no `ref` |
-| Agents | `propose_only` | rejected by the schema |
-| Tooling | `tooling` | `bonus` |
-| Trail record | `prev`/`hash`, `classes`, `windows` | other format |
-| Decision (example) | `outcome`, `master-ai` | `decision`, `master_ai` |
-| Version | `arch_version` (Appendix A) | `tool_version` |
+| Rule | `executable {form, ref}`, `unverified` without it | `verification` list, no `ref` |
+| Profiles | `profiles` | `environments` |
+| Trail record and settings | `prev`/`hash`, `classes`, `windows` | other format |
+| Decision | `outcome`, `dec.0042`, `prop.0017`, `master-ai` | `decision`, `d1`, `p1`, `master_ai` |
+
+The Appendix A `blueprint.json` is rejected until these are aligned.
 
 ## Missing functions
 
-`consult` (§5.4), `package` and `version.json` (§14), `mcp config --client` (§13.4), profiles changing behavior (§7.3).
-
-## Suggested order
-
-1. Exclude trail data in `.gitignore`.
-2. Align blueprint and manifest formats before the first release.
-3. Trail integrity.
-4. Agent conformance checking.
-5. Missing functions.
+`consult` (§5.4), `package` and `version.json` (§14), the trail recording module, database and collector destinations (§12), profiles changing behavior (§7.3), repository model question (§16.4).

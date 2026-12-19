@@ -7,8 +7,8 @@ All entries are of 2026-12-18. Decisions are in `decisions.md`.
 | M0 schemas and reading | schemas, `check`, derived graph | `workspace.json` schema |
 | M1 `init` | wizard, example, `detect` | wizard typed in a real terminal |
 | M2 tags and structure | scanner, catalog and boundary checks, specobject export | imports in code are not analyzed |
-| M3 build | phases state to executable, reaction levels, adapter protocol | coverage adapter, `conflicting` health |
-| M4 generators | `specs`, `digest`, `test generate` | DIGEST "changes since last period"; token gain of SPECS.md |
+| M3 build | phases state to executable, reaction levels, adapter protocol | coverage adapter |
+| M4 generators | `specs`, `digest`, `test generate` | token gain of SPECS.md |
 | M5 trail | append-only records, windows, summaries | database and collector, expiry, multi-process writes |
 | M6 versioning | `classify`, `lock`, `rule revise` | data migration plan, git release tags |
 | M7 governance | rules, proposals, decisions, approval, changelog, diary | diff verification, attempt ceiling |
@@ -16,6 +16,10 @@ All entries are of 2026-12-18. Decisions are in `decisions.md`.
 | M9 distribution | wrapper, `vendor`, `upgrade`, release script | no release published |
 | M10 tooling | `ui`, `mcp` | real MCP client; `ui` in a browser |
 | Phase 5 semantic (experimental) | phase, budget, cache, `init` question, Claude Code adapter | adapters for `env`, `keychain`, `local` |
+
+## Alignment with the specification
+
+Done: layers `author`/`approval`; numeric revisions; `reactions`; `extreme_factor`; `tooling`, `proposals`, `propose_only` (accepted, not enforced), `arch_version`; trail data ignored by git; `mcp config`; DIGEST changes; `acknowledged_externals`; report phase with `build.output`.
 
 ## Verification so far
 
